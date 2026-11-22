@@ -23,6 +23,7 @@ n = w.slice, l = { __e: function(n2, l2, u2, t2) {
 } }, u = 0, "function" == typeof Promise ? Promise.prototype.then.bind(Promise.resolve()) : setTimeout, Math.random().toString(8);
 
 // src/index.ts
+var NAV_COUNT = `let gcFirstNav=true;document.addEventListener("nav",()=>{if(gcFirstNav){gcFirstNav=false;return}window.goatcounter?.count?.({path:location.pathname})})`;
 var defaultOptions = {
   site: "haejunhyun",
   scriptSrc: "//gc.zgo.at/count.js",
@@ -40,6 +41,7 @@ var GoatcounterTracking = (userOpts) => {
     externalResources() {
       return {
         additionalHead: [
+          k("script", { dangerouslySetInnerHTML: { __html: NAV_COUNT } }),
           k("script", {
             "data-goatcounter": `https://${opts.site}.goatcounter.com/count`,
             async: true,

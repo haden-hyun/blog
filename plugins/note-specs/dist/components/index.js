@@ -118,7 +118,7 @@ function isFolderMirrorTag(slug, tag) {
 }
 
 // src/components/scripts/specsReaders.inline.ts
-var specsReaders_inline_default = 'var a;function c(){return a??(a=fetch("/api/stats").then(e=>e.ok?e.json():null).then(e=>e&&typeof e.views=="object"&&e.views?e.views:null).catch(()=>null)),a}function l(){let e=location.pathname;try{e=decodeURIComponent(e)}catch{}return e.length>1?e.replace(/\\/+$/,""):"/"}document.addEventListener("nav",()=>{let e=document.querySelector(".note-specs-readers"),n=e?.querySelector(".note-specs-readers-count");if(!e||!n)return;let r=l(),o=!0;window.addCleanup(()=>{o=!1}),c().then(t=>{if(!o)return;if(!t){e.hidden=!0;return}let s=Number.isFinite(t[r])?t[r]:0;n.textContent=`${s.toLocaleString("en-US")} reader${s===1?"":"s"}`,e.classList.add("ready")})});\n';
+var specsReaders_inline_default = 'var c;function a(){return c??(c=fetch("/api/stats").then(e=>e.ok?e.json():null).then(e=>e&&typeof e.views=="object"&&e.views?e.views:null).catch(()=>null)),c}function i(){let e=location.pathname;try{e=decodeURIComponent(e)}catch{}return e.length>1?e.replace(/\\/+$/,""):"/"}document.addEventListener("nav",()=>{let e=document.querySelector(".note-specs-readers"),n=e?.querySelector(".note-specs-readers-count");if(!e||!n)return;let r=i(),o=!0;window.addCleanup(()=>{o=!1}),a().then(t=>{if(!o)return;if(!t){e.hidden=!0;return}let s=Number.isFinite(t[r])?t[r]:0;n.textContent=`${s.toLocaleString("en-US")} view${s===1?"":"s"}`,e.classList.add("ready")})});\n';
 
 // src/components/scripts/backlinkPaths.inline.ts
 var backlinkPaths_inline_default = 'document.addEventListener("nav",()=>{for(let e of document.querySelectorAll(".page-footer .backlinks li > a")){if(e.nextElementSibling?.classList.contains("backlink-path"))continue;let t=e.getAttribute("href")??"";try{t=decodeURIComponent(t)}catch{}let c=t.replace(/[?#].*$/,"").replace(/^(\\.\\.?\\/)+/,"").split("/").slice(0,-1);if(!c.length)continue;let n=document.createElement("span");n.className="backlink-path",n.textContent=c.join(" / "),e.after(n)}});\n';
@@ -148,21 +148,20 @@ function u2(e2, t2, n2, o2, i2, u3) {
 
 // src/components/NoteSpecs.tsx
 var defaultOptions = {
-  labels: { created: "Created", revised: "Revised", updated: "Updated", runtime: "min read" }
+  labels: { published: "Published", updated: "Updated", runtime: "min read" }
 };
 var NoteSpecs_default = ((userOpts) => {
   const opts = { labels: { ...defaultOptions.labels, ...userOpts?.labels } };
   const NoteSpecs = ({ fileData }) => {
     const slug = fileData.slug;
     if (!slug || !isRealNote(slug)) return /* @__PURE__ */ u2(S, {});
-    const { created, revised, updated } = getNoteDates(fileData);
+    const { created, revised } = getNoteDates(fileData);
     const minutes = readingMinutes(fileData.text);
     const tags = (fileData.frontmatter?.tags ?? []).filter((tag) => !isFolderMirrorTag(slug, tag));
     if (!created && !minutes && tags.length === 0) return /* @__PURE__ */ u2(S, {});
     const dates = [
-      [opts.labels.created, created],
-      [opts.labels.revised, revised],
-      [opts.labels.updated, updated]
+      [opts.labels.published, created],
+      [opts.labels.updated, revised]
     ];
     return /* @__PURE__ */ u2("p", { class: "note-specs", children: [
       dates.map(
