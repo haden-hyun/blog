@@ -15,7 +15,7 @@ export const start = (port = 0) => new Promise((ok) => {
   const s = http.createServer((q, r) => {
     let p
     try { p = decodeURIComponent(q.url.split("?")[0]) } catch { r.writeHead(400).end(); return }
-    if (p === "/api/stats") { r.writeHead(200, { "Content-Type": T[".json"] }).end(readFileSync(join(here, "../../../.omc/research/design/audit/stats-fixture.json"))); return }
+    if (p === "/api/stats") { r.writeHead(200, { "Content-Type": T[".json"] }).end(readFileSync(join(here, "stats-fixture.json"))); return }
     // /__sian/ = 이 폴더, /__wf/ = 와이어프레임 폴더(kit/data.js 등 재사용)
     const pre = p.startsWith("/__sian/") ? [8, here] : p.startsWith("/__wf/") ? [6, join(here, "../wireframe")] : null
     if (pre) {
