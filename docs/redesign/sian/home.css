@@ -1,0 +1,83 @@
+/* home 시안 — 02 §2.2 H-01~H-07, §4.1. 사이트 변수만 쓴다 */
+body[data-slug="index"] .page-header { margin-top: 0; }
+body[data-slug="index"] .page-header > .popover-hint { display: block; }
+
+/* H-01 히어로: 위아래 여백 12, 이름·소개·About 한 줄 + 칩 한 줄 */
+.home-hero { padding: 12px 0; }
+.hero-meta { display: none; } /* H-07 */
+.hero-intro { margin: 12px 0 0; font-family: var(--headerFont); font-size: 17px; line-height: 1.8; color: var(--darkgray); word-break: keep-all; }
+.hero-intro b { font-size: 1.05rem; font-weight: 700; color: var(--dark); }
+.hero-intro a { margin-left: 8px; font-size: .9rem; font-weight: 600; color: var(--secondary); text-decoration: none; white-space: nowrap; }
+.hero-intro a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.home-hero .hero-links { margin-top: 14px; }
+
+/* 8 : 4 격자, 간격 56. T·M(1200 이하)은 한 단 */
+.sian-home-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 56px; }
+.sian-home-grid > .featured-section { grid-column: span 8; padding-bottom: 0; }
+.sian-home-grid > .topic-grid-section { grid-column: span 4; padding-bottom: 0; }
+
+/* 섹션 머리 3종 공통: 아래 괘선, 여백 8 */
+.sian-home-grid .featured-label, .sian-home-grid .topic-grid-label, body[data-slug="index"] .recent-notes-header { padding-bottom: 8px; min-height: 0; display: flex; align-items: baseline; gap: 10px; }
+.sian-home-grid .featured-label-sub { margin-left: 0; }
+
+/* H-04 추천: 괘선 행. 면·반경·그림자 없음 */
+.sian-home-grid .featured-tracks { display: block; margin: 16px 0 0; }
+.sian-home-grid .featured-tracks li { display: block; background: none; border: 0; border-bottom: 1px solid var(--lightgray); border-radius: 0; box-shadow: none; }
+.sian-home-grid .featured-row { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 8px; padding: 12px 0; }
+.sian-home-grid .featured-no { padding-top: .3rem; }
+.sian-home-grid .featured-body { display: flex; flex-direction: column; }
+.sian-home-grid .featured-side { display: contents; }
+.sian-home-grid .featured-title { font-size: 1.125rem; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sian-home-grid .featured-desc { display: block; margin: 0; font-size: 15px; line-height: 1.75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sian-home-grid li:not(.is-lead) .featured-meta { display: none; }
+/* 리드: 번호 위, 제목 36, 요약 2줄, 메타 */
+.sian-home-grid .is-lead > .featured-row { display: block; padding: 6px 0 18px; }
+.sian-home-grid .is-lead > .featured-row .featured-body { display: flex; align-items: stretch; }
+.sian-home-grid .is-lead .featured-no { display: block; padding: 0; }
+.sian-home-grid .is-lead .featured-title { margin: 2px 0 6px; font-size: 2.25rem; font-weight: 900; line-height: 1.4; white-space: normal; }
+.sian-home-grid .is-lead .featured-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; font-size: 17px; line-height: 1.8; }
+.sian-home-grid .is-lead .featured-meta { margin: 0; padding: 0; font-family: var(--codeFont); font-size: 12px; line-height: 1.6; }
+@media (hover: hover) {
+  .sian-home-grid .featured-row:hover { background: none; }
+}
+
+/* H-05 색인: 줄 36, 이름 · 점선 리더 · 수 */
+.sian-home-grid .topic-index { display: block; padding: 0; margin: 8px 0 0; }
+.sian-home-grid .topic-index li { display: block; background: none; border: 0; border-radius: 0; box-shadow: none; }
+.sian-home-grid .topic-entry { min-height: 0; height: 36px; padding: 0; gap: 8px; }
+.sian-home-grid .topic-entry-name { font-weight: 700; font-size: 1rem; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sian-home-grid .topic-entry-name small, .sian-home-grid .topic-entry-chev { display: none; }
+.sian-home-grid .topic-entry-leader { min-width: 1rem; align-self: center; }
+.sian-home-grid .topic-entry-count { line-height: 1.5; }
+.sian-home-grid .topic-entry:hover { background: none; }
+.sian-idx-sub { margin: 10px 0 0; font-family: var(--codeFont); font-size: 12px; line-height: 1.6; color: var(--gray); text-transform: uppercase; letter-spacing: .06em; }
+
+/* H-06 최근 글: 전폭 괘선 행 — 작성일 · 주제 | 제목 | 요약 1줄 */
+body[data-slug="index"] .recent-notes { margin-top: 56px; }
+body[data-slug="index"] .recent-rows { display: block; padding-top: 16px; }
+body[data-slug="index"] .recent-row { display: grid; grid-template-columns: 236px minmax(0, 22rem) minmax(0, 1fr); column-gap: 20px; align-items: baseline; padding: 12px 0; background: none; border: 0; border-bottom: 1px solid var(--lightgray); border-radius: 0; box-shadow: none; }
+body[data-slug="index"] .recent-date { grid-area: auto; }
+body[data-slug="index"] .recent-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body[data-slug="index"] .recent-sub { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; line-height: 1.75; color: var(--darkgray); }
+@media (hover: hover) {
+  body[data-slug="index"] .recent-row:hover { background: none; }
+}
+
+/* 행 hover: 면 대신 제목 밑줄 + 공간 블루(지금 행 문법) */
+@media (hover: hover) {
+  .sian-home-grid .topic-entry:hover .topic-entry-name { text-decoration: underline; text-underline-offset: 3px; }
+  body[data-slug="index"] .recent-row:hover .recent-title { color: var(--secondary); }
+}
+
+@media (max-width: 1200px) {
+  .sian-home-grid { display: block; }
+  .sian-home-grid > .topic-grid-section { margin-top: 48px; }
+  body[data-slug="index"] .recent-row { grid-template-columns: minmax(0, 1fr); }
+  body[data-slug="index"] .recent-title { white-space: normal; }
+}
+@media (max-width: 799px) {
+  .sian-home-grid .is-lead .featured-title { font-size: 1.75rem; }
+  .sian-home-grid .featured-title { white-space: normal; }
+  .sian-home-grid .is-lead .featured-desc, .hero-intro { font-size: 16px; }
+  .sian-home-grid .topic-entry { height: 44px; } /* 누름 높이 */
+}

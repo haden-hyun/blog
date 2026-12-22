@@ -1,0 +1,215 @@
+/* note 시안 — 본문 고정 3단(02 §3). 노트 판별은 메타 줄(.note-specs). 색은 사이트 변수만. */
+
+/* ── 격자: 1fr · 672 · 1fr, 패널은 남는 칸 안에 간격 32 · 폭 min(280, 칸 − 32) ── */
+@media (min-width: 1201px) {
+  :root:not([focus-mode]) .page > #quartz-body:has(.note-specs) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 42rem) minmax(0, 1fr);
+    column-gap: 0;
+  }
+  /* 주의: .center는 grid-area가 없어 자동 배치된다 — 좌측 단을 숨기면 1열로 빨려 들어가므로 자리를 박는다 */
+  .page > #quartz-body:has(.note-specs) > .center { grid-column: 2; grid-row: 2 / 4; }
+  :root:not([focus-mode]) .page > #quartz-body:has(.note-specs) > .sidebar {
+    box-sizing: border-box;
+    width: min(280px, 100% - 2rem);
+    margin-inline: 0;
+  }
+  :root:not([focus-mode]) .page > #quartz-body:has(.note-specs) > .sidebar.left { justify-self: end; margin-inline-end: 2rem; }
+  :root:not([focus-mode]) .page > #quartz-body:has(.note-specs) > .sidebar.right { justify-self: start; margin-inline-start: 2rem; }
+  /* 집중 모드 레일 자리에 GRAPH가 남지 않게 */
+  :root[focus-mode] .page > #quartz-body:has(.note-specs) > .sidebar.right .topic-graph { display: none; }
+}
+/* N-07 좌 이웃 글은 1280 이상 · 폴더에 혼자면 그리지 않는다 */
+@media (max-width: 1279px) {
+  .page > #quartz-body:has(.note-specs) > .sidebar.left { display: none; }
+}
+.page > #quartz-body:has(.note-specs) > .sidebar.left:has(.note-catalog-list > li:only-child) { display: none; }
+.note-catalog .note-catalog-more { display: none; }
+
+/* 1200 이하: 한 단. 좌측 단은 숨기고, 우측 단은 ⌘G 전역 모달(.graph 안)을 위해 남긴다(내용은 비어 높이 0) */
+@media (max-width: 1200px) {
+  .page > #quartz-body:has(.note-specs) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "grid-topbar" "grid-sidebar-left" "grid-header" "grid-center" "grid-sidebar-right" "grid-footer";
+  }
+  .page > #quartz-body:has(.note-specs) > .sidebar.left { display: none; }
+  .page > #quartz-body:has(.note-specs) > .center { grid-area: grid-center; }
+  .page > #quartz-body:has(.note-specs) > .sidebar.right :is(.toc, .topic-graph) { display: none; }
+}
+
+/* ── N-05 · N-08 우측: 목차 3개 이하면 목차를 빼고 GRAPH 머리 한 줄만 ── */
+#quartz-body.sian-notoc > .sidebar.right .toc { display: none; }
+.sidebar .topic-graph > .topic-graph-box { display: none; }
+/* 판을 숨겨 머리 한 줄만 남으므로 넘침 숨김을 풀고, 넘침은 TOC 접기가 맡는다 */
+.sidebar.right .topic-graph.tg-overflow { display: flex; }
+/* 좁은 칸(200)에서 확대·⌘G 칩이 밀려나지 않게 */
+.sidebar.right .topic-graph > .topic-graph-head { flex-wrap: wrap; row-gap: 0.25rem; }
+#quartz-body:not(.sian-notoc) > .sidebar.right .topic-graph {
+  margin-top: 0.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--lightgray);
+}
+
+/* ── N-06 접힌 목차(1200 이하, 높이 44) + T의 그래프 버튼 ── */
+.sian-contents { display: none; }
+@media (max-width: 1200px) {
+  .sian-contents {
+    display: block;
+    position: relative;
+    margin: 1.5rem 0 0;
+    border-block: 1px solid var(--lightgray);
+  }
+}
+.sian-contents summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding-right: 5.5rem;
+  cursor: pointer;
+  font-family: var(--headerFont);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--darkgray);
+  list-style: none;
+}
+.sian-contents summary::-webkit-details-marker { display: none; }
+.sian-contents summary::before {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+  margin-right: 0.3rem;
+  transition: transform var(--dur-fast, 0.15s) ease;
+}
+.sian-contents details[open] summary::before { transform: rotate(45deg); }
+.sian-contents summary:focus-visible { outline: 2px solid var(--secondary); outline-offset: 2px; }
+.sian-count { font-family: var(--codeFont); font-size: 0.75rem; font-weight: 400; color: var(--gray); }
+.sian-contents ol { list-style: none; margin: 0 0 0.75rem; padding: 0; }
+.sian-contents li > a {
+  display: block;
+  padding: 3px 0;
+  line-height: 1.5;
+  font-family: var(--headerFont);
+  font-size: 0.8rem;
+  color: var(--gray);
+  text-decoration: none;
+}
+.sian-contents li > a:hover { color: var(--secondary); }
+.sian-contents li:not(.depth-0) > a { border-left: 2px solid var(--border, var(--lightgray)); padding-left: 0.7rem; }
+.sian-contents-graph {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+/* 칩 모양은 topic-graph의 .topic-graph-btn과 같게(그 규칙은 .topic-graph 안에만 걸려 있다) */
+.sian-contents-graph .topic-graph-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.6rem;
+  padding: 0 0.45rem;
+  border: 1px solid var(--lightgray);
+  border-radius: 4px;
+  background: none;
+  color: var(--gray);
+  font-family: var(--codeFont);
+  font-size: 0.68rem;
+  line-height: 1.6;
+  cursor: pointer;
+}
+.sian-contents-graph .topic-graph-btn:hover { color: var(--secondary); border-color: var(--secondary); }
+.sian-contents-graph .topic-graph-btn:focus-visible { outline: 2px solid var(--secondary); outline-offset: 1px; }
+.sian-contents-graph svg { width: 0.75rem; height: 1.6em; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 800px) { .sian-contents-graph { display: none; } .sian-contents summary { padding-right: 0; } }
+
+/* ── N-03 메타 줄: 줄이 바뀌어도 `·`가 줄 앞에 오지 않게 — 모든 항목 앞에 구분자를 달고 왼쪽 한 칸을 잘라 낸다 ── */
+.center .note-specs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-left: -1.5em;
+  /* 주의: 왼쪽은 구분자 폭보다 4px 덜 잘라 포커스 링을 남긴다 */
+  clip-path: inset(-4px -4px -4px calc(1.5em - 4px));
+}
+.center .note-specs > *::before,
+.center .note-specs > * + *::before {
+  content: "·";
+  display: inline-block;
+  width: 1.5em;
+  margin-inline: 0;
+  text-align: center;
+}
+
+/* ── G-06 본문 건너뛰기 ── */
+.sian-skip {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 100;
+  padding: 0.5rem 0.75rem;
+  background: var(--light);
+  color: var(--secondary);
+  border: 1px solid var(--secondary);
+  border-radius: 4px;
+  font-family: var(--headerFont);
+  font-size: 0.875rem;
+}
+.sian-skip:focus { top: 0.5rem; }
+article#sian-main:focus { outline: none; }
+
+/* ── N-10 이어 읽기 · N-12 글쓴이 · N-13 댓글 자리 (글 끝 블록은 Backlinks와 같은 머리 규칙) ── */
+.page-footer .sian-more {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--lightgray);
+}
+.sian-more > h3 {
+  font-family: var(--headerFont);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--darkgray);
+  margin: 0;
+}
+.sian-more-all { font-family: var(--codeFont); font-size: 0.75rem; color: var(--secondary); }
+.sian-more > ol { grid-column: 1 / -1; list-style: none; margin: 0.75rem 0 0; padding: 0; display: grid; gap: 0.75rem; }
+.sian-more li { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.sian-more li > a { display: flex; flex-direction: column; gap: 0.1rem; text-decoration: none; min-width: 0; }
+.sian-more-title { font-family: var(--headerFont); font-size: 0.875rem; color: var(--secondary); line-height: 1.5; }
+.sian-more li > a:hover .sian-more-title { color: var(--tertiary); }
+.sian-more-desc { font-size: 0.8rem; font-weight: 400; color: var(--gray); line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sian-more-path { font-family: var(--codeFont); font-size: 0.6875rem; color: var(--gray); }
+
+.page-footer .sian-author {
+  margin: 3rem 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--lightgray);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--darkgray);
+}
+.sian-author b { color: var(--dark); }
+.sian-author a { color: var(--secondary); white-space: nowrap; }
+
+.page-footer .giscus:empty {
+  display: block;
+  margin-top: 2rem;
+  min-height: 8rem;
+  border: 1px dashed var(--lightgray);
+  border-radius: 6px;
+}
+.page-footer .giscus:empty::before {
+  content: "댓글(giscus) 자리";
+  display: block;
+  padding: 1rem;
+  font-family: var(--codeFont);
+  font-size: 0.75rem;
+  color: var(--gray);
+}

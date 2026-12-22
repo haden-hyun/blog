@@ -1,0 +1,9 @@
+/* 전역 시안: G-02 About 탭 · G-08 소셜 아이콘을 푸터로 · G-06 건너뛰기(스타일은 note.css의 .sian-skip) */
+.page-header .social-links, .page > #quartz-body .social-links { display: none; }
+.site-footer .sian-foot-links { margin: 0; }
+.site-footer .sian-foot-links a { display: inline-block; padding: 4px 0; }
+@media (max-width: 800px) { .site-footer .sian-foot-links a { padding: 14px 0; } }
+/* 소셜 아이콘이 하던 오른쪽 정렬(custom.scss §10.5의 margin-left: auto)을 도구 묶음이 받는다 */
+.topbar > .flex-component { margin-left: auto; }
+/* 건너뛰기로 옮긴 프로그램 포커스는 테두리를 그리지 않는다(-1 tabindex 영역) */
+#sian-main:focus { outline: none; }
