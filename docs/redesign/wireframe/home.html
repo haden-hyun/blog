@@ -1,0 +1,127 @@
+<!doctype html><meta charset=utf-8><title>홈 — 와이어프레임</title><link rel=stylesheet href="kit/wf.css">
+<style>
+/* 히어로: 악보·글자·색소폰은 빌드본 실측 크기 상자(1440 기준 제목 묶음 165) */
+.hero { text-align: center; padding: 12px 0; }
+.hero-title { position: relative; height: 165px; }
+.hero-title .score { position: absolute; left: 50%; top: 0; width: 560px; height: 76px; transform: translateX(-50%); }
+.hero-title .letters { position: absolute; left: 50%; top: 55px; width: 446px; height: 110px; transform: translateX(-50%); font: 900 76px/110px var(--f-head); letter-spacing: -.02em; }
+.hero-title .sax { position: absolute; left: calc(50% + 246px); top: 74px; width: 65px; height: 81px; }
+.hero-intro { margin: 12px 0 0; font-size: 17px; line-height: 1.8; }
+.hero-intro b { font: 700 1.05rem var(--f-head); }
+.hero-intro a { font: 600 .9rem var(--f-head); margin-left: 8px; }
+.hero-links { margin: 14px 0 0; display: flex; justify-content: center; gap: 10px; }
+.hero-links a { height: 40px; padding: 0 18px; display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; background: var(--fill); text-decoration: none; font: 700 .95rem var(--f-head); }
+/* 8 : 4 격자 */
+.home-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+.home-grid > .feat { grid-column: span 8; }
+.home-grid > .index { grid-column: span 4; }
+.wf-label { color: var(--ink); }
+.list { list-style: none; margin: 16px 0 0; padding: 0; }
+.list a { text-decoration: none; display: block; }
+.num { font: 12px/1.6 var(--f-mono); color: var(--ink-3); }
+.lead-title { font: 900 2.25rem/1.4 var(--f-head); margin: 2px 0 6px; }
+.lead-desc { margin: 0; font-size: 17px; line-height: 1.8; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.row .t { font: 700 1.125rem/1.5 var(--f-head); }
+.row .d, .rec .d { font-size: 15px; line-height: 1.75; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 추천·최근 글: 괘선 행 */
+.list > li > a { border-bottom: 1px solid var(--line); }
+.lead > a { padding: 6px 0 18px; }
+.row > a, .rec > a { padding: 12px 0; }
+.row > a { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 8px; }
+/* 색인: 줄 36, 이름 · 점선 · 편 수 */
+.idx { list-style: none; margin: 8px 0 0; padding: 0; }
+.idx a { height: 36px; display: flex; align-items: center; gap: 8px; text-decoration: none; font: 700 1rem/1 var(--f-head); }
+.idx a::after { content: ""; order: 1; flex: 1; border-bottom: 1px dotted var(--mark); }
+.idx .c { order: 2; font: 12px var(--f-mono); color: var(--ink-3); }
+.idx-sub { margin: 10px 0 0; font: 12px/1.6 var(--f-mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; }
+/* 최근 글: 작성일 · 주제 | 제목 | 요약 1줄 */
+.recent { margin-top: 56px; }
+.rec > a { display: grid; grid-template-columns: 236px minmax(0, 22rem) minmax(0, 1fr); column-gap: 20px; align-items: baseline; }
+.rec .wf-meta { white-space: nowrap; }
+.rec .t { font: 700 1.125rem/1.5 var(--f-head); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1000px) {
+  .home-grid { display: block; }
+  .index { margin-top: 48px; }
+  .rec > a { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 799px) {
+  .hero-title { height: 110px; }
+  .hero-title .score { width: 300px; height: 62px; }
+  .hero-title .letters { top: 50px; width: 244px; height: 60px; font-size: 41.6px; line-height: 60px; }
+  .hero-title .sax { left: calc(50% + 136px); top: 58px; width: 35px; height: 44px; }
+  .hero-intro { font-size: 16px; }
+  .hero-links a { height: 44px; }
+  .lead-title { font-size: 1.75rem; }
+}
+</style>
+<body data-tab="home">
+<main class="page" id="main">
+  <section class="hero" data-wf="H-01 hero">
+    <div class="hero-title">
+      <div class="wf-box score" aria-hidden="true">악보 (오선 11음)</div>
+      <h1 class="letters" aria-label="Blue Notes.">Blue Notes.</h1>
+      <div class="wf-box sax" aria-hidden="true">sax</div>
+    </div>
+    <p class="hero-intro" data-wf="H-02 intro"><b>Haejun Hyun</b> — 여러 가지 데이터를 다루다 궁금해진 것들을 적어 둡니다. <a href="about.html">About →</a></p>
+    <p class="hero-links" data-wf="H-03 links"><a href="#">GitHub</a><a href="#">LinkedIn</a></p>
+  </section>
+  <div class="home-grid">
+    <section class="feat" data-wf="H-04 featured">
+      <h2 class="wf-label">Featured <small>editor's picks</small></h2>
+      <ol class="list" id="feat"></ol>
+    </section>
+    <section class="index" data-wf="H-05 index">
+      <h2 class="wf-label">Index <small id="scale"></small></h2>
+      <ul class="idx" id="topics"></ul>
+      <p class="idx-sub">Series</p>
+      <ul class="idx" id="series"></ul>
+    </section>
+  </div>
+  <section class="recent" data-wf="H-06 recent">
+    <h2 class="wf-label">Recent Notes <a class="more" href="archive.html">Archive →</a></h2>
+    <ol class="list" id="recent"></ol>
+  </section>
+</main>
+<script src="kit/data.js"></script>
+<script>
+(() => {
+  const { notes, topics, featured } = WF
+  const by = Object.fromEntries(notes.map((n) => [n.slug, n]))
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
+  const count = (key) => notes.reduce((m, n) => (n[key] && (m[n[key]] = (m[n[key]] || 0) + 1), m), {})
+  const perTopic = count("topic"), perSeries = count("series")
+  const meta = (n) => [topics[n.topic], n.series && `${n.series} · ${perSeries[n.series]}편`, `${n.minutes} min`].filter(Boolean).join(" · ")
+  // H-04: 직접 고른 4편, 리드 1 + 행 3
+  document.getElementById("feat").innerHTML = featured.map((s, i) => {
+    const n = by[s], no = String(i + 1).padStart(2, "0")
+    return i === 0
+      ? `<li class="lead"><a href="#"><span class="num">${no}</span><h3 class="lead-title">${esc(n.title)}</h3><p class="lead-desc">${esc(n.desc)}</p><span class="wf-meta">${esc(meta(n))}</span></a></li>`
+      : `<li class="row"><a href="#"><span class="num">${no}</span><span><span class="t">${esc(n.title)}</span><span class="d" style="display:block">${esc(n.desc)}</span></span></a></li>`
+  }).join("")
+  // H-05: 이름과 편 수, 많은 순
+  const idx = (m, unit, label) => Object.entries(m).sort((a, b) => b[1] - a[1]).map(([k, c]) => `<li><a href="#"><span>${esc(label(k))}</span><span class="c">${c}${unit}</span></a></li>`).join("")
+  document.getElementById("topics").innerHTML = idx(perTopic, "", (k) => topics[k])
+  document.getElementById("series").innerHTML = idx(perSeries, "편", (k) => k)
+  document.getElementById("scale").textContent = `${notes.length} notes · ${Object.keys(perTopic).length} topics`
+  // H-06: 작성일 순 6행. 같은 날·같은 2단계 폴더 3편 이상은 한 줄(§4.9). 추천 글과 겹쳐도 빼지 않는다(뺄 쪽은 추천 자동 채움)
+  const sorted = [...notes].sort((a, b) => b.created.localeCompare(a.created))
+  const groups = []
+  for (const n of sorted) {
+    const k = n.created + "|" + n.folder.split("/").slice(0, 2).join("/"), g = groups.find((x) => x.k === k)
+    g ? g.items.push(n) : groups.push({ k, items: [n] })
+  }
+  const rows = groups.flatMap((g) => g.items.length < 3 ? g.items.map((n) => ({ n })) : [{ g: g.items }]).slice(0, 6)
+  const epNo = (n) => parseInt(n.ep) || 0
+  document.getElementById("recent").innerHTML = rows.map(({ n, g }) => {
+    if (g) {
+      const f = g[0], ser = g.every((x) => x.series === f.series) && f.series
+      const first = [...g].sort((a, b) => epNo(a) - epNo(b)).find((x) => x.title !== ser) ?? g[0]
+      const title = ser || `${f.path[1] ?? topics[f.topic]} · ${g.length} notes`
+      const sub = ser ? `시리즈 · ${g.length}편 — ${epNo(first)}편 ${first.title}부터` : g.slice(0, 2).map((x) => x.title).join(", ") + ` +${g.length - 2} more`
+      return `<li class="rec"><a href="#"><span class="wf-meta">${f.created} · ${esc(topics[f.topic])}</span><span class="t">${esc(title)}</span><span class="d">${esc(sub)}</span></a></li>`
+    }
+    return `<li class="rec"><a href="#"><span class="wf-meta">${n.created} · ${esc(topics[n.topic])}</span><span class="t">${esc(n.title)}</span><span class="d">${esc(n.desc)}</span></a></li>`
+  }).join("")
+})()
+</script>
+<script src="kit/shell.js"></script>

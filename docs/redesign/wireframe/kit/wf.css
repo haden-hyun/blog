@@ -1,0 +1,43 @@
+/* 와이어프레임 공용 스타일. 색은 회색만 쓴다 — 시안 단계에서 True Midnight를 입힌다. 크기·서체·간격은 지금 사이트 값. */
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=Hahmlet:wght@400;700;900&family=JetBrains+Mono&family=Noto+Sans+KR:wght@400;600;700&display=block");
+@font-face { font-family: "Inter"; src: url("https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.2.8/files/inter-latin-wght-normal.woff2") format("woff2-variations"); font-weight: 100 900; unicode-range: U+0000-00B6, U+00B8-00FF, U+2013-2014, U+2018-201E, U+2026; }
+:root {
+  --bg: #fff; --ink: #222; --ink-2: #555; --ink-3: #777; --line: #d4d4d4; --fill: #f1f1f1; --fill-2: #e4e4e4; --mark: #9a9a9a;
+  --gutter: 2rem; --topbar: 68px; --body: 672px; --rail: 240px; --rail-gap: 32px; --list: 960px; --gap: 56px;
+  --f-head: "Hahmlet", serif; --f-body: "Inter", "Noto Sans KR", sans-serif; --f-mono: "JetBrains Mono", "Noto Sans KR", monospace; --f-logo: "Anton", sans-serif;
+}
+@media (max-width: 799px) { :root { --gutter: 1rem; } }
+* { box-sizing: border-box; }
+html { background: var(--bg); color: var(--ink); }
+body { margin: 0; font: 17px/1.8 var(--f-body); word-break: keep-all; overflow-x: clip; }
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--f-head); line-height: 1.35; margin: 0; }
+.page { width: min(100% - var(--gutter) * 2, 1500px); margin: 0 auto; }
+/* 상단 바(shell.js가 그린다) */
+.wf-top { height: var(--topbar); display: flex; align-items: center; gap: 24px; border-bottom: 1px solid var(--line); }
+.wf-logo { font: 26px/1 var(--f-logo); letter-spacing: .01em; text-decoration: none; white-space: nowrap; flex-shrink: 0; }
+.wf-tabs { display: flex; gap: 24px; font: 700 16px/1 var(--f-head); }
+.wf-tabs a { text-decoration: none; padding: 8px 0; color: var(--ink-2); }
+.wf-tabs a[aria-current] { color: var(--ink); text-decoration: underline 2px; text-underline-offset: 8px; }
+.wf-tools { margin-left: auto; display: flex; gap: 12px; align-items: center; }
+.wf-search { width: 220px; height: 40px; border: 1px solid var(--line); border-radius: 10px; display: flex; align-items: center; padding: 0 12px; color: var(--ink-3); font-size: 15px; }
+.wf-icon { width: 40px; height: 40px; border: 1px dashed var(--mark); border-radius: 8px; display: grid; place-items: center; font: 12px var(--f-mono); color: var(--ink-3); }
+@media (max-width: 799px) {
+  .wf-top { height: auto; flex-wrap: wrap; gap: 0; }
+  .wf-top .wf-logo { height: 64px; display: flex; align-items: center; }
+  .wf-tabs { order: 3; width: 100%; height: 44px; gap: 20px; }
+  .wf-tabs a { padding: 12px 0; }
+  .wf-search { width: 44px; height: 44px; justify-content: center; font-size: 0; }
+  .wf-search::before { content: "⌕"; font-size: 18px; }
+}
+/* 공용 부품 */
+.wf-label { font: 700 1.15rem/1.4 var(--f-head); padding-bottom: 8px; border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 10px; }
+.wf-label small, .wf-meta { font: 12px/1.6 var(--f-mono); color: var(--ink-3); font-weight: 400; }
+.wf-label .more { margin-left: auto; font: 600 .9rem var(--f-head); }
+.wf-box { background: var(--fill); border: 1px dashed var(--mark); display: grid; place-items: center; color: var(--ink-3); font: 12px var(--f-mono); }
+.wf-tag { font: 11px/1 var(--f-mono); color: #fff; background: #666; padding: 3px 6px; border-radius: 3px; }
+.wf-foot { margin-top: 80px; border-top: 1px solid var(--line); padding: 24px 0 40px; display: flex; gap: 16px; flex-wrap: wrap; font: 12px var(--f-mono); color: var(--ink-3); }
+.wf-foot .links { margin-left: auto; display: flex; gap: 16px; }
+/* 검사 모드(?qa): 와이어 요소마다 이름표 */
+html.qa [data-wf] { outline: 1px solid rgba(255,0,0,.5); position: relative; }
+html.qa [data-wf]::after { content: attr(data-wf); position: absolute; top: 0; right: 0; font: 10px/1.2 var(--f-mono); background: #c00; color: #fff; padding: 1px 3px; z-index: 9; }

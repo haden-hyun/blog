@@ -1,0 +1,138 @@
+<!doctype html>
+<!-- 생성물: lists-gen.mjs -->
+<meta charset=utf-8>
+<title>폴더</title>
+<link rel=stylesheet href="kit/wf.css">
+<style>
+.lw { max-width: var(--list); margin: 0 auto; container-type: inline-size; }
+.lw.narrow { max-width: var(--body); }
+.crumb { margin: 1.75rem 0 0; font-size: .85rem; line-height: 1.5; color: var(--ink-3); }
+.crumb a { text-decoration: none; }
+.lw h1 { font: 800 1.75rem/1.35 var(--f-head); letter-spacing: -.02em; margin: 2rem 0 0; }
+.crumb + h1 { margin-top: .5rem; }
+.l-meta { margin: 1.5rem 0 0; font-size: .85rem; line-height: 1.5; color: var(--ink-3); }
+.chips ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0 0; padding: 0; list-style: none; }
+.chips a { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.25rem; padding: 0 .85rem; border-radius: 6px; background: var(--fill-2); font: 700 .9rem/1.3 var(--f-head); text-decoration: none; }
+.chips a span { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-3); }
+@media (max-width: 600px) { .chips a { min-height: 2.75rem; } }
+.sec { margin-top: 2.5rem; }
+.sub { margin-top: 1.75rem; }
+.lab { display: flex; align-items: baseline; gap: .75rem; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.lab h2, .lab h3 { margin: 0; font: 700 1.15rem/1.3 var(--f-head); scroll-margin-top: 1.5rem; }
+.lab.is-sub { gap: .6rem; padding-bottom: 6px; }
+.lab.is-sub h3 { font-size: .95rem; color: var(--ink-2); }
+.cnt { font: .75rem/1.3 var(--f-mono); font-variant-numeric: tabular-nums; color: var(--ink-3); }
+.open, .acts a { display: inline-flex; align-items: center; min-height: 2.75rem; font: 600 .85rem/1.3 var(--f-head); text-decoration: none; white-space: nowrap; }
+.open { margin: -.75rem 0 -.75rem auto; gap: .25em; }
+.lab.is-sub .open { font-size: .8rem; }
+ul.rows { margin: 0; padding: 0; list-style: none; }
+ul.rows > li { margin: 0; }
+ul.root { margin-top: 1.75rem; border-top: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr); column-gap: 14px; align-items: baseline; min-height: 44px; padding: .6rem .4rem; border-bottom: 1px solid var(--line); line-height: 1.6; color: var(--ink-2); text-decoration: none; }
+.row.trk, .row.ser, .row.tp { grid-template-columns: 6.25rem minmax(0, 1fr) auto; }
+ul.rows > li:nth-child(even) > .row, ul.rows > li:nth-child(even) > details > summary.row { background: rgba(0,0,0,.035); }
+.row:hover { background: rgba(0,0,0,.1) !important; }
+.row:hover .t { text-decoration: underline; text-underline-offset: 3px; }
+.meta { font: .72rem/1.3 var(--f-mono); font-variant-numeric: tabular-nums; color: var(--ink-3); white-space: nowrap; }
+.end { justify-self: end; }
+.no { font: 600 .8rem/1.3 var(--f-body); font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
+.t { font: 620 .95rem/1.45 var(--f-head); color: var(--ink); }
+.d { grid-column: 2 / -1; margin-top: .15rem; overflow: hidden; font-size: .82rem; line-height: 1.55; text-overflow: ellipsis; white-space: nowrap; }
+.ab-work .go, .go { font: 600 .85rem/1.3 var(--f-head); color: var(--ink); white-space: nowrap; }
+.row.tp.is-series .t { font-weight: 700; }
+.shead { display: grid; grid-template-columns: 6.25rem minmax(0, 1fr) auto; column-gap: 14px; align-items: baseline; padding: .9rem .4rem .55rem; border-bottom: 1px solid #999; }
+.shead .acts a { margin-block: -.9rem; }
+.sname { font: 700 1.02rem/1.4 var(--f-head); }
+.acts { display: flex; gap: 0 1rem; margin: 0; font-size: .85rem; }
+summary.row { cursor: pointer; list-style: none; }
+summary.row::-webkit-details-marker { display: none; }
+summary.row .t { font-weight: 700; }
+.chev { align-self: center; width: .45rem; height: .45rem; margin-right: .3rem; border-right: 2px solid var(--ink-3); border-bottom: 2px solid var(--ink-3); transform: rotate(-45deg); }
+details[open] > summary .chev { transform: rotate(45deg); }
+.fold { margin-left: 6.25rem; border-left: 1px solid var(--line); }
+.fold .row.trk { grid-template-columns: 3rem minmax(0, 1fr) auto; }
+.fold .acts { padding: .55rem .4rem; border-bottom: 1px solid var(--line); }
+.fold .acts a { margin-block: -.6rem; }
+@container (max-width: 600px) {
+  .open-word { display: none; }
+  .row, .row.tp { grid-template-columns: minmax(0, 1fr); row-gap: 2px; padding: .7rem .25rem; }
+  .row .d { grid-column: 1; }
+  .row.tp .end { display: none; }
+  .row.trk { grid-template-columns: 2.75rem minmax(0, 1fr); }
+  .row.trk .end { display: none; }
+  .row.trk .d { grid-column: 2; }
+  .row.ser { grid-template-columns: minmax(0, 1fr) auto; }
+  .row.ser .meta { grid-column: 1 / -1; }
+  .row.ser .chev { grid-row: 2; grid-column: 2; }
+  .shead { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+  .shead .acts { margin-top: .35rem; }
+  .shead .acts a { margin-block: -.4rem; }
+  .fold { margin-left: .75rem; }
+  .fold .row.trk { grid-template-columns: 2.75rem minmax(0, 1fr); }
+}
+</style>
+<body data-tab="topics">
+<main class="page" id="main"></main>
+<script src="kit/data.js"></script>
+<script>
+
+const W = window.WF, N = W.notes, Q = new URLSearchParams(location.search)
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])
+const ld = (n) => n.revised || n.created
+const epN = (e) => (e === "서문" ? 0 : parseInt(e))
+const byDate = (a, b) => ld(b).localeCompare(ld(a)) || a.title.localeCompare(b.title)
+const fname = {}
+for (const n of N) { const s = n.folder.split("/"); s.forEach((_, i) => (fname[s.slice(0, i + 1).join("/")] = n.path[i] ?? s[i])) }
+const href = (n) => "#" + n.slug
+const fhref = (f) => "folder.html?f=" + encodeURIComponent(f)
+const desc = (n) => (n.desc ? '<span class="d">' + esc(n.desc) + "</span>" : "")
+const noteRow = (n) => '<li><a class="row" href="' + href(n) + '"><time class="meta">' + ld(n) + '</time><span class="t">' + esc(n.title) + "</span>" + desc(n) + "</a></li>"
+const trackRow = (n) => '<li><a class="row trk" href="' + href(n) + '"><span class="no">' + n.ep + '</span><span class="t">' + esc(n.title) + '</span><time class="meta end">' + ld(n) + "</time>" + desc(n) + "</a></li>"
+const seriesOf = (s) => N.filter((n) => n.series === s).sort((a, b) => epN(a.ep) - epN(b.ep))
+const acts = (eps) => '<p class="acts"><a href="' + href(eps[0]) + '">' + eps[0].ep + '부터 읽기 →</a><a href="#">로드맵</a></p>'
+// 시리즈 편은 그 시리즈가 처음 나오는 자리에 편 순으로 모은다. 시리즈뿐이면 펼친 그룹, 섞이면 접힌 행.
+function rows(list, wf) {
+  list = [...list].sort(byDate)
+  const only = list.length && list.every((n) => n.series && n.series === list[0].series)
+  if (only) {
+    const eps = list.sort((a, b) => epN(a.ep) - epN(b.ep))
+    return '<div data-wf="' + (wf || "L-04 시리즈 펼친 그룹") + '"><div class="shead"><span class="meta">시리즈 · ' + eps.length + '편</span><span class="sname">' + esc(eps[0].series) + "</span>" + acts(eps) + '</div><ul class="rows">' + eps.map(trackRow).join("") + "</ul></div>"
+  }
+  const done = new Set(), out = []
+  for (const n of list) {
+    if (!n.series) { out.push(noteRow(n)); continue }
+    if (done.has(n.series)) continue
+    done.add(n.series)
+    const eps = list.filter((x) => x.series === n.series).sort((a, b) => epN(a.ep) - epN(b.ep))
+    out.push('<li data-wf="L-04 시리즈 접힌 행"><details><summary class="row ser"><span class="meta">시리즈 · ' + eps.length + '편</span><span class="t">' + esc(n.series) + '</span><span class="chev"></span></summary><div class="fold"><ul class="rows">' + eps.map(trackRow).join("") + "</ul>" + acts(eps) + "</div></details></li>")
+  }
+  return '<ul class="rows">' + out.join("") + "</ul>"
+}
+const chips = (items, wf) => '<nav class="chips" data-wf="' + wf + '" aria-label="바로가기"><ul>' + items.map(([id, l, c]) => '<li><a href="#' + id + '">' + esc(l) + "<span>" + c + "</span></a></li>").join("") + "</ul></nav>"
+const label = (tag, id, name, count, open, word) => '<div class="lab' + (tag === "h3" ? " is-sub" : "") + '"><' + tag + ' id="' + id + '">' + esc(name) + "</" + tag + '><span class="cnt">' + count + "</span>" + (open ? '<a class="open" href="' + open + '"><span class="open-word">' + word + '</span>열기 →</a>' : "") + "</div>"
+const main = document.getElementById("main")
+
+const F = Q.get("f") || "programming"
+const all = N.filter((n) => n.folder === F || n.folder.startsWith(F + "/"))
+const seg = F.split("/"), kids = [...new Set(all.filter((n) => n.folder !== F).map((n) => F + "/" + n.folder.slice(F.length + 1).split("/")[0]))].sort((a, b) => fname[a].localeCompare(fname[b]))
+const crumbs = ['<a href="topics.html">Topics</a>'].concat(seg.slice(0, -1).map((_, i) => '<a href="' + fhref(seg.slice(0, i + 1).join("/")) + '">' + esc(fname[seg.slice(0, i + 1).join("/")]) + "</a>")).join(" / ")
+let h = '<div class="lw"><p class="crumb" data-wf="breadcrumb">' + crumbs + '</p><h1 data-wf="L-04 제목">' + esc(fname[F] || F) + '</h1><p class="l-meta" data-wf="L-04 메타">' + all.length + " notes" + (kids.length ? " · " + kids.length + " sections" : "") + "</p>"
+if (kids.length >= 2) h += chips(kids.map((k) => ["folder-" + k.replaceAll("/", "-"), fname[k], all.filter((n) => n.folder === k || n.folder.startsWith(k + "/")).length]), "L-03 점프 칩")
+const direct = all.filter((n) => n.folder === F)
+if (direct.length) h += '<div class="sec" data-wf="L-04 직속 노트">' + rows(direct).replace('<ul class="rows">', '<ul class="rows root">') + "</div>"
+for (const k of kids) {
+  const under = all.filter((n) => n.folder === k || n.folder.startsWith(k + "/"))
+  h += '<section class="sec" data-wf="L-04 ' + fname[k] + '">' + label("h2", "folder-" + k.replaceAll("/", "-"), fname[k], under.length, fhref(k), "폴더")
+  const own = under.filter((n) => n.folder === k)
+  if (own.length) h += rows(own)
+  for (const d of [...new Set(under.filter((n) => n.folder !== k).map((n) => n.folder))].sort()) {
+    const ds = d.split("/"), name = ds.slice(k.split("/").length).map((_, i) => fname[ds.slice(0, k.split("/").length + i + 1).join("/")]).join(" / ")
+    const list = under.filter((n) => n.folder === d)
+    h += '<div class="sub">' + label("h3", "folder-" + d.replaceAll("/", "-"), name, list.length, fhref(d), "폴더") + rows(list) + "</div>"
+  }
+  h += "</section>"
+}
+document.title = fname[F] || F
+main.innerHTML = h + "</div>"
+</script>
+<script src="kit/shell.js"></script>
