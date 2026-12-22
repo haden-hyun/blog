@@ -46,9 +46,9 @@
 .theme-dark {
   --hr-light: #0e1420;
   --hr-lightgray: #1e2836;
-  --hr-gray: #7f8b9c;
-  --hr-darkgray: #bcc9d9;
-  --hr-dark: #e9eff7;
+  --hr-gray: #968f84;
+  --hr-darkgray: #cdc6b8;
+  --hr-dark: #f2ecdf;
   --hr-secondary: #6fb2e0;
   --hr-tertiary: #9dcdec;
   --hr-highlight: rgba(111, 178, 224, 0.15);
@@ -61,7 +61,7 @@
   --hr-syn-alert: #f08498;
   --hr-syn-name: #dda2c8;
   --hr-syn-lit: #9ecbee;
-  --hr-syn-ink: #e9eff7;
+  --hr-syn-ink: #f2ecdf;
   --hr-code-bg: #141b28;
   --hr-code-chip-bg: #1c2535;
   --hr-code-chip-border: #2a3446;

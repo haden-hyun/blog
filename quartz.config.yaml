@@ -55,9 +55,9 @@ configuration:
       darkMode:
         light: "#0e1420" # bg · 잉크 네이비 (Blue Giant #0c0c24 계열)
         lightgray: "#1e2836" # border
-        gray: "#7f8b9c" # meta
-        darkgray: "#bcc9d9" # body
-        dark: "#e9eff7" # heading
+        gray: "#968f84" # meta
+        darkgray: "#cdc6b8" # body
+        dark: "#f2ecdf" # heading
         secondary: "#6fb2e0" # accent
         tertiary: "#9dcdec" # accent hover
         highlight: rgba(111,178,224,0.15)
