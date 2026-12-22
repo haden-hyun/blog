@@ -1,0 +1,53 @@
+/* lists 시안 — 목록(Topics · 폴더 · Archive · 태그) 한 단 960 가운데, 404는 672(02 §3 · §4.4). 색은 사이트 변수만. */
+
+/* ── 목록 프레임: 좌우 빈 단을 걷고 한 단. 행 모양은 그대로 ── */
+.page > #quartz-body:has(> .center :is(.topics-index, .archive-page-content, .page-listing)) {
+  grid-template: "grid-topbar" "grid-center" "grid-footer" / minmax(0, 1fr);
+}
+#quartz-body:has(> .center :is(.topics-index, .archive-page-content, .page-listing)) > .sidebar { display: none; }
+.page > #quartz-body:has(> .center :is(.topics-index, .archive-page-content, .page-listing)) > :is(.center, footer) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 60rem;
+  margin-inline: auto;
+}
+.page > #quartz-body:has(> .center :is(.topics-index, .archive-page-content, .page-listing)) > .center { grid-area: grid-center; }
+
+/* ── L-02 시리즈 행 소개 한 줄: 설정값이 없으면 그리지 않는다(?demo일 때만 자리 문구) ── */
+.topics-index .tp-row.is-series .tp-desc:not(.sian-demo) { display: none; }
+
+/* ── L-05 Archive: 연도 칩(L-03 .tp-jump 부품) · 행 44 · 제목 칸 minmax(0,1fr) ── */
+.archive-page-content > .topics-index { margin: 0; }
+.archive-page-content > .archive-page-sub:has(+ .topics-index) { margin-bottom: 0; }
+/* 주의: Archive 본문은 article이라 custom.scss의 본문 링크 밑줄을 받는다 */
+.archive-page-content .tp-jump a { text-decoration: none; }
+.archive-page-row {
+  box-sizing: border-box;
+  min-height: 44px;
+  grid-template-columns: 6rem minmax(0, 1fr) auto;
+}
+.archive-page-title { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .archive-page-row { grid-template-columns: 6rem minmax(0, 1fr); }
+  .archive-page-row.archive-page-pop-row { grid-template-columns: 1.6rem minmax(0, 1fr) auto; }
+}
+.archive-page-year:first-of-type, .archive-page-content > .topics-index + .archive-page-year { margin-top: 1.5rem; }
+
+/* ── G-09 404: 되살린 상단 바 + 문구 한 단 672 가운데(문구는 코어 그대로) ── */
+.page[data-frame="minimal"] > #quartz-body:has(> .topbar) {
+  grid-template: "grid-topbar" "grid-center" "grid-footer" / minmax(0, 1fr);
+}
+.page[data-frame="minimal"] > #quartz-body > .center.minimal,
+.page[data-frame="minimal"] > #quartz-body:has(> .topbar) > footer {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 42rem;
+  margin-inline: auto;
+}
+.page[data-frame="minimal"] > #quartz-body > .center.minimal > article > a[href="/"] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

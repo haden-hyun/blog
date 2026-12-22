@@ -14,5 +14,6 @@ node docs/redesign/sian/server.mjs        # 주소가 나온다. 브라우저로
 | `shell.css` · `shell.js` | 전역: About 탭(G-02), 소셜 링크를 푸터로(G-07·G-08), 건너뛰기(G-06) | 02 §2.1 |
 | `home.css` · `home.js` | 홈 | [03-home.md](../03-home.md) |
 | `note.css` · `note.js` | 노트 | [04-note.md](../04-note.md) |
+| `lists.css` · `lists.js` | Topics · 폴더 · Archive · 태그 · 404 | [05-lists.md](../05-lists.md) |
 
 시안 코드는 구현 초안이다. 각 규격 문서의 구현 대응표가 어느 플러그인·`custom.scss` 절로 옮길지 적는다.

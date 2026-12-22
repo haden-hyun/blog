@@ -9,3 +9,9 @@
 #sian-main:focus { outline: none; }
 /* D4: About 원고 전에는 숨긴다(shell.js ABOUT_READY와 함께 지운다) */
 .sian-about-link { display: none; }
+/* G-02: 모바일 탭·로고 누름 높이 44(줄 높이는 그대로, 누름 영역만) */
+@media (max-width: 800px) {
+  /* P-27: custom.scss §10.5의 margin-left: -12px는 지금은 없는 링크 패딩을 상쇄하던 값이라 탭이 로고보다 12px 튀어나온다 */
+  .topbar .global-nav { margin-left: 0; }
+  .topbar .global-nav-link, .topbar .page-title a { display: inline-flex; align-items: center; min-height: 44px; padding-block: 0; box-sizing: border-box; }
+}

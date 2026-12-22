@@ -2,38 +2,38 @@
 
 /* ── 격자: 1fr · 672 · 1fr, 패널은 남는 칸 안에 간격 32 · 폭 min(280, 칸 − 32) ── */
 @media (min-width: 1201px) {
-  :root:not([focus-mode]) .page > #quartz-body:has(.note-specs) {
+  :root:not([focus-mode]) .page > #quartz-body:has(> .center > .page-header .note-specs) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 42rem) minmax(0, 1fr);
     column-gap: 0;
   }
   /* 주의: .center는 grid-area가 없어 자동 배치된다 — 좌측 단을 숨기면 1열로 빨려 들어가므로 자리를 박는다 */
-  .page > #quartz-body:has(.note-specs) > .center { grid-column: 2; grid-row: 2 / 4; }
-  :root:not([focus-mode]) .page > #quartz-body:has(.note-specs) > .sidebar {
+  .page > #quartz-body:has(> .center > .page-header .note-specs) > .center { grid-column: 2; grid-row: 2 / 4; }
+  :root:not([focus-mode]) .page > #quartz-body:has(> .center > .page-header .note-specs) > .sidebar {
     box-sizing: border-box;
     width: min(280px, 100% - 2rem);
     margin-inline: 0;
   }
-  :root:not([focus-mode]) .page > #quartz-body:has(.note-specs) > .sidebar.left { justify-self: end; margin-inline-end: 2rem; }
-  :root:not([focus-mode]) .page > #quartz-body:has(.note-specs) > .sidebar.right { justify-self: start; margin-inline-start: 2rem; }
+  :root:not([focus-mode]) .page > #quartz-body:has(> .center > .page-header .note-specs) > .sidebar.left { justify-self: end; margin-inline-end: 2rem; }
+  :root:not([focus-mode]) .page > #quartz-body:has(> .center > .page-header .note-specs) > .sidebar.right { justify-self: start; margin-inline-start: 2rem; }
   /* 집중 모드 레일 자리에 GRAPH가 남지 않게 */
-  :root[focus-mode] .page > #quartz-body:has(.note-specs) > .sidebar.right .topic-graph { display: none; }
+  :root[focus-mode] .page > #quartz-body:has(> .center > .page-header .note-specs) > .sidebar.right .topic-graph { display: none; }
 }
 /* N-07 좌 이웃 글은 1280 이상 · 폴더에 혼자면 그리지 않는다 */
 @media (max-width: 1279px) {
-  .page > #quartz-body:has(.note-specs) > .sidebar.left { display: none; }
+  .page > #quartz-body:has(> .center > .page-header .note-specs) > .sidebar.left { display: none; }
 }
-.page > #quartz-body:has(.note-specs) > .sidebar.left:has(.note-catalog-list > li:only-child) { display: none; }
+.page > #quartz-body:has(> .center > .page-header .note-specs) > .sidebar.left:has(.note-catalog-list > li:only-child) { display: none; }
 .note-catalog .note-catalog-more { display: none; }
 
 /* 1200 이하: 한 단. 좌측 단은 숨기고, 우측 단은 ⌘G 전역 모달(.graph 안)을 위해 남긴다(내용은 비어 높이 0) */
 @media (max-width: 1200px) {
-  .page > #quartz-body:has(.note-specs) {
+  .page > #quartz-body:has(> .center > .page-header .note-specs) {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "grid-topbar" "grid-sidebar-left" "grid-header" "grid-center" "grid-sidebar-right" "grid-footer";
   }
-  .page > #quartz-body:has(.note-specs) > .sidebar.left { display: none; }
-  .page > #quartz-body:has(.note-specs) > .center { grid-area: grid-center; }
-  .page > #quartz-body:has(.note-specs) > .sidebar.right :is(.toc, .topic-graph) { display: none; }
+  .page > #quartz-body:has(> .center > .page-header .note-specs) > .sidebar.left { display: none; }
+  .page > #quartz-body:has(> .center > .page-header .note-specs) > .center { grid-area: grid-center; }
+  .page > #quartz-body:has(> .center > .page-header .note-specs) > .sidebar.right :is(.toc, .topic-graph) { display: none; }
 }
 
 /* ── N-05 · N-08 우측: 목차 3개 이하면 목차를 빼고 GRAPH 머리 한 줄만 ── */
