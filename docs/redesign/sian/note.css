@@ -213,3 +213,5 @@ article#sian-main:focus { outline: none; }
   font-size: 0.75rem;
   color: var(--gray);
 }
+/* N-08: 우측 칸이 280보다 좁은 1201~1365에서는 주제명을 빼고 GRAPH 머리를 한 줄로(주제명은 확대 창 제목에 있다) */
+@media (min-width: 1201px) and (max-width: 1365px) { .sidebar.right .topic-graph-head .topic-graph-topic { display: none; } }

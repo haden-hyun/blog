@@ -7,3 +7,5 @@
 .topbar > .flex-component { margin-left: auto; }
 /* 건너뛰기로 옮긴 프로그램 포커스는 테두리를 그리지 않는다(-1 tabindex 영역) */
 #sian-main:focus { outline: none; }
+/* D4: About 원고 전에는 숨긴다(shell.js ABOUT_READY와 함께 지운다) */
+.sian-about-link { display: none; }

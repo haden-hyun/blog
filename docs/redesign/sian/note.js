@@ -66,7 +66,7 @@ export function apply() {
   if (!foot) return
   // N-12 글쓴이 한 줄 — 댓글 앞
   if (!foot.querySelector(".sian-author"))
-    (foot.querySelector(".giscus") ?? null)?.insertAdjacentHTML("beforebegin", `<p class="sian-author"><b>Haejun Hyun</b> — 여러 가지 데이터를 다루다 궁금해진 것들을 적어 둡니다. <a href="/about">About →</a></p>`)
+    (foot.querySelector(".giscus") ?? null)?.insertAdjacentHTML("beforebegin", `<p class="sian-author"><b>Haejun Hyun</b> — 여러 가지 데이터를 다루다 궁금해진 것들을 적어 둡니다. <a class="sian-about-link" href="/about">About →</a></p>`)
 
   // N-10 이어 읽기 — 시리즈 페이저 다음, Backlinks 앞
   if (foot.querySelector(".sian-more")) return

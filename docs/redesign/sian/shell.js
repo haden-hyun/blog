@@ -1,10 +1,12 @@
 // 전역 시안 — apply()는 SPA 이동마다 불린다. 이미 바꾼 DOM은 다시 바꾸지 않는다.
+// D4: About 원고가 준비되면 true — 그 전에는 About 탭과 `About →` 링크(.sian-about-link, shell.css)를 숨긴다
+const ABOUT_READY = false
 const LINKS = [["GitHub", "https://github.com/haden-hyun"], ["LinkedIn", "https://www.linkedin.com/in/haejun-hyun-332b76243/"]]
 export function apply() {
   // G-02: Home 링크의 상대 경로를 기준으로 About 탭을 붙인다(D4 — 원고가 생기기 전까지 /about은 404)
   const nav = document.querySelector(".global-nav")
   const home = nav?.querySelector(".global-nav-link")
-  if (nav && home && !nav.querySelector(".sian-about")) {
+  if (ABOUT_READY && nav && home && !nav.querySelector(".sian-about")) {
     const root = home.getAttribute("href").replace(/\/?$/, "/")
     nav.insertAdjacentHTML("beforeend", `<a class="global-nav-link sian-about" href="${root}about">About</a>`)
   }

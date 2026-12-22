@@ -13,7 +13,7 @@ export function apply() {
 
   // H-01·H-02: 이름 · 소개 · About → 한 줄. H-07: 방문 수 줄은 CSS로 숨긴다
   const author = hero.querySelector(".hero-author"), desc = hero.querySelector(".hero-description")
-  author.replaceWith(el(`<p class="hero-intro"><b>${esc(author.textContent)}</b> — ${esc(desc.textContent)} <a href="./about">About →</a></p>`))
+  author.replaceWith(el(`<p class="hero-intro"><b>${esc(author.textContent)}</b> — ${esc(desc.textContent)} <a class="sian-about-link" href="./about">About →</a></p>`))
   desc.remove()
 
   // H-04 + H-05: 8 : 4 격자. 색인은 지금 topic-grid 섹션을 고쳐 쓴다
@@ -26,10 +26,12 @@ export function apply() {
   label.append(el(`<span class="featured-label-sub">${notes.length} notes · ${Object.keys(topics).length} topics</span>`))
   const bySeries = {}
   for (const n of notes) if (n.series) (bySeries[n.series] ??= []).push(n)
-  // 시리즈 링크는 편들이 놓인 폴더(폴더 페이지가 편 순서로 보여 준다)
-  const series = Object.entries(bySeries).sort((a, b) => b[1].length - a[1].length).slice(0, 4)
+  // 시리즈: 새 편이 나온 순(편들 중 가장 늦은 작성일), 링크는 첫 편(서문이 있으면 서문)
+  const ep0 = (n) => (/^\d/.test(n.ep) ? parseInt(n.ep) : 0)
+  const latest = (ns) => ns.reduce((m, n) => (n.created > m ? n.created : m), "")
+  const series = Object.entries(bySeries).sort((a, b) => latest(b[1]).localeCompare(latest(a[1]))).slice(0, 4)
   idx.append(el(`<p class="sian-idx-sub">Series</p>`), el(`<ul class="topic-index sian-series">${series.map(([name, ns]) =>
-    `<li><a class="topic-entry" href="./${esc(ns[0].folder)}/"><span class="topic-entry-name">${esc(name)}</span><span class="topic-entry-leader" aria-hidden="true"></span><span class="topic-entry-count">${ns.length}편</span></a></li>`).join("")}</ul>`))
+    `<li><a class="topic-entry" href="./${esc([...ns].sort((a, b) => ep0(a) - ep0(b))[0].slug)}"><span class="topic-entry-name">${esc(name)}</span><span class="topic-entry-leader" aria-hidden="true"></span><span class="topic-entry-count">${ns.length}편</span></a></li>`).join("")}</ul>`))
 
   // H-06: 작성일 순 6행. 같은 날·같은 2단계 폴더 3편 이상은 한 줄로 묶는다(와이어 home.html과 같은 규칙)
   const sorted = [...notes].sort((a, b) => b.created.localeCompare(a.created))
