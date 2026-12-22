@@ -1,0 +1,11 @@
+/* R-02 제목·절 위계 복원 — 노트 96/101편이 절을 `#`(h1)로 써서 절이 제목과 같은 28px/800으로 그려진다.
+   제목을 34px/900으로 올리고, 본문에 h1이 있으면 h1→설계상 h2(22 블루+괘선), h2→h3(19), h3→17로 한 단씩 내린다 */
+.article-title { font-size: 2.125rem; font-weight: 900; line-height: 1.25; }
+.markdown-preview-view:has(> h1) > h1 {
+  font-size: 1.375rem; font-weight: 700; letter-spacing: 0; color: var(--secondary);
+  padding-bottom: .35rem; border-bottom: 1.5px solid var(--lightgray); margin: 2.2rem 0 .8rem;
+}
+.markdown-preview-view:has(> h1) > h2 {
+  font-size: 1.1875rem; color: var(--dark); padding-bottom: 0; border-bottom: 0; margin: 1.5rem 0 .5rem;
+}
+.markdown-preview-view:has(> h1) > h3 { font-size: 1.0625rem; color: var(--dark); }

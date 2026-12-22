@@ -1,0 +1,8 @@
+/* R-04 다크 잉크를 크림으로 — 라이트의 "크림 × 블루" 온도 대비를 다크에서도 유지(네이비 판에 크림 잉크).
+   제안 값: 채택하면 quartz.config.yaml darkMode·syntax.scss·Obsidian 스니펫으로 옮긴다. 대비는 verify.json */
+:root[saved-theme="dark"] {
+  --dark: #f2ecdf;      /* heading  15.65 (현 #e9eff7 15.93) */
+  --darkgray: #cdc6b8;  /* body     10.85 (현 #bcc9d9 10.96) */
+  --gray: #968f84;      /* meta      5.76, hover 10% 위 4.90 (현 4.54) */
+  --syn-ink: #f2ecdf;
+}

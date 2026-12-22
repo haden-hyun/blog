@@ -1,0 +1,9 @@
+/* R-03 라벨을 음반 레이블 도장으로 — 영문 전용 라벨(홈 섹션·패널 4종·Archive)만 Anton 대문자. 한글이 없어 Hahmlet 한글 조각을 받지 않는다.
+   패널 라벨 4종은 여전히 한 규칙(CLAUDE.md 9), 색은 지금 그대로 */
+h2.featured-label, h2.topic-grid-label, .recent-notes-header > h2, h2:has(> .archive-page-h2-sub),
+.note-catalog-title, button.toc-header h3::after, .backlinks > h3, .topic-graph-title {
+  font-family: var(--titleFont); font-weight: 400; text-transform: uppercase; letter-spacing: .07em;
+}
+.note-catalog-title, button.toc-header h3::after, .backlinks > h3, .topic-graph-title { font-size: .95rem; }
+h2.featured-label, h2.topic-grid-label, .recent-notes-header > h2 { font-size: 1.05rem; }
+h2.featured-label > *, h2.topic-grid-label > *, h2 > .archive-page-h2-sub { text-transform: none; letter-spacing: 0; font-family: var(--codeFont); }

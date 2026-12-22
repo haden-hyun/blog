@@ -20,7 +20,7 @@ export const start = (port = 0) => new Promise((ok) => {
     const pre = p.startsWith("/__sian/") ? [8, here] : p.startsWith("/__wf/") ? [6, join(here, "../wireframe")] : null
     if (pre) {
       const f = normalize(join(pre[1], p.slice(pre[0])))
-      if (!inside(pre[1], f) || !existsSync(f)) { r.writeHead(404).end(); return }
+      if (!inside(pre[1], f) || !existsSync(f) || !statSync(f).isFile()) { r.writeHead(404).end(); return }
       r.writeHead(200, { "Content-Type": T[extname(f)] ?? "text/plain", "Cache-Control": "no-store" }).end(readFileSync(f)); return
     }
     const f = normalize(join(ROOT, p))
