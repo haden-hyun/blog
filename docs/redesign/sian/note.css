@@ -66,10 +66,7 @@
   min-height: 44px;
   padding-right: 5.5rem;
   cursor: pointer;
-  font-family: var(--headerFont);
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--darkgray);
+  color: var(--darkgray); /* 서체는 visual.css 라벨 규칙 */
   list-style: none;
 }
 .sian-contents summary::-webkit-details-marker { display: none; }
@@ -172,20 +169,17 @@ article#sian-main:focus { outline: none; }
   border-top: 1px solid var(--lightgray);
 }
 .sian-more > h3 {
-  font-family: var(--headerFont);
-  font-size: 1rem;
-  font-weight: 700;
   color: var(--darkgray);
   margin: 0;
 }
-.sian-more-all { font-family: var(--codeFont); font-size: 0.75rem; color: var(--secondary); }
+.sian-more-all { font-size: 0.75rem; color: var(--secondary); }
 .sian-more > ol { grid-column: 1 / -1; list-style: none; margin: 0.75rem 0 0; padding: 0; display: grid; gap: 0.75rem; }
 .sian-more li { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
 .sian-more li > a { display: flex; flex-direction: column; gap: 0.1rem; text-decoration: none; min-width: 0; }
 .sian-more-title { font-family: var(--headerFont); font-size: 0.875rem; color: var(--secondary); line-height: 1.5; }
 .sian-more li > a:hover .sian-more-title { color: var(--tertiary); }
 .sian-more-desc { font-size: 0.8rem; font-weight: 400; color: var(--gray); line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sian-more-path { font-family: var(--codeFont); font-size: 0.6875rem; color: var(--gray); }
+.sian-more-path { font-size: 0.6875rem; color: var(--gray); }
 
 .page-footer .sian-author {
   margin: 3rem 0 0;
@@ -209,7 +203,6 @@ article#sian-main:focus { outline: none; }
   content: "댓글(giscus) 자리";
   display: block;
   padding: 1rem;
-  font-family: var(--codeFont);
   font-size: 0.75rem;
   color: var(--gray);
 }

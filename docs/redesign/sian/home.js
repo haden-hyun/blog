@@ -52,5 +52,5 @@ export function apply() {
     }
   })
   document.querySelector(".recent-rows").innerHTML = rows.map((r) =>
-    `<a class="recent-row" href="./${esc(r.href)}"><span class="recent-date">${r.date} · ${esc(topics[r.topic])}</span><span class="recent-title">${esc(r.title)}</span><span class="recent-sub">${esc(r.sub)}</span></a>`).join("")
+    `<a class="recent-row" href="./${esc(r.href)}"><span class="recent-date"><time>${r.date}</time> · ${esc(topics[r.topic])}</span><span class="recent-title">${esc(r.title)}</span><span class="recent-sub">${esc(r.sub)}</span></a>`).join("")
 }
