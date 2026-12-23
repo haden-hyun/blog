@@ -1,0 +1,1 @@
+@layer quartz-base{.skip-link{z-index:100;background:var(--light);color:var(--secondary);border:1px solid var(--secondary);font-family:var(--headerFont);border-radius:4px;padding:.5rem .75rem;font-size:.875rem;font-weight:700;position:absolute;top:-100px;left:1rem}.skip-link:focus{top:.5rem}main#main:focus{outline:none}.page-title{font-family:var(--titleFont);margin:0}}

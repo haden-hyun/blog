@@ -1,24 +1,34 @@
-// 홈 Topics 색인 — 토픽 이름 · 점선 · 노트 수, 노트 수 내림차순.
+// 홈 Index — 머리(규모) · 토픽 이름 · 점선 · 노트 수(노트 수 내림차순) · 시리즈 4줄(새 편이 나온 순, 링크는 첫 편).
 // - 토픽별 색·이모지 없음, 식별은 라벨 타이포가 한다(DESIGN-SYSTEM)
-// - 부제는 그 토픽의 1단 폴더 표시명(런타임 집계, _shared/topicIndex)
 import type {
   QuartzComponent,
   QuartzComponentConstructor,
   QuartzComponentProps,
   QuartzPluginData,
 } from "@quartz-community/types"
+import { getNoteDates } from "../../../_shared/noteMeta"
+import { isListedNote } from "../../../_shared/notes"
 import { resolveRelative } from "../../../_shared/path"
+import { getSeriesEntries, seriesOf } from "../../../_shared/series"
 import style from "./styles/topicGrid.scss"
 import { buildTopicIndex, folderNameResolver } from "../../../_shared/topicIndex"
 
 export interface TopicGridOptions {
   /** true면 섹션 라벨 표시 */
   showHeader: boolean
+  /** 시리즈 키 → 표시명. quartz.config.yaml의 `&seriesTitles` 앵커를 받는다. */
+  seriesTitles: Record<string, string>
+  /** 색인에 올릴 시리즈 줄 수. */
+  seriesLimit: number
 }
 
 const defaultOptions: TopicGridOptions = {
   showHeader: true,
+  seriesTitles: {},
+  seriesLimit: 4,
 }
+
+type FileData = QuartzPluginData & Record<string, unknown>
 
 export default ((userOpts?: Partial<TopicGridOptions>) => {
   const opts: TopicGridOptions = { ...defaultOptions, ...userOpts }
@@ -31,10 +41,19 @@ export default ((userOpts?: Partial<TopicGridOptions>) => {
   }: QuartzComponentProps) => {
     if (fileData.slug !== "index") return <></>
 
-    const topics = buildTopicIndex(
-      allFiles as (QuartzPluginData & Record<string, unknown>)[],
-      folderNameResolver((ctx as { trie?: unknown } | undefined)?.trie),
-    )
+    const files = allFiles as FileData[]
+    const topics = buildTopicIndex(files, folderNameResolver((ctx as { trie?: unknown } | undefined)?.trie))
+    const noteCount = topics.reduce((sum, t) => sum + t.count, 0)
+
+    // 시리즈: 편들 중 가장 늦은 작성일 순. 링크는 첫 편(서문이 있으면 서문).
+    const listed = files.filter((f) => isListedNote(f))
+    const latest = (entries: { file: FileData }[]) =>
+      Math.max(...entries.map((e) => getNoteDates(e.file).created?.getTime() ?? 0))
+    const series = [...new Set(listed.map(seriesOf).filter(Boolean))]
+      .map((key) => ({ key, entries: getSeriesEntries(key, listed) }))
+      .filter((s) => s.entries.length > 0)
+      .sort((a, b) => latest(b.entries) - latest(a.entries))
+      .slice(0, opts.seriesLimit)
 
     return (
       <section
@@ -43,28 +62,39 @@ export default ((userOpts?: Partial<TopicGridOptions>) => {
       >
         {opts.showHeader && (
           <h2 id="topic-grid-h" class="topic-grid-label">
-            Topics
+            Index
+            <span class="topic-grid-sub">
+              {noteCount} notes · {topics.length} topics
+            </span>
           </h2>
         )}
         <ul class="topic-index">
           {topics.map((t) => (
             <li>
               <a class="topic-entry" href={resolveRelative(fileData.slug!, t.key)}>
-                <span class="topic-entry-name">
-                  {t.label}
-                  <small>{t.folders.map((f) => f.title).join(" · ")}</small>
-                </span>
+                <span class="topic-entry-name">{t.label}</span>
                 <span class="topic-entry-leader" aria-hidden="true" />
                 <span class="topic-entry-count">{t.count}</span>
-                <span class="topic-entry-chev" aria-hidden="true">
-                  <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M5 2.5 9.5 7 5 11.5" />
-                  </svg>
-                </span>
               </a>
             </li>
           ))}
         </ul>
+        {series.length > 0 && (
+          <>
+            <p class="topic-series-label">Series</p>
+            <ul class="topic-index topic-series">
+              {series.map((s) => (
+                <li>
+                  <a class="topic-entry" href={resolveRelative(fileData.slug!, s.entries[0]!.file.slug as string)}>
+                    <span class="topic-entry-name">{opts.seriesTitles[s.key] ?? s.key}</span>
+                    <span class="topic-entry-leader" aria-hidden="true" />
+                    <span class="topic-entry-count">{s.entries.length}편</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </section>
     )
   }

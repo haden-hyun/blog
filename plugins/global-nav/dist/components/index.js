@@ -58,24 +58,31 @@ function u2(e2, t2, n2, o2, i2, u3) {
 var NAV_ITEMS = [
   { label: "Home", slug: "index" },
   { label: "Topics", slug: "topics" },
-  { label: "Archive", slug: "archive" }
+  { label: "Archive", slug: "archive" },
+  // About 원고 전에는 aboutReady: false로 탭을 내지 않는다.
+  { label: "About", slug: "about" }
 ];
 function ancestorSlug(slug) {
-  if (slug === "index" || slug === "404" || slug === "topics" || slug === "archive") return void 0;
+  if (["index", "404", "topics", "archive", "about"].includes(slug)) return void 0;
   return "topics";
 }
-var GlobalNav_default = (() => {
+var NOT_FOUND_LOGO = `document.addEventListener("nav",()=>{if(document.body.dataset.slug!=="404")return;document.querySelector(".page-title a")?.setAttribute("href","/")})`;
+function hrefTo(currentSlug, target) {
+  return currentSlug === "404" ? "/" + simplifySlug(target).replace(/^\/$/, "") : resolveRelative(currentSlug, target);
+}
+var GlobalNav_default = ((opts) => {
+  const aboutReady = opts?.aboutReady ?? false;
   const GlobalNav = ({ fileData, displayClass }) => {
     const currentSlug = fileData.slug || "index";
     const ancestor = ancestorSlug(currentSlug);
-    return /* @__PURE__ */ u2("nav", { class: `${displayClass ?? ""} global-nav`, children: NAV_ITEMS.map((item) => {
+    return /* @__PURE__ */ u2("nav", { class: `${displayClass ?? ""} global-nav`, children: NAV_ITEMS.filter((item) => item.slug !== "about" || aboutReady).map((item) => {
       const current = currentSlug === item.slug;
       const isAncestor = !current && ancestor === item.slug;
       return /* @__PURE__ */ u2(
         "a",
         {
           class: `global-nav-link${current ? " active" : ""}${isAncestor ? " is-ancestor" : ""}`,
-          href: resolveRelative(currentSlug, item.slug),
+          href: hrefTo(currentSlug, item.slug),
           "aria-current": current ? "page" : isAncestor ? "true" : void 0,
           children: item.label
         }
@@ -83,6 +90,7 @@ var GlobalNav_default = (() => {
     }) });
   };
   GlobalNav.css = globalNav_default;
+  GlobalNav.afterDOMLoaded = NOT_FOUND_LOGO;
   return GlobalNav;
 });
 

@@ -1,4 +1,4 @@
-// 홈 Recent Notes — 날짜 · 제목(개정 배지) · 요약 · 토픽 행, 목록 날짜 최신순.
+// 홈 Recent Notes — 작성일 · 토픽 | 제목 | 요약 괘선 행, 작성일 최신순.
 // - 같은 날짜·같은 폴더 3편 이상은 폴더 링크 한 행으로 묶는다(_shared/notes buildRecentRows)
 // - 묶음 라벨: 전원이 한 시리즈면 시리즈명 + `시리즈 · N편 — 첫 편부터`, 아니면 폴더 표시명 + `N notes`
 // 주의: Featured의 recentExcludeCount가 이 limit과 같아야 두 섹션이 겹치지 않는다.
@@ -9,13 +9,17 @@ import type {
   QuartzPluginData,
 } from "@quartz-community/types"
 import { classNames } from "@quartz-community/utils/lang"
-import { formatYmd, getListDate, getNoteDates } from "../../../_shared/noteMeta"
-import { buildRecentRows, byListDateDesc, folderTitle, isListedNote, plural, topicName } from "../../../_shared/notes"
+import { formatYmd, getNoteDates } from "../../../_shared/noteMeta"
+import { buildRecentRows, folderTitle, isListedNote, plural, topicName } from "../../../_shared/notes"
 import { resolveRelative } from "../../../_shared/path"
 import { episodeLabel, getSeriesEntries, seriesOf } from "../../../_shared/series"
 import style from "./styles/recentNotes.scss"
 
 type RecentNotesPluginData = QuartzPluginData & Record<string, unknown>
+
+const createdOf = (f: RecentNotesPluginData) => getNoteDates(f).created
+const byCreatedDesc = (a: RecentNotesPluginData, b: RecentNotesPluginData) =>
+  (createdOf(b)?.getTime() ?? 0) - (createdOf(a)?.getTime() ?? 0)
 
 export interface RecentNotesForIndexOptions {
   title?: string
@@ -51,8 +55,8 @@ export default ((userOpts?: Partial<RecentNotesForIndexOptions>) => {
 
     const pages = (allFiles as RecentNotesPluginData[])
       .filter((f) => f.slug !== fileData.slug && f.frontmatter?.title && isListedNote(f))
-      .sort(byListDateDesc)
-    const rows = buildRecentRows(pages, opts.limit)
+      .sort(byCreatedDesc)
+    const rows = buildRecentRows(pages, opts.limit, createdOf)
     const here = fileData.slug!
     const titleOf = (f: RecentNotesPluginData) => f.frontmatter?.title ?? "Untitled"
 
@@ -69,16 +73,14 @@ export default ((userOpts?: Partial<RecentNotesForIndexOptions>) => {
         <div class="recent-rows">
           {rows.map((row) => {
             const lead = row.kind === "note" ? row.file : row.files[0]!
-            const date = getListDate(lead)
+            const date = createdOf(lead)
             const slug = (lead.slug as string) ?? ""
 
             let href: string
             let title: string
             let sub: string
-            let revised = false
             if (row.kind === "group") {
               href = resolveRelative(here, `${row.folder}/index`)
-              revised = row.files.every((f) => getNoteDates(f).revised)
               const series = seriesOf(row.files[0]!)
               const all = series ? getSeriesEntries(series, allFiles as RecentNotesPluginData[]) : []
               const episodes = all.filter((e) => row.files.includes(e.file))
@@ -101,20 +103,16 @@ export default ((userOpts?: Partial<RecentNotesForIndexOptions>) => {
               href = resolveRelative(here, slug)
               title = titleOf(row.file)
               sub = (row.file.description as string | undefined) ?? ""
-              revised = Boolean(getNoteDates(row.file).revised)
             }
 
             return (
               <a class="recent-row" href={href}>
-                <span class="recent-date">{date ? formatYmd(date) : ""}</span>
-                <span class="recent-main">
-                  <span class="recent-title">
-                    {title}
-                    {revised && <span class="recent-revised">Revised</span>}
-                  </span>
-                  {sub && <span class="recent-sub">{sub}</span>}
+                <span class="recent-date">
+                  {date && <time>{formatYmd(date)}</time>}
+                  {opts.showTags && <span class="recent-topic">{topicName(slug)}</span>}
                 </span>
-                {opts.showTags && <span class="recent-topic">{topicName(slug)}</span>}
+                <span class="recent-title">{title}</span>
+                {sub && <span class="recent-sub">{sub}</span>}
               </a>
             )
           })}

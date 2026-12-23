@@ -163,6 +163,15 @@ $pageMaxWidth: map.get($breakpoints, desktop) + 300px;
     margin-bottom: 0.5rem;
   }
 
+  // 본문 `#`은 빌드 때 h2로 내려오므로(heading-demote) 본문 절 위계는 h2(22) · h3(19) · h4(17)다.
+  h4 {
+    font-weight: 700;
+    font-size: 1.0625rem;
+    color: var(--dark);
+    margin-top: 1.25rem;
+    margin-bottom: 0.4rem;
+  }
+
   p {
     font-family: var(--bodyFont);
     font-size: 1.0625rem;
@@ -188,6 +197,13 @@ $pageMaxWidth: map.get($breakpoints, desktop) + 300px;
   }
 }
 
+// 노트 제목(article-title의 h1) — 34px/900. 주의: 레이어 밖이라 위 h1 규칙과 `.page article > h1`을 이긴다.
+.article-title {
+  font-size: 2.125rem;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
 // 본문 강조 2종 — 레이어 밖 + `article` 스코프.
 // 주의: 레이어 안이면 base.scss의 `p > strong`이 명시도로 이기고, 전역으로 빼면 플러그인 UI가 깨진다.
 article strong {
@@ -206,6 +222,7 @@ article em {
 // `==강조==` — 형광펜 전체 채움. 색은 --textHighlight 하나(quartz.config.yaml).
 // 주의: `<mark>`를 같이 잡을 것 — ofm은 `==...==`에만 클래스를 붙여 원고의 <mark>가 브라우저 기본 노랑으로 샌다.
 .text-highlight,
+.search .highlight,
 article mark {
   background: var(--textHighlight);
   border-radius: 3px;
@@ -465,6 +482,8 @@ body .katex-display .katex {
   & > .callout-content {
     padding: 8px 16px 12px 14px;
     font-size: 1rem;
+    // 주의: grid 열이 auto면 긴 코드 줄이 열을 넓혀 overflow: hidden에 글자가 잘린다 — 0 하한으로 고정.
+    grid-template-columns: minmax(0, 1fr);
     // 주의: grid라 여백이 상쇄되지 않는다 — 형제 간격은 위쪽 하나로만 준다.
     & > * {
       margin-top: 0;
@@ -578,7 +597,7 @@ a.tag-link {
 // 마지막 크럼은 자기 자신을 가리키는 링크라 `:last-child`로 링크 표시를 걷어낸다.
 
 .breadcrumb-container {
-  font-family: var(--codeFont);
+  font-family: var(--bodyFont);
   font-size: 0.7rem;
   letter-spacing: 0.08em;
   gap: 0.3rem;
@@ -620,17 +639,15 @@ a.tag-link {
   padding: 0;
 }
 
-// ── 7. 좌측 사이드바 — CATALOG / GRAPH ────────────────────────────────────
-// 패널 자체 스타일은 각 플러그인 몫, 여긴 컨테이너 맥락만. 둘 다 자연 높이고, 순서는 layout priority가 정한다.
+// ── 7. 좌측 사이드바 — CATALOG ────────────────────────────────────────────
+// 패널 자체 스타일은 플러그인 몫, 여긴 컨테이너 맥락만. 좌측 단은 1280px부터 나온다(그 아래는 숨김 — §8.5).
 // 주의: `min-height: 0`을 빼지 말 것 — flex 자식 기본값 `auto`라 flex 값을 뭘 주든 줄지 않는다.
 // 주의: `.desktop-only` 래퍼는 `display: contents`라 flex에 투명하다 — 패널을 직접 타겟할 것.
 .sidebar.left {
   gap: 1.6rem;
 
   > .note-catalog,
-  > .desktop-only > .note-catalog,
-  > .topic-graph,
-  > .desktop-only > .topic-graph {
+  > .desktop-only > .note-catalog {
     flex: 0 0 auto;
     min-height: 0;
   }
@@ -698,7 +715,7 @@ a.tag-link {
   }
 
   .backlink-path {
-    font-family: var(--codeFont);
+    font-family: var(--bodyFont);
     font-size: 0.6875rem;
     color: var(--gray);
     overflow-wrap: anywhere;
@@ -707,18 +724,39 @@ a.tag-link {
 
 // ── 8. 우측 사이드바 — TOC ────────────────────────────────────────────────
 
-// 패널 라벨 4종은 한 규칙. 주의: 패널별 색·조판으로 나누지 말 것 — 라벨이 콘텐츠보다 시끄러워진다.
+// 패널 라벨(CATALOG·TOC·GRAPH·Backlinks·More in·Contents)은 한 규칙 — Anton 대문자 도장.
+// 주의: 패널별 색·조판으로 나누지 말 것 — 라벨이 콘텐츠보다 시끄러워진다. 라벨에 한글을 넣지 말 것(Anton에 한글이 없다).
 .note-catalog-title,
 button.toc-header h3,
 .backlinks > h3,
-.topic-graph-title {
-  font-family: var(--headerFont);
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0;
-  text-transform: none;
+.topic-graph-title,
+.more-in > h3,
+.note-contents summary {
+  font-family: var(--titleFont);
+  font-size: 0.95rem;
+  font-weight: 400;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
   color: var(--darkgray);
   margin: 0;
+}
+
+// 홈 섹션·Archive 연도 라벨도 같은 도장. 주의: 전역 h2(헤더 서체)가 비-레이어라 플러그인 scss의 font-family를 이기므로 여기서 정한다.
+h2.featured-label,
+h2.topic-grid-label,
+.recent-notes-header > h2,
+.archive-page-year > h2 {
+  font-family: var(--titleFont);
+  font-size: 1.05rem;
+  font-weight: 400;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+
+  > * {
+    font-family: var(--bodyFont);
+    letter-spacing: 0;
+    text-transform: none;
+  }
 }
 
 // TOC 라벨은 다른 패널 라벨(CATALOG·GRAPH)처럼 짧게 — i18n 원문은 크기 0으로 숨긴다(접근성 이름은 유지).
@@ -727,7 +765,7 @@ button.toc-header h3 {
 
   &::after {
     content: "TOC";
-    font-size: 1rem;
+    font-size: 0.95rem;
   }
 }
 
@@ -804,7 +842,7 @@ ul.toc-content.collapsed {
 // 주의: --accent-state로 바꾸지 말 것 — "지금 여기"에 두 부호로 답하게 된다.
 .toc-content li > a.in-view {
   color: var(--secondary);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 // 하위 섹션만 좌측 보더로 위계 표시 — depth-0(h2)까지 주면 하위 섹션 없는 노트에서 모든 줄에 보더가 달린다.
@@ -834,12 +872,8 @@ ul.toc-content.collapsed {
     border-radius: var(--radius-m);
   }
 
-  .page > #quartz-body .sidebar.left {
-    margin-inline-end: 1rem;
-  }
-
+  // 패널 폭·바깥 여백(노트 3단 격자 안)은 §10.4.
   .page > #quartz-body .sidebar.right {
-    margin-inline-start: 1rem;
     // 맨 위로 버튼(bottom 2rem + 2.75rem) 위에서 끝낸다 — 1652px 미만에선 버튼과 가로로 겹친다.
     max-height: calc(100vh - var(--topbar-h) - var(--island-inset) * 2 - 4.75rem);
 
@@ -847,6 +881,14 @@ ul.toc-content.collapsed {
     .toc {
       flex: 0 0 auto;
     }
+  }
+}
+
+// 1200 이하: 본문 뒤로 밀려난 우측 TOC·GRAPH를 숨긴다.
+// 주의: 우측 단 자체는 display: none 금지 — 안의 .graph(⌘G 전역 모달)가 같이 죽는다.
+@media all and (max-width: #{map.get($breakpoints, desktop)}) {
+  .page > #quartz-body .sidebar.right :is(.toc, .topic-graph) {
+    display: none;
   }
 }
 
@@ -869,7 +911,8 @@ ul.toc-content.collapsed {
       background: none;
       border-color: transparent;
 
-      .toc {
+      .toc,
+      .topic-graph {
         display: none;
       }
     }
@@ -961,6 +1004,58 @@ body {
   margin-inline: auto;
 }
 
+// 노트 3단 격자 — 본문 672 고정·가운데, 패널은 남는 칸 안에 간격 32를 두고 폭 min(280, 칸 − 32).
+// 우 TOC는 1201px부터, 좌 CATALOG는 1280px부터 나온다. 검색 미리보기 안의 노트 마크업이 잡히지 않게 `> .center > .page-header`로 좁힌다.
+// 주의: .center는 grid-area가 없어 자동 배치된다 — 좌측 단을 숨겨도 1열로 빨려 들지 않게 자리를 박는다.
+@media all and (min-width: #{map.get($breakpoints, desktop) + 1px}) {
+  .page > #quartz-body:has(> .center > .page-header .note-specs) {
+    > .center {
+      grid-column: 2;
+      grid-row: 2 / 4;
+    }
+  }
+
+  :root:not([focus-mode]) .page > #quartz-body:has(> .center > .page-header .note-specs) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 42rem) minmax(0, 1fr);
+    column-gap: 0;
+
+    > .sidebar {
+      box-sizing: border-box;
+      width: min(280px, 100% - 2rem);
+      margin-inline: 0;
+    }
+
+    > .sidebar.left {
+      justify-self: end;
+      margin-inline-end: 2rem;
+    }
+
+    > .sidebar.right {
+      justify-self: start;
+      margin-inline-start: 2rem;
+    }
+  }
+}
+
+// 좌 CATALOG는 1280 미만에서 숨긴다. 주의: 본문 자리는 위 규칙이 박아 둬서 display: none이어도 안전하다.
+@media all and (max-width: 1279px) {
+  .page > #quartz-body:has(> .center > .page-header .note-specs) > .sidebar.left {
+    display: none;
+  }
+}
+
+// 1200 이하: 한 단. 우측 단은 안의 ⌘G 전역 모달(.graph)을 위해 남긴다.
+@media all and (max-width: #{map.get($breakpoints, desktop)}) {
+  .page > #quartz-body:has(> .center > .page-header .note-specs) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "grid-topbar" "grid-sidebar-left" "grid-header" "grid-center" "grid-sidebar-right" "grid-footer";
+
+    > .center {
+      grid-area: grid-center;
+    }
+  }
+}
+
 // ── 10.5 전역 상단 바 (topbar) ────────────────────────────────────────────
 // 데스크톱 한 줄, 모바일 1행 로고+검색+테마 / 2행 탭. 행 높이 고정(CLS).
 // 폭은 `.page`를 따르고(§10.4), 배경·구분선만 ::before로 화면 끝까지 번진다.
@@ -987,12 +1082,9 @@ body {
     border-bottom: 1px solid var(--border);
   }
 
+  // 소셜 링크는 푸터가 맡는다. 오른쪽 정렬은 도구 묶음이 받는다.
   .social-links {
-    margin: 0 0 0 auto; // left만 auto → 오른쪽 정렬
-
-    ul li a:hover {
-      background-color: var(--surface-2);
-    }
+    display: none;
   }
 
   .global-nav {
@@ -1001,6 +1093,7 @@ body {
 
   // 주의: gap의 !important는 Flex 컴포넌트가 인라인 style로 gap을 넣기 때문.
   .flex-component {
+    margin-left: auto;
     align-items: center;
     gap: 0.75rem !important;
 
@@ -1081,13 +1174,21 @@ body {
       gap: 0 !important;
     }
 
-    // 탭 첫 글자를 로고 시작점에 맞춘다(링크 좌우 패딩 12px 상쇄).
     .global-nav {
       grid-area: 2 / 1 / 3 / 3;
       height: 2.75rem;
-      margin-left: -12px;
       flex-wrap: nowrap;
       overflow-x: auto;
+    }
+
+    // 로고·탭 누름 영역 44px — 줄 높이는 그대로.
+    .global-nav-link,
+    .page-title a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding-block: 0;
+      box-sizing: border-box;
     }
 
     .spacer,
@@ -1155,7 +1256,7 @@ body[data-slug="index"] {
   }
 
   .page-header {
-    margin-top: 1rem;
+    margin-top: 0;
   }
 
   // index.md 본문이 비어 article·hr은 숨긴다.
@@ -1163,6 +1264,55 @@ body[data-slug="index"] {
   .center > hr {
     display: none;
   }
+}
+
+// ── 10.7 목록·404 프레임 — 목록은 한 단 960, 404는 672 ───────────────────
+// 목록(Topics·폴더·태그·Archive)은 좌우 빈 사이드바를 걷고 가운데 한 단. 노트 3단(§10.4 `.note-specs`)과 겹치지 않는다.
+$listWidth: 60rem;
+
+.page > #quartz-body:has(> .center :is(.topics-index, .archive-page-content, .page-listing)) {
+  grid-template: "grid-topbar" "grid-center" "grid-footer" / minmax(0, 1fr);
+
+  > .sidebar {
+    display: none;
+  }
+
+  > .center {
+    grid-area: grid-center;
+  }
+
+  > :is(.center, footer) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: $listWidth;
+    margin-inline: auto;
+  }
+}
+
+// Archive 본문은 article이라 본문 링크 밑줄(§1)을 받는다 — 연도 칩에서는 끈다.
+.archive-page-content .tp-jump a {
+  text-decoration: none;
+}
+
+// 404: 상단 바 아래 문구 한 단 672, 홈 링크 누름 44.
+.page[data-frame="notfound"] > #quartz-body:has(> .topbar) {
+  grid-template: "grid-topbar" "grid-center" "grid-footer" / minmax(0, 1fr);
+}
+
+.page[data-frame="notfound"] > #quartz-body > .center.minimal,
+.page[data-frame="notfound"] > #quartz-body:has(> .topbar) > footer {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 42rem;
+  margin-inline: auto;
+}
+
+.page[data-frame="notfound"] > #quartz-body > .center.minimal > article > a[href="/"] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 // ── 11. Utilities ──────────────────────────────────────────────────────────

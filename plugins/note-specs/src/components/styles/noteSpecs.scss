@@ -1,26 +1,37 @@
-// 제목 아래 메타 한 줄 — Mono 12px --gray, 항목 사이 `·`.
+// 제목 아래 메타 한 줄 — 본문 서체 12px --gray, 날짜 <time>만 Mono, 항목 사이 `·`.
 .note-specs {
-  margin: 0.6rem 0 0;
-  font-family: var(--codeFont);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin: 0.6rem 0 0 -1.5em;
+  font-family: var(--bodyFont);
   font-size: 0.75rem;
   line-height: 1.6;
   color: var(--gray);
   font-variant-numeric: tabular-nums;
+  // 주의: 모든 항목 앞에 폭 1.5em 구분자를 달고 왼쪽 한 칸을 잘라 줄 앞 `·`를 감춘다 — 4px는 포커스 링용으로 남긴다.
+  clip-path: inset(-4px -4px -4px calc(1.5em - 4px));
+
+  time {
+    font-family: var(--codeFont);
+  }
 
   > span {
     white-space: nowrap;
   }
 
-  // 주의: 숨은 항목은 자기 구분자까지 함께 사라지도록 구분자를 다음 항목의 ::before로 단다.
-  > * + *::before {
+  > *::before {
     content: "·";
-    margin-inline: 0.5em;
+    display: inline-block;
+    width: 1.5em;
+    text-align: center;
   }
 
   .note-specs-tags {
     white-space: normal;
 
     a {
+      font-family: var(--bodyFont);
       color: var(--secondary);
 
       &:hover {

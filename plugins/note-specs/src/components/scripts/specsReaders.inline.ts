@@ -33,6 +33,10 @@ document.addEventListener("nav", () => {
       return
     }
     const n = Number.isFinite(views[path]) ? views[path]! : 0
+    if (n === 0) {
+      row.hidden = true
+      return
+    }
     out.textContent = `${n.toLocaleString("en-US")} view${n === 1 ? "" : "s"}`
     row.classList.add("ready")
   })

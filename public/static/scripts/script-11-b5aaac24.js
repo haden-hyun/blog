@@ -1,0 +1,1 @@
+document.addEventListener("nav",()=>{if(document.body.dataset.slug!=="404")return;document.querySelector(".page-title a")?.setAttribute("href","/")})

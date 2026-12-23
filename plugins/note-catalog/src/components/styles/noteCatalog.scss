@@ -8,11 +8,11 @@
     margin: 0;
   }
 
-  // 현재 폴더 좌표 — 본문 breadcrumb과 같은 조판(모노·자간)을 써서
+  // 현재 폴더 좌표 — 본문 breadcrumb과 같은 조판(본문 서체·자간)을 써서
   // "위치 표시"라는 역할을 두 곳에서 같은 목소리로 낸다.
   .note-catalog-path {
     margin-top: 0.5rem;
-    font-family: var(--codeFont);
+    font-family: var(--bodyFont);
     font-size: 0.68rem;
     letter-spacing: 0.06em;
     color: var(--gray);
@@ -51,7 +51,7 @@
   .note-catalog-all {
     margin-top: 0.4rem;
     padding-left: calc(0.6rem + 2px);
-    font-family: var(--codeFont);
+    font-family: var(--bodyFont);
     font-size: 0.68rem;
     letter-spacing: 0.06em;
     color: var(--gray);
@@ -66,17 +66,5 @@
     margin-right: 0.4em;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-  }
-
-  .note-catalog-more {
-    margin-top: 0.9rem;
-    padding-top: 0.7rem;
-    border-top: 1px solid var(--lightgray);
-    font-size: 0.75rem;
-    color: var(--gray);
-
-    &:hover {
-      color: var(--secondary);
-    }
   }
 }

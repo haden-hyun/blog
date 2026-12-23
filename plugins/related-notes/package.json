@@ -56,14 +56,14 @@
     "defaultOrder": 15,
     "defaultEnabled": true,
     "defaultOptions": {
-      "limit": 5,
-      "excludeBacklinks": true
+      "folderTitles": {},
+      "limit": 3
     },
     "components": {
       "RelatedNotes": {
-        "displayName": "Related Notes",
-        "defaultPosition": "right",
-        "defaultPriority": 40
+        "displayName": "Related Notes (More in)",
+        "defaultPosition": "afterBody",
+        "defaultPriority": 35
       }
     }
   }

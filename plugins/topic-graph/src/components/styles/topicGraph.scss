@@ -18,10 +18,12 @@
   --tg-mute: color-mix(in srgb, var(--lightgray), var(--gray) 45%);
   --tg-halo: var(--island-bg, var(--light));
 
+  // 칸이 좁으면(200) 확대·⌘G 칩이 다음 줄로 내려간다.
   .topic-graph-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.4rem;
+    gap: 0.25rem 0.4rem;
   }
 
   // 패널 라벨 조판은 custom.scss가 CATALOG·TOC·Backlinks와 함께 정한다.
@@ -117,6 +119,20 @@
         display: block;
       }
     }
+  }
+}
+
+// 우측 island: TOC 아래에 놓일 때만 위 괘선으로 가른다.
+.sidebar.right:has(.toc) .topic-graph {
+  margin-top: 0.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--lightgray);
+}
+
+// 우측 칸이 280보다 좁은 1201~1365에서는 주제명을 빼 머리를 한 줄로 둔다(주제명은 확대 창 제목에 있다).
+@media (min-width: 1201px) and (max-width: 1365px) {
+  .sidebar.right .topic-graph-head .topic-graph-topic {
+    display: none;
   }
 }
 

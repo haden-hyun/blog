@@ -448,33 +448,41 @@ function heroClient(L2) {
   });
 }
 
+// ../_shared/path.ts
+function endsWith(s2, suffix) {
+  return s2 === suffix || s2.endsWith("/" + suffix);
+}
+function trimSuffix(s2, suffix) {
+  return endsWith(s2, suffix) ? s2.slice(0, -suffix.length) : s2;
+}
+function stripSlashes(s2, onlyStripPrefix) {
+  if (s2.startsWith("/")) s2 = s2.substring(1);
+  if (!onlyStripPrefix && s2.endsWith("/")) s2 = s2.slice(0, -1);
+  return s2;
+}
+function simplifySlug(fp) {
+  const res = stripSlashes(trimSuffix(fp, "index"), true);
+  return res.length === 0 ? "/" : res;
+}
+function joinSegments(...args) {
+  if (args.length === 0) return "";
+  let joined = args.filter((segment) => segment !== "" && segment !== "/").map((segment) => stripSlashes(segment)).join("/");
+  const first = args[0];
+  const last = args[args.length - 1];
+  if (first?.startsWith("/")) joined = "/" + joined;
+  if (last?.endsWith("/")) joined = joined + "/";
+  return joined;
+}
+function pathToRoot(slug) {
+  const rootPath = slug.split("/").filter((x2) => x2 !== "").slice(0, -1).map(() => "..").join("/");
+  return rootPath.length === 0 ? "." : rootPath;
+}
+function resolveRelative(current, target) {
+  return joinSegments(pathToRoot(current), simplifySlug(target));
+}
+
 // src/components/styles/hero.scss
-var hero_default = '.home-hero {\n  container-type: inline-size;\n  padding: 40px 0 64px;\n  text-align: center;\n}\n@media all and (max-width: 899px) {\n  .home-hero {\n    padding: 8px 0 40px;\n  }\n}\n\n.hero-title {\n  position: relative;\n}\n\n.hero-headline {\n  --s: 8px;\n  --pad: calc(9.5 * var(--s));\n  --hero-base: 450ms;\n  --hero-step: 90ms;\n  position: relative;\n  margin: 0;\n  padding: var(--pad) 0 0;\n  border: none;\n  font-family: var(--headerFont);\n  font-weight: 900;\n  font-size: clamp(2.25rem, 11.6279069767cqi, 4.75rem);\n  line-height: 1.1;\n  letter-spacing: -0.02em;\n  color: var(--dark);\n  white-space: nowrap;\n}\n@container (max-width: 559px) {\n  .hero-headline {\n    --s: 6.5px;\n  }\n}\n\n.hl {\n  display: inline-block;\n}\n\n.hero-bl {\n  display: inline-block;\n  width: 0;\n  height: 0;\n}\n\n.hero-sax {\n  position: relative;\n  display: inline-block;\n  width: calc(1.1em * var(--sax-k) * var(--sax-ar));\n  height: calc(1.1em * var(--sax-k));\n  margin-block: calc(0.55em * (1 - var(--sax-k)));\n  margin-left: 0.3em;\n  margin-right: calc(-1 * (0.3em + 1.1em * var(--sax-k) * var(--sax-ar)));\n  vertical-align: -0.2em;\n}\n.hero-sax canvas {\n  display: block;\n  width: 100%;\n  height: 100%;\n}\n\n.hero-score {\n  position: absolute;\n  left: 0;\n  top: 0;\n  overflow: visible;\n  pointer-events: none;\n}\n.hero-score text {\n  font-family: "Noto Music", serif;\n  fill: var(--dark);\n}\n.hero-score .ln {\n  stroke: var(--gray);\n  stroke-width: 1;\n  opacity: 0.35;\n}\n.hero-score .ng {\n  opacity: 0.45;\n}\n.hero-score .clef,\n.hero-score .ks,\n.hero-score .bar,\n.hero-score .fb {\n  opacity: 0.4;\n}\n.hero-score .fb .bar {\n  opacity: 1;\n}\n.hero-score .hd,\n.hero-score .bm,\n.hero-score .dot,\n.hero-score .acc {\n  fill: var(--secondary);\n}\n.hero-score .hv {\n  fill: var(--light);\n  stroke: var(--secondary);\n  stroke-width: 1.6;\n}\n.hero-score .stem {\n  stroke: var(--secondary);\n  stroke-width: 1.3;\n}\n.hero-score .led {\n  stroke: var(--dark);\n  stroke-width: 1.1;\n}\n.hero-score .bar {\n  stroke: var(--dark);\n  stroke-width: 1;\n}\n.hero-score .barT {\n  stroke: var(--dark);\n  stroke-width: 3;\n}\n\n.hero-author {\n  margin: 14px 0 0;\n  font-family: var(--headerFont);\n  font-size: 1.05rem;\n  font-weight: 700;\n  color: var(--darkgray);\n}\n@media all and (max-width: 800px) {\n  .hero-author {\n    margin-top: 10px;\n    font-size: 1rem;\n  }\n}\n\n.hero-description {\n  margin: 22px auto 0;\n  max-width: 29em;\n  font-family: var(--headerFont);\n  font-size: 17px;\n  line-height: 1.85;\n  color: var(--darkgray);\n  word-break: keep-all;\n}\n@media all and (max-width: 800px) {\n  .hero-description {\n    margin-top: 18px;\n    font-size: 16px;\n    line-height: 1.8;\n  }\n}\n\n.hero-links {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  margin: 24px 0 0;\n}\n.hero-links a {\n  display: inline-flex;\n  align-items: center;\n  min-height: 40px;\n  padding: 0 16px;\n  box-sizing: border-box;\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--accent-action) 9%, var(--light));\n  color: var(--accent-action);\n  font-family: var(--headerFont);\n  font-size: 0.95rem;\n  font-weight: 700;\n  text-decoration: none;\n  transition: background-color var(--dur-fast) var(--ease);\n}\n.hero-links a:hover {\n  background: color-mix(in srgb, var(--accent-action) 14%, var(--light));\n  color: color-mix(in srgb, var(--accent-action) 65%, var(--dark));\n}\n@media all and (max-width: 800px) {\n  .hero-links a {\n    min-height: 44px;\n  }\n}\n@media all and (max-width: 800px) {\n  .hero-links {\n    margin-top: 16px;\n  }\n}\n\n.hero-meta {\n  margin: 12px 0 0;\n  font-family: var(--codeFont);\n  font-size: 12px;\n  letter-spacing: 0.02em;\n  color: var(--gray);\n  font-variant-numeric: tabular-nums;\n}\n@media all and (max-width: 800px) {\n  .hero-meta {\n    margin-top: 4px;\n    font-size: 11.5px;\n  }\n}\n\n.hero-num {\n  display: inline-block;\n  min-width: 1ch;\n}\n\n.hero-num-total {\n  min-width: 3ch;\n  text-align: right;\n}\n\n@media (prefers-reduced-motion: no-preference) {\n  :root[data-hero-js]:not([data-hero-swept]) .hero-headline:not(.hero-ready) .hl,\n  :root[data-hero-js]:not([data-hero-swept]) .hero-headline:not(.hero-ready) .hero-sax canvas {\n    visibility: hidden;\n    animation: hero-failsafe 0s 2.5s forwards;\n  }\n  :root[data-hero-js]:not([data-hero-swept]) .hero-title:not(.hero-ready) .hero-score {\n    visibility: hidden;\n    animation: hero-failsafe 0s 2.5s forwards;\n  }\n  :root:not([data-hero-swept]) .hero-title.hero-ready .hero-score .ln {\n    transform-box: fill-box;\n    transform-origin: left;\n    animation: hero-staff 500ms var(--ease-settle, cubic-bezier(0.32, 0.72, 0, 1)) both;\n    animation-delay: calc(var(--k) * 50ms);\n  }\n  :root:not([data-hero-swept]) .hero-title.hero-ready .hero-score .pop {\n    animation: hero-score-in 240ms var(--ease-settle, cubic-bezier(0.32, 0.72, 0, 1)) both;\n    animation-delay: var(--d);\n  }\n  :root:not([data-hero-swept]) .hero-headline.hero-ready .hl,\n  :root:not([data-hero-swept]) .hero-headline.hero-ready .hero-sax canvas {\n    animation: hero-pop-up 240ms var(--ease-settle, cubic-bezier(0.32, 0.72, 0, 1)) both;\n    animation-delay: calc(var(--hero-base) + var(--i) * var(--hero-step));\n  }\n}\n@keyframes hero-staff {\n  from {\n    transform: scaleX(0);\n  }\n  to {\n    transform: none;\n  }\n}\n@keyframes hero-pop-up {\n  0% {\n    transform: translateY(8px);\n    visibility: hidden;\n  }\n  1% {\n    visibility: visible;\n  }\n  100% {\n    transform: none;\n    visibility: visible;\n  }\n}\n@keyframes hero-score-in {\n  0% {\n    transform: translateY(-8px);\n    visibility: hidden;\n  }\n  1% {\n    visibility: visible;\n  }\n  100% {\n    transform: none;\n    visibility: visible;\n  }\n}\n@keyframes hero-failsafe {\n  to {\n    visibility: visible;\n  }\n}';
-
-// ../_shared/topics.ts
-var TOPICS = [
-  { key: "computer-science", label: "Computer Science" },
-  { key: "data-engineering", label: "Data Engineering" },
-  { key: "data-science", label: "Data Science" },
-  { key: "gis", label: "GIS" },
-  { key: "programming", label: "Programming" },
-  { key: "finance-property", label: "Finance & Property" },
-  { key: "tools", label: "Tools" }
-];
-Object.fromEntries(TOPICS.map((t2) => [t2.key, t2.label]));
-
-// ../_shared/notes.ts
-function isRealNote(slug) {
-  if (!slug) return false;
-  if (slug.startsWith("tags/")) return false;
-  if (slug === "index" || slug.endsWith("/index")) return false;
-  if (slug === "404") return false;
-  if (slug === "topics" || slug === "archive") return false;
-  return true;
-}
-function isListedNote(file) {
-  return isRealNote(file.slug) && file.unlisted !== true && file.frontmatter?.unlisted !== true;
-}
+var hero_default = '.home-hero {\n  container-type: inline-size;\n  margin: 0 0 20px;\n  padding: 12px 0 13px;\n  border-top: 6px solid var(--secondary);\n  border-bottom: 1px solid var(--secondary);\n  text-align: center;\n}\n\n.hero-title {\n  position: relative;\n}\n\n.hero-headline {\n  --s: 8px;\n  --pad: calc(9.5 * var(--s));\n  --hero-base: 450ms;\n  --hero-step: 90ms;\n  position: relative;\n  margin: 0;\n  padding: var(--pad) 0 0;\n  border: none;\n  font-family: var(--headerFont);\n  font-weight: 900;\n  font-size: clamp(2.25rem, 11.6279069767cqi, 4.75rem);\n  line-height: 1.1;\n  letter-spacing: -0.02em;\n  color: var(--dark);\n  white-space: nowrap;\n}\n@container (max-width: 559px) {\n  .hero-headline {\n    --s: 6.5px;\n  }\n}\n\n.hl {\n  display: inline-block;\n}\n\n.hero-bl {\n  display: inline-block;\n  width: 0;\n  height: 0;\n}\n\n.hero-sax {\n  position: relative;\n  display: inline-block;\n  width: calc(1.1em * var(--sax-k) * var(--sax-ar));\n  height: calc(1.1em * var(--sax-k));\n  margin-block: calc(0.55em * (1 - var(--sax-k)));\n  margin-left: 0.3em;\n  margin-right: calc(-1 * (0.3em + 1.1em * var(--sax-k) * var(--sax-ar)));\n  vertical-align: -0.2em;\n}\n.hero-sax canvas {\n  display: block;\n  width: 100%;\n  height: 100%;\n}\n\n.hero-score {\n  position: absolute;\n  left: 0;\n  top: 0;\n  overflow: visible;\n  pointer-events: none;\n}\n.hero-score text {\n  font-family: "Noto Music", serif;\n  fill: var(--dark);\n}\n.hero-score .ln {\n  stroke: var(--gray);\n  stroke-width: 1;\n  opacity: 0.35;\n}\n.hero-score .ng {\n  opacity: 0.45;\n}\n.hero-score .clef,\n.hero-score .ks,\n.hero-score .bar,\n.hero-score .fb {\n  opacity: 0.4;\n}\n.hero-score .fb .bar {\n  opacity: 1;\n}\n.hero-score .hd,\n.hero-score .bm,\n.hero-score .dot,\n.hero-score .acc {\n  fill: var(--secondary);\n}\n.hero-score .hv {\n  fill: var(--light);\n  stroke: var(--secondary);\n  stroke-width: 1.6;\n}\n.hero-score .stem {\n  stroke: var(--secondary);\n  stroke-width: 1.3;\n}\n.hero-score .led {\n  stroke: var(--dark);\n  stroke-width: 1.1;\n}\n.hero-score .bar {\n  stroke: var(--dark);\n  stroke-width: 1;\n}\n.hero-score .barT {\n  stroke: var(--dark);\n  stroke-width: 3;\n}\n\n.hero-intro {\n  margin: 12px 0 0;\n  font-family: var(--headerFont);\n  font-size: 17px;\n  line-height: 1.8;\n  color: var(--darkgray);\n  word-break: keep-all;\n}\n.hero-intro b {\n  font-size: 1.05rem;\n  font-weight: 700;\n  color: var(--dark);\n}\n@media all and (max-width: 799px) {\n  .hero-intro {\n    font-size: 16px;\n  }\n}\n\n.hero-about {\n  margin-left: 8px;\n  font-size: 0.9rem;\n  font-weight: 700;\n  color: var(--secondary);\n  text-decoration: none;\n  white-space: nowrap;\n}\n.hero-about:hover {\n  text-decoration: underline;\n  text-underline-offset: 3px;\n}\n.hero-about.is-pending {\n  display: none;\n}\n\n.hero-links {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: center;\n  gap: 8px;\n  margin: 14px 0 0;\n}\n.hero-links a {\n  display: inline-flex;\n  align-items: center;\n  min-height: 40px;\n  padding: 0 16px;\n  box-sizing: border-box;\n  border-radius: 10px;\n  background: color-mix(in srgb, var(--accent-action) 9%, var(--light));\n  color: var(--accent-action);\n  font-family: var(--headerFont);\n  font-size: 0.95rem;\n  font-weight: 700;\n  text-decoration: none;\n  transition: background-color var(--dur-fast) var(--ease);\n}\n.hero-links a:hover {\n  background: color-mix(in srgb, var(--accent-action) 14%, var(--light));\n  color: color-mix(in srgb, var(--accent-action) 65%, var(--dark));\n}\n@media all and (max-width: 800px) {\n  .hero-links a {\n    min-height: 44px;\n  }\n}\n\n@media (prefers-reduced-motion: no-preference) {\n  :root[data-hero-js]:not([data-hero-swept]) .hero-headline:not(.hero-ready) .hl,\n  :root[data-hero-js]:not([data-hero-swept]) .hero-headline:not(.hero-ready) .hero-sax canvas {\n    visibility: hidden;\n    animation: hero-failsafe 0s 2.5s forwards;\n  }\n  :root[data-hero-js]:not([data-hero-swept]) .hero-title:not(.hero-ready) .hero-score {\n    visibility: hidden;\n    animation: hero-failsafe 0s 2.5s forwards;\n  }\n  :root:not([data-hero-swept]) .hero-title.hero-ready .hero-score .ln {\n    transform-box: fill-box;\n    transform-origin: left;\n    animation: hero-staff 500ms var(--ease-settle, cubic-bezier(0.32, 0.72, 0, 1)) both;\n    animation-delay: calc(var(--k) * 50ms);\n  }\n  :root:not([data-hero-swept]) .hero-title.hero-ready .hero-score .pop {\n    animation: hero-score-in 240ms var(--ease-settle, cubic-bezier(0.32, 0.72, 0, 1)) both;\n    animation-delay: var(--d);\n  }\n  :root:not([data-hero-swept]) .hero-headline.hero-ready .hl,\n  :root:not([data-hero-swept]) .hero-headline.hero-ready .hero-sax canvas {\n    animation: hero-pop-up 240ms var(--ease-settle, cubic-bezier(0.32, 0.72, 0, 1)) both;\n    animation-delay: calc(var(--hero-base) + var(--i) * var(--hero-step));\n  }\n}\n@keyframes hero-staff {\n  from {\n    transform: scaleX(0);\n  }\n  to {\n    transform: none;\n  }\n}\n@keyframes hero-pop-up {\n  0% {\n    transform: translateY(8px);\n    visibility: hidden;\n  }\n  1% {\n    visibility: visible;\n  }\n  100% {\n    transform: none;\n    visibility: visible;\n  }\n}\n@keyframes hero-score-in {\n  0% {\n    transform: translateY(-8px);\n    visibility: hidden;\n  }\n  1% {\n    visibility: visible;\n  }\n  100% {\n    transform: none;\n    visibility: visible;\n  }\n}\n@keyframes hero-failsafe {\n  to {\n    visibility: visible;\n  }\n}';
 var l;
 function S(n2) {
   return n2.children;
@@ -503,7 +511,6 @@ function u2(e2, t2, n2, o2, i2, u3) {
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
 }
-var GOATCOUNTER_SITE = "haejunhyun";
 var NOTO_MUSIC_CSS = "https://fonts.googleapis.com/css2?family=Noto+Music&text=%F0%9D%84%9E%E2%99%AD%E2%99%AE%F0%9D%84%B4&display=block";
 var FONT_LOADS = [
   ['10px "Noto Music"', "\u{1D11E}\u266D\u266E\u{1D134}"],
@@ -520,26 +527,6 @@ const heroLib = {
 }
 const heroClient = (${heroClient.toString()})
 
-function fillHeroVisits() {
-  const total = document.getElementById("hero-visits-total")
-  const today = document.getElementById("hero-visits-today")
-  if (!total && !today) return
-  const set = (el, n) => { if (el && Number.isFinite(n)) el.textContent = n }
-  fetch("/api/stats")
-    .then((r) => (r.ok ? r.json() : Promise.reject()))
-    .then((d) => {
-      if (!d || !Number.isFinite(d.total) || !Number.isFinite(d.today)) return Promise.reject()
-      set(total, d.total)
-      set(today, d.today)
-    })
-    .catch(() =>
-      fetch("https://${GOATCOUNTER_SITE}.goatcounter.com/counter/TOTAL.json")
-        .then((r) => (r.ok ? r.json() : null))
-        .then((d) => { if (d && total) total.textContent = d.count })
-        .catch(() => {}),
-    )
-}
-
 function markHeroSwept() {
   const root = document.documentElement
   if (!document.querySelector(".home-hero") || root.hasAttribute("data-hero-swept")) return
@@ -554,7 +541,6 @@ function initHero() {
 }
 
 document.addEventListener("nav", () => {
-  fillHeroVisits()
   markHeroSwept()
   initHero()
 })
@@ -563,7 +549,9 @@ var defaultOptions = {
   headline: "",
   author: "",
   description: "",
-  links: []
+  links: [],
+  aboutHref: "about",
+  aboutReady: false
 };
 var ext;
 function getExtent() {
@@ -572,13 +560,8 @@ function getExtent() {
 var HomeHero_default = ((userOpts) => {
   const opts = { ...defaultOptions, ...userOpts };
   const HomeHero = (props) => {
-    const { fileData, allFiles, displayClass } = props;
+    const { fileData, displayClass } = props;
     if (fileData.slug !== "index") return /* @__PURE__ */ u2(S, {});
-    const files = allFiles.filter(
-      (f3) => f3.slug !== fileData.slug && isListedNote(f3) && (f3.slug ?? "").includes("/")
-    );
-    const noteCount = files.length;
-    const topicCount = new Set(files.map((f3) => (f3.slug ?? "").split("/")[0] ?? "")).size;
     const description = opts.description || (fileData.frontmatter?.description ?? "");
     const chars = [...opts.headline];
     const letterCount = chars.filter((c2) => c2.trim() !== "").length;
@@ -609,23 +592,13 @@ var HomeHero_default = ((userOpts) => {
           )
         ] }) }) })
       ) : /* @__PURE__ */ u2("h1", { class: "hero-headline", children: opts.headline }),
-      opts.author && /* @__PURE__ */ u2("p", { class: "hero-author", children: opts.author }),
-      description && /* @__PURE__ */ u2("p", { class: "hero-description", children: description }),
-      opts.links.length > 0 && /* @__PURE__ */ u2("p", { class: "hero-links", children: opts.links.map((link) => /* @__PURE__ */ u2("a", { href: link.href, children: link.label })) }),
-      /* @__PURE__ */ u2("p", { class: "hero-meta", children: [
-        noteCount,
-        " notes \xB7 ",
-        topicCount,
-        " topics \xB7",
-        " ",
-        /* @__PURE__ */ u2("span", { id: "hero-visits-total", class: "hero-num hero-num-total", children: "-" }),
-        " ",
-        "visits \xB7",
-        " ",
-        /* @__PURE__ */ u2("span", { id: "hero-visits-today", class: "hero-num", children: "-" }),
-        " ",
-        "today"
-      ] })
+      (opts.author || description) && /* @__PURE__ */ u2("p", { class: "hero-intro", children: [
+        opts.author && /* @__PURE__ */ u2("b", { children: opts.author }),
+        opts.author && description && " \u2014 ",
+        description,
+        opts.aboutHref && /* @__PURE__ */ u2("a", { class: classNames("hero-about", !opts.aboutReady && "is-pending"), href: resolveRelative("index", opts.aboutHref), children: "About \u2192" })
+      ] }),
+      opts.links.length > 0 && /* @__PURE__ */ u2("p", { class: "hero-links", children: opts.links.map((link) => /* @__PURE__ */ u2("a", { href: link.href, children: link.label })) })
     ] });
   };
   HomeHero.css = hero_default;

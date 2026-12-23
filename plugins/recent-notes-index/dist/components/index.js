@@ -61,12 +61,11 @@ function folderTitle(path, overrides = {}) {
   return overrides[path] ?? overrides[segment] ?? TOPIC_NAMES[segment] ?? titleCase(segment);
 }
 var plural = (n2, word) => `${n2} ${word}${n2 === 1 ? "" : "s"}`;
-var byListDateDesc = (a2, b2) => (getListDate(b2)?.getTime() ?? 0) - (getListDate(a2)?.getTime() ?? 0);
 var GROUP_MIN = 3;
-function buildRecentRows(sorted, limit) {
+function buildRecentRows(sorted, limit, dateOf = getListDate) {
   const keyOf = (f3) => {
     const parts = (f3.slug ?? "").split("/");
-    const d2 = getListDate(f3);
+    const d2 = dateOf(f3);
     if (parts.length < 3 || !d2) return void 0;
     return `${formatYmd(d2)}|${parts.slice(0, -1).join("/")}`;
   };
@@ -160,7 +159,7 @@ function episodeLabel(index) {
 }
 
 // src/components/styles/recentNotes.scss
-var recentNotes_default = '@charset "UTF-8";\n.recent-notes {\n  padding: 0 0 80px;\n}\n@media all and (max-width: 800px) {\n  .recent-notes {\n    padding-bottom: 48px;\n  }\n}\n\n.recent-notes-header {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding-bottom: 14px;\n  border-bottom: 1px solid var(--lightgray);\n}\n.recent-notes-header h2 {\n  margin: 0;\n  padding: 0;\n  border: none;\n  font-family: var(--headerFont);\n  font-size: 1.15rem;\n  font-weight: 700;\n  letter-spacing: 0;\n  color: var(--secondary);\n}\n@media all and (max-width: 800px) {\n  .recent-notes-header {\n    padding-bottom: 10px;\n  }\n}\n\n.recent-notes-more {\n  padding: 8px 0;\n  font-family: var(--headerFont);\n  font-size: 0.9rem;\n  font-weight: 600;\n  color: var(--secondary);\n  text-decoration: none;\n}\n.recent-notes-more:hover {\n  text-decoration: underline;\n  text-underline-offset: 3px;\n}\n@media all and (max-width: 800px) {\n  .recent-notes-more {\n    padding: 10px 0;\n  }\n}\n\n.recent-rows {\n  display: grid;\n  gap: 10px;\n  padding-top: 14px;\n}\n\n.recent-row {\n  display: grid;\n  grid-template-columns: auto minmax(0, 1fr);\n  align-content: center;\n  gap: 4px 0;\n  padding: 18px 18px;\n  color: inherit;\n  background-color: color-mix(in srgb, var(--lightgray) 18%, var(--light));\n  border: 1px solid var(--lightgray);\n  border-radius: 10px;\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(20, 29, 40, 0.07), 0 8px 18px -10px rgba(20, 29, 40, 0.14);\n}\n:root[saved-theme=dark] .recent-row {\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 18px -10px rgba(0, 0, 0, 0.55);\n}\n.recent-row {\n  text-decoration: none;\n  transition: background-color var(--dur-fast) var(--ease);\n}\n@media (hover: hover) {\n  .recent-row:hover {\n    background-image: linear-gradient(rgba(var(--accent-rgb), 0.06), rgba(var(--accent-rgb), 0.06));\n    border-color: color-mix(in srgb, var(--secondary) 45%, var(--lightgray));\n  }\n  .recent-row:hover .recent-title {\n    text-decoration: underline;\n    text-decoration-thickness: 1px;\n    text-underline-offset: 3px;\n  }\n}\n.recent-row:active {\n  background-image: linear-gradient(rgba(var(--accent-rgb), 0.08), rgba(var(--accent-rgb), 0.08));\n  transition-duration: 60ms;\n  transition-timing-function: var(--ease-press);\n}\n.recent-row:focus-visible {\n  outline-offset: -2px;\n}\n\n.recent-date {\n  grid-row: 1;\n  grid-column: 1;\n  font-family: var(--codeFont);\n  font-size: 12px;\n  color: var(--gray);\n  font-variant-numeric: tabular-nums;\n  white-space: nowrap;\n}\n\n.recent-main {\n  grid-row: 2;\n  grid-column: 1/-1;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n  min-width: 0;\n}\n\n.recent-title {\n  font-family: var(--headerFont);\n  font-size: 1.125rem;\n  font-weight: 700;\n  line-height: 1.5;\n  letter-spacing: -0.01em;\n  color: var(--dark);\n  word-break: keep-all;\n}\n@media all and (max-width: 800px) {\n  .recent-title {\n    font-size: 1.0625rem;\n  }\n}\n\n.recent-revised {\n  display: inline-block;\n  margin-left: 8px;\n  padding: 0 6px;\n  border-radius: 4px;\n  background: color-mix(in srgb, var(--accent-state) 10%, transparent);\n  font-size: 11px;\n  font-weight: 500;\n  letter-spacing: 0;\n  line-height: 1.6;\n  color: color-mix(in srgb, var(--accent-state) 70%, var(--dark));\n  vertical-align: 2px;\n}\n\n.recent-sub {\n  font-size: 14.5px;\n  line-height: 1.7;\n  color: var(--gray);\n  word-break: keep-all;\n  overflow: hidden;\n  display: -webkit-box;\n  -webkit-line-clamp: 1;\n  -webkit-box-orient: vertical;\n}\n\n.recent-topic {\n  grid-row: 1;\n  grid-column: 2;\n  font-family: var(--codeFont);\n  font-size: 12px;\n  color: var(--gray);\n  white-space: nowrap;\n}\n.recent-topic::before {\n  content: " \xB7 ";\n  white-space: pre;\n}';
+var recentNotes_default = '@charset "UTF-8";\n.recent-notes {\n  margin-top: 56px;\n  padding: 0;\n}\n\n.recent-notes-header {\n  display: flex;\n  align-items: baseline;\n  justify-content: space-between;\n  gap: 10px;\n  padding-bottom: 8px;\n  border-bottom: 1px solid var(--lightgray);\n}\n.recent-notes-header h2 {\n  margin: 0;\n  padding: 0;\n  border: none;\n  font-family: var(--titleFont);\n  font-size: 1.05rem;\n  font-weight: 400;\n  letter-spacing: 0.07em;\n  text-transform: uppercase;\n  color: var(--secondary);\n}\n\n.recent-notes-more {\n  display: inline-flex;\n  align-items: center;\n  min-height: 44px;\n  margin-block: -14px;\n  font-family: var(--headerFont);\n  font-size: 0.9rem;\n  font-weight: 700;\n  color: var(--secondary);\n  text-decoration: none;\n}\n.recent-notes-more:hover {\n  text-decoration: underline;\n  text-underline-offset: 3px;\n}\n\n.recent-rows {\n  display: block;\n  padding-top: 16px;\n}\n\n.recent-row {\n  display: grid;\n  grid-template-columns: 236px minmax(0, 22rem) minmax(0, 1fr);\n  column-gap: 20px;\n  align-items: baseline;\n  padding: 12px 0;\n  border-bottom: 1px solid var(--lightgray);\n  color: inherit;\n  text-decoration: none;\n}\n@media (hover: hover) {\n  .recent-row:hover .recent-title {\n    color: var(--secondary);\n    text-decoration: underline;\n    text-decoration-thickness: 1px;\n    text-underline-offset: 3px;\n  }\n}\n.recent-row:focus-visible {\n  outline-offset: -2px;\n}\n@media all and (max-width: 1200px) {\n  .recent-row {\n    grid-template-columns: minmax(0, 1fr);\n  }\n}\n\n.recent-date {\n  font-family: var(--bodyFont);\n  font-size: 12px;\n  color: var(--gray);\n  white-space: nowrap;\n}\n.recent-date time {\n  font-family: var(--codeFont);\n  font-variant-numeric: tabular-nums;\n}\n\n.recent-topic::before {\n  content: " \xB7 ";\n  white-space: pre;\n}\n\n.recent-title {\n  overflow: hidden;\n  font-family: var(--headerFont);\n  font-size: 1.125rem;\n  font-weight: 700;\n  line-height: 1.5;\n  letter-spacing: -0.01em;\n  color: var(--dark);\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  word-break: keep-all;\n}\n@media all and (max-width: 1200px) {\n  .recent-title {\n    white-space: normal;\n  }\n}\n\n.recent-sub {\n  display: block;\n  overflow: hidden;\n  font-size: 15px;\n  line-height: 1.75;\n  color: var(--darkgray);\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  word-break: keep-all;\n}';
 var l;
 function S(n2) {
   return n2.children;
@@ -186,6 +185,8 @@ function u2(e2, t2, n2, o2, i2, u3) {
 }
 
 // src/components/RecentNotesForIndex.tsx
+var createdOf = (f3) => getNoteDates(f3).created;
+var byCreatedDesc = (a2, b2) => (createdOf(b2)?.getTime() ?? 0) - (createdOf(a2)?.getTime() ?? 0);
 var defaultOptions = {
   limit: 5,
   linkToMore: false,
@@ -202,8 +203,8 @@ var RecentNotesForIndex_default = ((userOpts) => {
     displayClass
   }) => {
     if (fileData.slug !== "index") return /* @__PURE__ */ u2(S, {});
-    const pages = allFiles.filter((f3) => f3.slug !== fileData.slug && f3.frontmatter?.title && isListedNote(f3)).sort(byListDateDesc);
-    const rows = buildRecentRows(pages, opts.limit);
+    const pages = allFiles.filter((f3) => f3.slug !== fileData.slug && f3.frontmatter?.title && isListedNote(f3)).sort(byCreatedDesc);
+    const rows = buildRecentRows(pages, opts.limit, createdOf);
     const here = fileData.slug;
     const titleOf = (f3) => f3.frontmatter?.title ?? "Untitled";
     return /* @__PURE__ */ u2("section", { class: classNames(displayClass, "recent-notes"), "aria-labelledby": "recent-notes-h", children: [
@@ -213,15 +214,13 @@ var RecentNotesForIndex_default = ((userOpts) => {
       ] }),
       /* @__PURE__ */ u2("div", { class: "recent-rows", children: rows.map((row) => {
         const lead = row.kind === "note" ? row.file : row.files[0];
-        const date = getListDate(lead);
+        const date = createdOf(lead);
         const slug = lead.slug ?? "";
         let href;
         let title;
         let sub;
-        let revised = false;
         if (row.kind === "group") {
           href = resolveRelative(here, `${row.folder}/index`);
-          revised = row.files.every((f3) => getNoteDates(f3).revised);
           const series = seriesOf(row.files[0]);
           const all = series ? getSeriesEntries(series, allFiles) : [];
           const episodes = all.filter((e2) => row.files.includes(e2.file));
@@ -242,18 +241,14 @@ var RecentNotesForIndex_default = ((userOpts) => {
           href = resolveRelative(here, slug);
           title = titleOf(row.file);
           sub = row.file.description ?? "";
-          revised = Boolean(getNoteDates(row.file).revised);
         }
         return /* @__PURE__ */ u2("a", { class: "recent-row", href, children: [
-          /* @__PURE__ */ u2("span", { class: "recent-date", children: date ? formatYmd(date) : "" }),
-          /* @__PURE__ */ u2("span", { class: "recent-main", children: [
-            /* @__PURE__ */ u2("span", { class: "recent-title", children: [
-              title,
-              revised && /* @__PURE__ */ u2("span", { class: "recent-revised", children: "Revised" })
-            ] }),
-            sub && /* @__PURE__ */ u2("span", { class: "recent-sub", children: sub })
+          /* @__PURE__ */ u2("span", { class: "recent-date", children: [
+            date && /* @__PURE__ */ u2("time", { children: formatYmd(date) }),
+            opts.showTags && /* @__PURE__ */ u2("span", { class: "recent-topic", children: topicName(slug) })
           ] }),
-          opts.showTags && /* @__PURE__ */ u2("span", { class: "recent-topic", children: topicName(slug) })
+          /* @__PURE__ */ u2("span", { class: "recent-title", children: title }),
+          sub && /* @__PURE__ */ u2("span", { class: "recent-sub", children: sub })
         ] });
       }) })
     ] });

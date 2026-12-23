@@ -1,5 +1,12 @@
 # Mac 인수인계 — 블로그 재설계 ④⑤⑥ 구현
 
+**진행 현황(2026-12-23)**
+- 시안 단계 완료. 이후 구현(⑤)은 코디네이터가 워커로 나눠 진행 중이다.
+- 결정 1: 노트 글쓴이 한 줄(N-12)은 삭제 — 만들지 않는다. 글 끝은 `series-pager → More in → Backlinks → 댓글`.
+- 결정 2: 사이드바 GRAPH는 작은 그림을 TOC 아래에 유지(D3 버튼화 번복). `showPlate` 옵션 불필요.
+- 결정 3: 푸터는 콜로폰 2줄(위: 레이블 이름 + GitHub↗·LinkedIn↗·RSS, 아래: © 2026 Haejun Hyun + Built with Obsidian + Quartz, 점선) — `sian/shell.js`·`shell.css`.
+- 히어로는 굵은 줄 인쇄 띠로 확정(변경 없음).
+
 작성: 2026-12-22. 브랜치 `feat/design-architecture`(기준 `v5` 8badb606, 원격에 푸시됨).
 이 문서는 임시다. CLAUDE.md는 새 계획·핸드오프 문서를 금지하지만 사용자가 요청해 `docs/redesign/`(⑥에서 폴더째 삭제) 안에 둔다. **⑥에서 이 파일도 지운다.**
 
@@ -53,7 +60,7 @@ ls content | head            # 볼트 심볼릭 링크가 살아 있는지
 ## 4. 확정된 결정(되돌리지 말 것)
 
 - **D1 본문 고정 3단**: 본문 672 고정·가운데. 패널은 들어갈 때만 나온다 — 우 TOC 1201px부터, 좌 CATALOG 1280px부터, 패널 폭 `min(280, 열폭−32)`. 패널 합÷본문 ≤ 0.83. (패널 고정 + 본문이 남는 폭을 먹는 방식은 1280에서 패널이 본문보다 넓어져 기각 — 31개 사이트 조사)
-- **D2 홈**: 8:4 격자, 추천(리드 1 + 행) + 색인, 괘선 행. **D3**: 그래프는 우측 TOC 아래로, 사이드바 판은 버튼화(확대 창·⌘G 유지). **D4**: About 페이지·탭은 만들되 원고 전엔 숨김.
+- **D2 홈**: 8:4 격자, 추천(리드 1 + 행) + 색인, 괘선 행. **D3**: 그래프는 우측 TOC 아래로, 작은 그림은 유지(머리의 확대 칩·⌘G 칩 그대로 — 버튼화는 번복). **D4**: About 페이지·탭은 만들되 원고 전엔 숨김. 글 끝 글쓴이 한 줄은 없다.
 - **D-1** 영문 라벨을 Anton 대문자 도장으로(패널 라벨 4종은 **한 규칙** — CLAUDE.md 9번), 홈 히어로는 **인쇄 띠**(블루 판은 너무 튀어 기각). **D-2** 다크 크림 잉크. **D-3** 본문 `#` 절을 **빌드 때** 한 단 내림(원고는 그대로). **D-4** 블루 범위 유지 + Topics 섹션 이름을 링크로.
 - 같이 가는 것: R-01 로고 굵기(Anton 400), R-02 제목 34px/900·절 22px 블루, R-06 Hahmlet 한글 서브셋, R-07 Hahmlet 굵기 400·700·900만·Mono는 숫자·날짜·코드·키에만.
 - **하지 않는다**: 히어로에 브릭 한 점(브릭은 행위/CTA 축 — 역할 침범, 06 §9), 콜아웃 형태 변경(CLAUDE.md 8), 토픽 컬러 부활.
@@ -77,11 +84,11 @@ ls content | head            # 볼트 심볼릭 링크가 살아 있는지
 - [ ] **D-3 제목 단계 내림**: 본문에 h1이 있는 노트만(h1 없는 5편 제외) 헤딩 태그를 한 단 내리는 로컬 transformer — TOC 생성 **전**, 마크다운→HTML 사이. `custom.scss` h1~h3 크기·밑줄이 현재 단계를 전제로 하니 같이 점검. Obsidian 미러 헤딩 크기도 맞춘다
 - [ ] 패널 라벨 R-03(`custom.scss` §8 한 규칙: CATALOG·TOC·GRAPH·Backlinks·More in·Contents), 라벨엔 한글 금지(Anton에 한글 없음)
 - [ ] `note-catalog`: `← All topics` 마크업 삭제, 혼자인 노트는 렌더하지 않음. `table-of-contents` `minEntries: 3`
-- [ ] `topic-graph`를 우측 TOC 다음으로, 작은 판은 `showPlate:false`. 1201~1365에서 GRAPH 머리 주제명 숨김(높이 21)
+- [ ] `topic-graph`를 우측 TOC 다음으로(작은 그림은 유지, `showPlate` 옵션 없음). 1201~1365에서 GRAPH 머리 주제명 숨김(높이 21)
 - [ ] 접힌 목차 새 컴포넌트(`beforeBody` 40) + T 그래프 칩(**주의**: 업스트림 graph의 바깥 클릭 닫기 리스너가 칩 클릭을 받아 바로 닫는다 → `stopPropagation` 또는 `global-graph-icon` 클래스)
 - [ ] `note-specs` 메타 줄(flex+클립, 조회 수 0 숨김은 `specsReaders.inline.ts`), `backlink-path` 서체
 - [ ] 이어 읽기: 꺼 둔 `related-notes`를 고쳐 `afterBody` 35 — 규칙은 `wireframe/note.html`의 `moreIn`/02 §2.6(같은 폴더 가까운 작성일, 자신·같은 시리즈·Backlinks 제외, 최대 3행, 라벨은 가장 좁은 공통 폴더)
-- [ ] (글쓴이 한 줄 N-12는 사용자 결정으로 삭제 — 02·04 문서의 N-12 행은 무시) 본문 건너뛰기 링크(상단 바 priority 10 앞, `main`으로, 클릭에서 `focus()`) + `main` 프레임 + 로고 h2 대체 컴포넌트
+- [ ] (글쓴이 한 줄 N-12는 사용자 결정으로 삭제 — 만들지 않는다) 본문 건너뛰기 링크(상단 바 priority 10 앞, `main`으로, 클릭에서 `focus()`) + `main` 프레임 + 로고 h2 대체 컴포넌트
 
 ### ⑤-2 홈(03-home.md §5)
 
@@ -97,7 +104,7 @@ ls content | head            # 볼트 심볼릭 링크가 살아 있는지
 
 ### ⑤-4 전역
 
-- [ ] 푸터 소셜 링크 행(GitHub·LinkedIn·RSS, 누름 영역), 상단 바 소셜 숨김 + `margin-left:auto`, 모바일 탭 44px(`padding-block:0`), `custom.scss` §10.5의 `margin-left:-12px` 삭제
+- [ ] 푸터 콜로폰 2줄(`sian/shell.js`·`shell.css`: 위 줄 레이블 이름 Anton 도장 + GitHub↗·LinkedIn↗·RSS 누름 영역, 아래 줄 © 2026 Haejun Hyun + Built with Obsidian + Quartz, 점선 구분), 상단 바 소셜 숨김 + `margin-left:auto`, 모바일 탭 44px(`padding-block:0`), `custom.scss` §10.5의 `margin-left:-12px` 삭제
 - [ ] About 탭·링크는 `ABOUT_READY=false` 상태 유지(원고 전). 원고가 생기면 About 노트(`unlisted: true` 또는 가상 페이지)를 만들고 숨김을 푼다(02 §5의 트레이드오프 참고)
 - [ ] 쓰지 않는 플러그인 끄기(`canvas-page`·`bases-page`·`excalidraw`·`encrypted-pages`) — 볼트에 해당 파일이 생길 계획이 없는지 **먼저 확인**. `note-properties`는 유지
 - [ ] R-06 Hahmlet 한글 서브셋(사이트 사용 글자 852자 기준, 자체 호스팅): 지금 첫 방문 635~937KB 중 Hahmlet이 437~611KB
@@ -130,7 +137,7 @@ ls content | head            # 볼트 심볼릭 링크가 살아 있는지
 - 좌측 단은 `display:none` 금지(`.center`가 좌열로 빨려 듦), 우측 단도 금지(`.graph` 안 ⌘G 모달이 죽음). 건너뛰기 링크가 가는 `#sian-main`만 포커스 아웃라인을 끈다.
 - 로고 h2·`main` 태그는 설정·CSS로 못 바꾼다 — 로컬 컴포넌트·프레임(`quartz.frames`)으로 푼다(02 §5). 코어(`quartz/`)는 `styles/custom.scss`·`syntax.scss` 외 수정 금지.
 - Windows Git Bash에서 `sass ... /dev/null`은 `nul` 파일을 만든다(Mac은 무관).
-- 플러그인 옵션이 설정에 있어도 런타임이 소비한다는 보장은 없다 — 새 옵션(`aboutHref`, `showPlate`, `seriesIntros`)은 grep으로 소비 지점을 확인하고, 새 의존성은 `node -e "await import(dist)"`로 로드 확인.
+- 플러그인 옵션이 설정에 있어도 런타임이 소비한다는 보장은 없다 — 새 옵션(`aboutHref`, `seriesIntros`)은 grep으로 소비 지점을 확인하고, 새 의존성은 `node -e "await import(dist)"`로 로드 확인.
 
 ## 9. 끝낼 때(⑥)
 
