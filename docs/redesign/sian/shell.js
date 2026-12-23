@@ -10,12 +10,14 @@ export function apply() {
     const root = home.getAttribute("href").replace(/\/?$/, "/")
     nav.insertAdjacentHTML("beforeend", `<a class="global-nav-link sian-about" href="${root}about">About</a>`)
   }
-  // G-07·G-08: 상단 바 아이콘 대신 푸터 한 줄
+  // G-07·G-08: 상단 바 아이콘 대신 푸터 — 위 줄(레이블 이름 · 링크), 아래 줄(저작권 · 제작)
   const fine = document.querySelector(".site-footer .sf-fine")
-  if (fine && !fine.querySelector(".sian-foot-links")) {
+  if (fine && !fine.closest(".site-footer").querySelector(".sf-top")) {
     const root = (home?.getAttribute("href") ?? "./").replace(/\/?$/, "/")
-    const items = [...LINKS, ["RSS", root + "index.xml"]].map(([l, h]) => `<li><a href="${h}"${h.startsWith("http") ? ' rel="noopener"' : ""}>${l}</a></li>`).join("")
-    fine.firstElementChild?.insertAdjacentHTML("afterend", `<ul class="sf-links sian-foot-links">${items}</ul>`)
+    const brand = document.querySelector(".page-title a")?.textContent?.trim() ?? ""
+    const [copy, built] = [...fine.querySelectorAll(":scope > span")].map((e) => e.textContent.trim())
+    const items = [...LINKS, ["RSS", root + "index.xml"]].map(([l, h]) => `<li><a href="${h}"${h.startsWith("http") ? ' rel="noopener" class="sf-ext"' : ""}>${l}</a></li>`).join("")
+    fine.closest(".site-footer").innerHTML = `<div class="sf-top"><a class="sf-brand" href="${root}">${brand}</a><ul class="sf-links sian-foot-links">${items}</ul></div><div class="sf-bottom"><span>${copy}</span><span>${(built ?? "").toLowerCase().replace(/^\w/, (c) => c.toUpperCase()).replace(/obsidian|quartz/g, (w) => w[0].toUpperCase() + w.slice(1))}</span></div>`
   }
   // G-06: 모든 화면의 첫 Tab — 본문 영역으로
   const center = document.querySelector(".center")

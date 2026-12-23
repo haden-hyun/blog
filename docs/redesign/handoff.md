@@ -81,7 +81,7 @@ ls content | head            # 볼트 심볼릭 링크가 살아 있는지
 - [ ] 접힌 목차 새 컴포넌트(`beforeBody` 40) + T 그래프 칩(**주의**: 업스트림 graph의 바깥 클릭 닫기 리스너가 칩 클릭을 받아 바로 닫는다 → `stopPropagation` 또는 `global-graph-icon` 클래스)
 - [ ] `note-specs` 메타 줄(flex+클립, 조회 수 0 숨김은 `specsReaders.inline.ts`), `backlink-path` 서체
 - [ ] 이어 읽기: 꺼 둔 `related-notes`를 고쳐 `afterBody` 35 — 규칙은 `wireframe/note.html`의 `moreIn`/02 §2.6(같은 폴더 가까운 작성일, 자신·같은 시리즈·Backlinks 제외, 최대 3행, 라벨은 가장 좁은 공통 폴더)
-- [ ] 글쓴이 한 줄: 문장은 홈 설명문(`summary-description` `fallbackDescriptions.index`) 재사용. 본문 건너뛰기 링크(상단 바 priority 10 앞, `main`으로, 클릭에서 `focus()`) + `main` 프레임 + 로고 h2 대체 컴포넌트
+- [ ] (글쓴이 한 줄 N-12는 사용자 결정으로 삭제 — 02·04 문서의 N-12 행은 무시) 본문 건너뛰기 링크(상단 바 priority 10 앞, `main`으로, 클릭에서 `focus()`) + `main` 프레임 + 로고 h2 대체 컴포넌트
 
 ### ⑤-2 홈(03-home.md §5)
 

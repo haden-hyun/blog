@@ -64,10 +64,6 @@ export function apply() {
 
   const foot = center.querySelector(".page-footer")
   if (!foot) return
-  // N-12 글쓴이 한 줄 — 댓글 앞
-  if (!foot.querySelector(".sian-author"))
-    (foot.querySelector(".giscus") ?? null)?.insertAdjacentHTML("beforebegin", `<p class="sian-author"><b>Haejun Hyun</b> — 여러 가지 데이터를 다루다 궁금해진 것들을 적어 둡니다. <a class="sian-about-link" href="/about">About →</a></p>`)
-
   // N-10 이어 읽기 — 시리즈 페이저 다음, Backlinks 앞
   if (foot.querySelector(".sian-more")) return
   data().then(({ notes, moreIn }) => {
@@ -82,6 +78,6 @@ export function apply() {
     const rows = mi.picks.map((p) => `<li><a href="/${esc(p.slug)}"><span class="sian-more-title">${esc(p.title)}</span>${p.desc ? `<span class="sian-more-desc">${esc(p.desc)}</span>` : ""}</a>${p.folder !== note.folder && p.path.length > depth ? `<span class="sian-more-path">${esc(p.path.slice(depth).join(" › "))}</span>` : ""}</li>`).join("")
     const html = `<section class="sian-more" aria-labelledby="sian-more-h"><h3 id="sian-more-h">More in ${esc(mi.labelName)}</h3><a class="sian-more-all" href="/${esc(mi.label)}/">All ${total} notes →</a><ol>${rows}</ol></section>`
     const anchor = foot.querySelector(".series-pager")
-    anchor ? anchor.insertAdjacentHTML("afterend", html) : (foot.querySelector(".backlinks, .sian-author, .giscus") ?? foot.lastElementChild).insertAdjacentHTML("beforebegin", html)
+    anchor ? anchor.insertAdjacentHTML("afterend", html) : (foot.querySelector(".backlinks, .giscus") ?? foot.lastElementChild).insertAdjacentHTML("beforebegin", html)
   })
 }

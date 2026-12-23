@@ -36,11 +36,8 @@
   .page > #quartz-body:has(> .center > .page-header .note-specs) > .sidebar.right :is(.toc, .topic-graph) { display: none; }
 }
 
-/* ── N-05 · N-08 우측: 목차 3개 이하면 목차를 빼고 GRAPH 머리 한 줄만 ── */
+/* ── N-05 · N-08 우측: 목차 3개 이하면 목차를 빼고 GRAPH만. 작은 판(그림)은 TOC 아래에 그대로 둔다 ── */
 #quartz-body.sian-notoc > .sidebar.right .toc { display: none; }
-.sidebar .topic-graph > .topic-graph-box { display: none; }
-/* 판을 숨겨 머리 한 줄만 남으므로 넘침 숨김을 풀고, 넘침은 TOC 접기가 맡는다 */
-.sidebar.right .topic-graph.tg-overflow { display: flex; }
 /* 좁은 칸(200)에서 확대·⌘G 칩이 밀려나지 않게 */
 .sidebar.right .topic-graph > .topic-graph-head { flex-wrap: wrap; row-gap: 0.25rem; }
 #quartz-body:not(.sian-notoc) > .sidebar.right .topic-graph {
@@ -181,16 +178,6 @@ article#sian-main:focus { outline: none; }
 .sian-more-desc { font-size: 0.8rem; font-weight: 400; color: var(--gray); line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sian-more-path { font-size: 0.6875rem; color: var(--gray); }
 
-.page-footer .sian-author {
-  margin: 3rem 0 0;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--lightgray);
-  font-size: 0.875rem;
-  line-height: 1.6;
-  color: var(--darkgray);
-}
-.sian-author b { color: var(--dark); }
-.sian-author a { color: var(--secondary); white-space: nowrap; }
 
 .page-footer .giscus:empty {
   display: block;
