@@ -53,7 +53,7 @@ Obsidian vault(`~/Documents/obsidian/00-Blog/content`)를 가리킨다. 이 저�
 
 ### 로컬 플러그인은 `dist/`가 커밋 대상
 
-`plugins/*` 26종(`_shared` 제외). 각각 독립 npm 패키지다.
+`plugins/*` 30종(`_shared` 제외). 각각 독립 npm 패키지다.
 **소스만 고치면 반영되지 않는다** — 해당 플러그인에서 `npm run build`(tsup) 필요.
 
 `plugins/_shared/`는 플러그인이 아니라 공유 소스다(노트 판별 `isRealNote`·폴더 미러 태그 `isFolderMirrorTag`·토픽 표시명·Recent 묶음·`noteMeta`·
@@ -87,7 +87,7 @@ Obsidian vault(`~/Documents/obsidian/00-Blog/content`)를 가리킨다. 이 저�
 
 ### 주제 그래프 `plugins/topic-graph`
 
-좌측 CATALOG 아래 GRAPH 패널(CATALOG와 함께 island에 다 안 들어가면 스크립트가 GRAPH를 숨긴다). 현재 노트의 최상위 주제를 폴더 클러스터로 그린 빌드 타임 SVG를 클라이언트 d3-force가 이어받고, 확대 칩이 같은 그래프의 큰 판을 `<dialog>`로 연다(DESIGN-SYSTEM §4.17).
+우측 TOC 아래 GRAPH 작은 그림(우측 island에 다 안 들어가면 스크립트가 GRAPH를 숨긴다. 1200px 이하는 `note-contents`의 그래프 칩이 대신한다). 현재 노트의 최상위 주제를 폴더 클러스터로 그린 빌드 타임 SVG를 클라이언트 d3-force가 이어받고, 확대 칩이 같은 그래프의 큰 판을 `<dialog>`로 연다(DESIGN-SYSTEM §4.17).
 배치·라벨은 `src/core/`의 순수 함수(d3-force, 고정 틱)라 같은 원고면 같은 SVG가 나온다.
 
 - ⌘G 전역 그래프는 업스트림 `graph` 플러그인 몫이다. 사이드바 로컬 그래프만 topic-graph 스크립트가 지우고 `custom.scss`가 숨긴다.
@@ -98,6 +98,21 @@ Obsidian vault(`~/Documents/obsidian/00-Blog/content`)를 가리킨다. 이 저�
   루트의 별칭 페이지를 골라 `[[파일명]]` 링크가 Backlinks에서 빠진다. 경고만 내고 빌드는 통과한다.
 - Backlinks는 업스트림 그대로 글 끝(afterBody, 시리즈 페이저 뒤)에 모든 폭으로 둔다. 행의 폴더 경로는 `note-specs`의
   `backlinkPaths.inline.ts`가 클라이언트에서 달고, 개수·2열 그리드는 `custom.scss` §7이다. SPECS(`note-specs`)는 제목 아래 메타 한 줄이다.
+
+### 프레임·노트 3단 — `plugins/page-shell` · `note-contents` · `heading-demote`
+
+노트 본문은 `1fr · 42rem · 1fr` 고정 3열이라 본문이 화면 중심에 있다(`custom.scss` §10.4). 우 TOC·GRAPH는 1201px부터, 좌 CATALOG는 1280px부터 나오고 1200px 이하는 패널 없이 한 단이다.
+주의: 격자 선택자는 `#quartz-body:has(> .center > .page-header .note-specs)`다 — `> .center >`를 빼면 검색 미리보기 안의 노트 마크업까지 잡혀 목록이 3단이 된다.
+
+- `page-shell`: 상단 바 맨 앞의 본문 건너뛰기 링크 + 로고(제목 요소 아님)와 프레임 둘 — `MainFrame`(이름 `main`, `<main id="main">`)·`NotFoundFrame`(이름 `notfound`, 상단 바가 있는 404). `byPageType.<type>.template`이 고른다(`content`·`folder`·`tag`·`topics`·`archive`는 `main`, `404`는 `notfound`). 코어 `minimal` 프레임은 상단 바가 없어 404에 쓰지 않는다.
+  404 HTML은 깊이와 무관하게 서빙되므로 슬러그 `404`에서 `global-nav`·`footer`가 `/`로 시작하는 절대 경로를 낸다.
+- `note-contents`: 1200px 이하의 접힌 목차 `Contents (N)` + 그래프 칩. `heading-demote`: 본문에 h1이 있는 노트만 헤딩 태그를 빌드 때 한 단 내린다(rehype, TOC 생성 전 — 원고는 그대로).
+- 글 끝 순서: 시리즈 페이저 → `related-notes`의 More in(같은 폴더 가까운 작성일 3행, `afterBody` 35) → Backlinks → 댓글. 노트 글쓴이 한 줄은 두지 않는다.
+- 푸터(`plugins/footer`)는 콜로폰 2줄이고 옵션은 `links`·`copyright`·`built`다. About 페이지·탭은 만들어 두되 `global-nav`·`home-hero`의 `aboutReady: false`로 숨긴다(원고가 생기면 `true`).
+- 목록(Topics·폴더·태그·Archive)은 빈 사이드바를 걷은 한 단 960px, 404는 672px이다(`custom.scss` §10.7). 홈은 8:4 격자 + 괘선 행이고 히어로는 굵은 줄 인쇄 띠다(DESIGN-SYSTEM §4.9).
+- `note-rss`: `content-index`의 RSS(폴더 페이지가 섞임) 대신 실제 노트만 작성일 최신순으로 `index.xml`에 낸다(`limit` 30). `content-index`의 `enableRSS`는 꺼 둔다.
+- 라벨(CATALOG·TOC·GRAPH·섹션 머리)은 Anton 대문자 도장이고 서체 규칙이 `custom.scss`에 있다 — 전역 `h2` 서체 규칙이 플러그인 scss를 이기므로 플러그인 안에 두면 Hahmlet으로 그려진다.
+- 꺼 둔 플러그인: `canvas-page`·`bases-page`·`excalidraw`·`encrypted-pages`(볼트에 해당 파일 없음 — 생기면 켠다), 업스트림 `page-title`·`reader-mode`.
 
 ### 집중 모드 `plugins/focus-mode`
 
@@ -221,7 +236,7 @@ python  # WCAG 대비 계산, HTMLParser 태그 균형, YAML 파싱
 - 컨셉: **Blue Note / 빈티지 음반 레이블.** 기술 포트폴리오가 아니라 아날로그 지식 아카이브.
 - 팔레트 "True Midnight" — 라이트 = 크림 인쇄지 `#fcfbf7` / 다크 = 잉크 네이비 `#0e1420`, accent H207.
 - **색의 세 축**: 공간(블루 `#1c5f95`, 링크·백링크·breadcrumb·CATALOG·h2) / 행위(브릭 `#b8442a`, CTA) /
-  시간(Chitlins `#b03a7d`, 읽기 진행바 · Recent `Revised` 칩만). TOC 활성 절·그래프 현재 노트는 "지금 여기"라 공간(블루)이다. 각 색이 답하는 질문이 달라 역할 침범이 없다.
+  시간(Chitlins `#b03a7d`, 읽기 진행바만). TOC 활성 절·그래프 현재 노트는 "지금 여기"라 공간(블루)이다. 각 색이 답하는 질문이 달라 역할 침범이 없다.
 - 주의: 팔레트의 블루는 **2색 × 2모드**다(True Midnight/Deeper Cut = 라이트, Stage Light/Rim Light = 다크).
   한 테마에서 쓸 수 있는 블루는 2개뿐. `--dark`(#141d28)는 검정이 아니라 H213의 가장 깊은 잉크다.
 - **bold는 색이 아니라 재질/무게(`--dark`)로 구분한다.** 인라인 코드는 무채 종이 칩, 하이라이트

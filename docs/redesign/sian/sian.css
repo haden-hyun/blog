@@ -1,6 +1,0 @@
-/* 시안 진입점. 화면별 파일을 불러온다. 새 색(hex)은 visual.css 맨 위 토큰 블록에만 두고, 나머지는 사이트 변수만 쓴다(CLAUDE.md 규칙 2). */
-@import url("/__sian/shell.css");
-@import url("/__sian/home.css");
-@import url("/__sian/note.css");
-@import url("/__sian/lists.css");
-@import url("/__sian/visual.css"); /* 시각 결정 — 맨 끝이라 위 파일을 이긴다 */

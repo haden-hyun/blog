@@ -17,16 +17,18 @@
 
 | 슬롯   | 서체                | 범위                                         |
 | ------ | ------------------- | -------------------------------------------- |
-| title  | Anton 400           | 로고만                                       |
+| title  | Anton 400           | 로고, 영문 라벨 도장(홈 섹션·패널 라벨·Archive 연도·푸터 이름)       |
 | header | Hahmlet 400/700/900 | 헤딩, 콜아웃 제목, 섹션·패널 라벨, 내비 탭   |
 | body   | Inter(라틴) + Noto Sans KR(한글) 400/600/700 | 본문, 사이드바, 표, 수식 `\text{}`, 토픽 그리드 설명, anim 라벨 |
 | code   | JetBrains Mono      | 코드, 메타 (한글은 Noto Sans KR 폴백 → §4.4) |
 
 - 로고(Anton)와 헤딩(Hahmlet)을 나눠 브랜드 목소리와 콘텐츠 목소리를 분리한다.
+- **영문 라벨은 Anton 대문자 도장**(`font-family: var(--titleFont)`, 400, `text-transform: uppercase`, 자간 .07em — 홈 섹션 머리 1.05rem, 패널 라벨 .95rem). 라벨 문법은 모든 화면에서 하나다(CLAUDE.md 규칙 9). Anton엔 한글이 없으므로 라벨에 한글을 넣지 않는다. 이름을 받는 라벨(`More in <폴더>`)은 이름만 본문 서체로 돌린다. 전역 `h2` 서체 규칙이 플러그인 scss를 이기므로 라벨 서체 규칙은 `custom.scss`에 둔다.
+- Hahmlet은 실린 굵기 400·700·900만 쓴다(600·620·800 요청은 합성 굵기라 쓰지 않는다). 로고 `a`는 Anton이 400뿐이라 `font-weight: 400`. Mono는 날짜·순위·개수·키(⌘G·⌘\)·코드에만 쓰고 토픽명·경로·`Revised`는 본문 서체다.
 - h1만 자간 −0.02em. Hahmlet은 조이면 한글 자소가 붙는다.
 - UI 문구는 영문 전용(`locale: en-US`). 원고·히어로 설명문만 한국어.
 - `h1~h6`·`p`·`li`는 `word-break: keep-all` — 한글을 어절 단위로 끊는다.
-- 본문 17px, 문단·본문 목록 `li` 행간 1.8(같은 값). 헤딩 h1 28 / h2 22 / h3 19px. 콜아웃 본문은 1rem(행간은 콜아웃 1.75).
+- 본문 17px, 문단·본문 목록 `li` 행간 1.8(같은 값). 노트 제목 34px/900, 절 h2 22(블루 + 괘선) / h3 19 / h4 17px. 본문에 `#`(h1)이 있는 노트는 빌드 때 헤딩 태그를 한 단 내려(`plugins/heading-demote`, TOC 생성 전) 절이 h2부터 시작한다 — 원고는 그대로. 콜아웃 본문은 1rem(행간은 콜아웃 1.75).
 - 주의: `theme.typography`와 `fonts` 플러그인 옵션 **두 곳을 항상 같게** (후자가 최종 결정).
   예외는 body의 Inter 하나 — Google 슬롯이 하나뿐이라 `custom.scss`의 `@font-face`(jsDelivr 고정 버전)로 싣는다.
 
@@ -58,13 +60,13 @@ body 스택 맨 앞의 Inter가 `unicode-range`로 라틴만 그리고, 한글�
 | ------------------ | --------------- | --------------- |
 | bg `light`         | `#fcfbf7`       | `#0e1420`       |
 | border `lightgray` | `#e6e2d8`       | `#1e2836`       |
-| meta `gray`        | `#5f6773` 5.52  | `#7f8b9c` 5.33  |
-| body `darkgray`    | `#323e4c` 10.51 | `#bcc9d9` 10.96 |
-| heading `dark`     | `#141d28` 16.41 | `#e9eff7` 15.93 |
+| meta `gray`        | `#5f6773` 5.52  | `#968f84` 5.76  |
+| body `darkgray`    | `#323e4c` 10.51 | `#cdc6b8` 10.85 |
+| heading `dark`     | `#141d28` 16.41 | `#f2ecdf` 15.65 |
 | accent `secondary` | `#1c5f95` 6.50  | `#6fb2e0` 8.00  |
 | hover `tertiary`   | `#17527f` 7.95  | `#9dcdec` 10.86 |
 
-- `gray`는 페이지가 아니라 **목록 행 hover(accent 10%) 위에서 4.5**가 되도록 잡았다(라이트 4.75 / 다크 4.54 — 다크가 이 규칙의 병목이고 여유는 0.04). 얼룩·hover 행에 meta가 얹히기 때문이다.
+- `gray`는 페이지가 아니라 **목록 행 hover(accent 10%) 위에서 4.5**가 되도록 잡았다(라이트 4.75 / 다크 4.90). 얼룩·hover 행에 meta가 얹히기 때문이다.
 - **hover는 진해지는 방향.** 라이트에서 밝아지면 대비를 못 맞춘다.
 - `--dark`는 검정이 아니라 H213의 가장 깊은 잉크다. 헤딩 3단계가 전부 블루 계열.
 - 주의: 한 테마에서 쓸 수 있는 블루는 2개뿐이다.
@@ -77,7 +79,7 @@ body 스택 맨 앞의 Inter가 `unicode-range`로 라틴만 그리고, 한글�
 | ---------------------- | ----------------- | -------------- | -------------- | ----------------------------------------------- |
 | **공간** 여기서 저기로 | `--secondary`     | `#1c5f95`      | `#6fb2e0`      | 링크, 백링크, breadcrumb, CATALOG 현재 항목, TOC 활성 절, 그래프 현재 노트, h2 |
 | **행위** 누르는 것     | `--accent-action` | `#b8442a` 5.20 | `#e87256` 6.12 | 홈 히어로 링크 칩(GitHub·LinkedIn, §4.9)         |
-| **시간** 읽는 중       | `--accent-state`  | `#b03a7d` 5.41 | `#dd7ab0` 6.57 | 읽기 진행바 · Recent `Revised` 칩(개정 표지, §4.9)  |
+| **시간** 읽는 중       | `--accent-state`  | `#b03a7d` 5.41 | `#dd7ab0` 6.57 | 읽기 진행바(§4.12)                                  |
 
 - 본문 링크(`article a`)는 `--secondary` + 1px 밑줄(offset .22em, hover 2px). 링크 색은 본문(`--darkgray`)과 라이트 1.62:1 / 다크 1.37:1이라 색만으로는 구분되지 않아 밑줄을 비색 단서로 쓴다(WCAG 1.4.1). 호버는 색이 아니라 밑줄 두께만 바꾼다. 목록 행 링크(`.archive-page-row`)는 제외한다 — `article a`는 비-레이어라 플러그인의 `text-decoration: none`을 이겨 아카이브 98행 전부에 밑줄이 생겼던 버그가 있었다.
 - `bold`는 여전히 **색이 아니라 재질/무게**(`--dark`)로 구분한다. 인라인 코드·하이라이트는 예외 — §4.2.
@@ -152,7 +154,7 @@ body 스택 맨 앞의 Inter가 `unicode-range`로 라틴만 그리고, 한글�
 
 - 헤더 = accent 8% 배경 + 2px accent 하단 보더 + `--dark` bold. 표 헤더만 본문 서체.
 - 얼룩말 3.5% / hover 10%. 주의: hover가 얼룩보다 진해야 하고, `nth-child`와 명시도가 같아 **순서 의존**이다.
-- 같은 얼룩·hover를 Archive·폴더 페이지 행(`.fi-row` 등)에도 쓴다. **홈의 Featured·Recent Notes·Topics는 줄무늬를 쓰지 않는다** — 줄무늬는 열을 가로로 따라가는 다열 표용이고(HIG `lists-and-tables.md`), 세 섹션이 같은 줄무늬를 쓰면 위계가 평평해진다(§4.9). 10%를 넘기면 그 위 `gray` 메타가 AA를 잃는다(§3.1).
+- 같은 얼룩·hover를 Archive·폴더 페이지 행(`.fi-row` 등)에도 쓴다. **홈의 Featured·Index·Recent Notes는 줄무늬를 쓰지 않는다** — 줄무늬는 열을 가로로 따라가는 다열 표용이고(HIG `lists-and-tables.md`), 세 섹션이 같은 줄무늬를 쓰면 위계가 평평해진다(§4.9). 10%를 넘기면 그 위 `gray` 메타가 AA를 잃는다(§3.1).
 
 ### 4.4 한글 폰트 폴백 — 수식·코드
 
@@ -179,7 +181,7 @@ body 스택 맨 앞의 Inter가 `unicode-range`로 라틴만 그리고, 한글�
 | alert                   | `#9c1327` 6.95  | `#f08498` 6.95  |
 | function                | `#7c2f5e` 7.27  | `#dda2c8` 8.28  |
 | string                  | `#14456b` 8.42  | `#9ecbee` 10.05 |
-| ink **(기본값·식별자)** | `#26221c` 13.28 | `#e9eff7` 14.92 |
+| ink **(기본값·식별자)** | `#26221c` 13.28 | `#f2ecdf` 14.66 |
 
 설계 두 축: **명도가 1차 신호, 색상이 2차**(주석 가장 옅게 → 식별자 가장 진하게) / **채도가 아니라 명도로 강조**(크림지 위에서 밝고 채도 높은 색은 형광펜처럼 뜬다).
 
@@ -207,23 +209,26 @@ body 스택 맨 앞의 Inter가 `unicode-range`로 라틴만 그리고, 한글�
 
 ### 4.7 노트 상세 — 메타 줄 · 3단 · 글 끝
 
-**역할**: 제목 아래 = 이 음반은 무엇인가(메타 줄) / 좌측 = 이웃(CATALOG → GRAPH) / 본문 / 우측 = 어디를 읽나(TOC만) / 글 끝 = 누가 여기를 가리키나(Backlinks).
+**역할**: 제목 아래 = 이 음반은 무엇인가(메타 줄) / 좌측 = 이웃(CATALOG) / 본문 / 우측 = 어디를 읽나(TOC → GRAPH 작은 그림) / 글 끝 = 어디로 이어 읽나(More in) · 누가 여기를 가리키나(Backlinks).
 
-- **본문 단 상한 42rem(672px)**: 노트 페이지(메타 줄이 있는 `.center`)만 가운데 단 안에서 가운데 정렬. 헤더(breadcrumb·제목·메타·시리즈 상자)·본문·글 끝 블록이 같은 단이고 코드블록·표·이미지·anim·image-layouts도 그 안이다. 홈·폴더·태그·archive·topics는 상한 없음.
+- **본문 단 고정 42rem(672px)·가운데**(`custom.scss` §10.4): 노트 페이지(메타 줄이 있는 `.center`)는 `1fr · 42rem · 1fr` 3열 격자이고 본문은 늘 화면 중심에 있다. 패널은 남는 칸 안에 간격 32를 두고 폭 `min(280px, 칸 − 32)`로 들어갈 때만 나온다 — 우 TOC·GRAPH는 1201px부터, 좌 CATALOG는 1280px부터. 패널 합÷본문 ≤ 0.83. 헤더(breadcrumb·제목·메타·시리즈 상자)·본문·글 끝 블록이 같은 단이고 코드블록·표·이미지·anim·image-layouts도 그 안이다(코드 가로 스크롤은 `pre > code` 안에서만). 기각: 패널 고정 + 본문이 남는 폭을 먹는 안(1280에서 패널이 본문보다 넓어진다).
 
 | 패널                             | 핵심                                                          |
 | -------------------------------- | ------------------------------------------------------------- |
-| SPECS (`plugins/note-specs`)     | 제목 아래 메타 한 줄(모든 폭): `Published … · Updated … · N min read · N views · #태그`(§4.11). Mono 0.75rem `--gray`, 태그만 `--secondary` 링크. 폴더 경로를 되풀이하는 태그(`isFolderMirrorTag`)는 뺀다. 조회수는 `/api/stats`를 클라이언트가 채우고 자리(`min-width` 13ch)를 미리 잡아 뒤 항목이 밀리지 않으며, 실패하면 구분자째 숨는다. 구분자 `·`는 CSS가 다음 항목 앞에 단다 |
+| SPECS (`plugins/note-specs`)     | 제목 아래 메타 한 줄(모든 폭): `Published … · Updated … · N min read · N views · #태그`(§4.11). Mono 0.75rem `--gray`, 태그만 `--secondary` 링크. 폴더 경로를 되풀이하는 태그(`isFolderMirrorTag`)는 뺀다. 조회수는 `/api/stats`를 클라이언트가 채우고 자리(`min-width` 13ch)를 미리 잡아 뒤 항목이 밀리지 않으며, 실패하거나 0이면 구분자째 숨는다. 구분자 `·`는 CSS가 다음 항목 앞에 단다. 글쓴이 한 줄은 두지 않는다 |
+| Contents (`plugins/note-contents`) | 1200px 이하에서만, 제목·시리즈 상자 아래 접힌 목차 `Contents (N)`(`<details>`) + 그래프 칩. 우측 TOC와 같은 데이터·조건(`minEntries`). 접힌 높이 46px. 우측 TOC·GRAPH는 이 폭에서 숨고 우측 단 자체는 남는다(⌘G 모달) |
+| More in (`plugins/related-notes`) | 글 끝 이어 읽기(시리즈 페이저 뒤·Backlinks 앞). 라벨 `More in <폴더>` + 최대 3행. 같은 폴더의 작성일이 가까운 글, 자신·같은 시리즈·Backlinks는 제외하고 모자라면 상위 폴더로 넓힌다(라벨은 가장 좁은 공통 폴더). 규칙은 `moreIn.ts` 순수 함수 |
 | Backlinks                        | 글 끝(시리즈 페이저 뒤·댓글 앞, 모든 폭). 위 괘선 + 라벨 `Backlinks` + 개수(Mono `--gray`, CSS 카운터). 행 = 제목 링크(Hahmlet 0.875rem `--secondary`) + 폴더 경로(Mono 0.6875rem `--gray`, `note-specs`의 `backlinkPaths.inline.ts`가 단다). 2열 그리드, 모바일 1열. 백링크가 없으면 렌더하지 않는다 |
-| CATALOG (`plugins/note-catalog`) | 전체 파일 트리 폐기, **형제 노트 중 현재 ±2편 창**(최대 5행, 처음·끝에선 반대쪽으로 채움, 시리즈는 편 순). 창 밖이 있으면 `All N notes →`로 폴더 페이지(하위 전체 색인)에 보낸다. 높이가 고정이라 스크롤·하한 규칙이 없다 |
-| TOC                              | 라벨 "TOC". 데스크톱 island 안에선 `0 0 auto` — **목록 안 스크롤 없음**. TOC만으로 island를 넘으면 현재 h2 절의 h3만 펼친다(§4.15) |
-| GRAPH (`plugins/topic-graph`)    | 주제 그래프(§4.17). 좌측 CATALOG 아래, `0 0 auto`, 펼친 채로. 데스크톱·태블릿 전용 |
+| CATALOG (`plugins/note-catalog`) | 좌측. **형제 노트 중 현재 ±2편 창**(최대 5행, 처음·끝에선 반대쪽으로 채움, 시리즈는 편 순). 창 밖이 있으면 `All N notes →`로 폴더 페이지에 보낸다. 형제가 없는 노트는 렌더하지 않는다. 높이가 고정이라 스크롤·하한 규칙이 없다 |
+| TOC                              | 우측, 라벨 "TOC". 항목이 3개 이상(`minEntries: 3`)일 때만. 데스크톱 island 안에선 `0 0 auto` — **목록 안 스크롤 없음**. TOC만으로 island를 넘으면 현재 h2 절의 h3만 펼친다(§4.15) |
+| GRAPH (`plugins/topic-graph`)    | 주제 그래프(§4.17). **우측 TOC 아래 작은 그림**, `0 0 auto`, 펼친 채로. 머리에 확대 칩(⤢)과 ⌘G 칩. 우측 island에 다 안 들어가면 숨는다. 데스크톱 전용 |
 
-- **패널 라벨 4종은 한 규칙**(CATALOG·TOC·Backlinks·GRAPH — Hahmlet 700 / 1rem / `--darkgray`). 패널별로 나누면 라벨이 콘텐츠보다 시끄러워진다. 메타 줄엔 라벨이 없다.
+- **패널 라벨은 한 규칙**(CATALOG·TOC·GRAPH·Backlinks·More in·Contents — Anton 대문자 도장, §2). 패널별로 나누면 라벨이 콘텐츠보다 시끄러워진다. 메타 줄엔 라벨이 없다.
 - **사이드 패널 항목도 한 규칙**(Hahmlet / 0.8rem / `--gray`, CATALOG·TOC). Backlinks는 글 끝 목록이라 제목을 `--secondary` 링크로 둔다.
-- 태블릿(800~1200px): 좌측 단(CATALOG·GRAPH, 단 높이 넘치면 단이 스크롤)은 그대로, 우측 TOC는 숨고 본문 아래 우측 행은 비어 높이 0. 모바일(800px 미만)은 CATALOG·GRAPH·TOC를 숨기고 메타 줄·Backlinks는 본문 흐름에 그대로 있다.
-- 주의: 좌측 단을 `display: none`으로 빼면 `.center`(grid-area 없음, 자동 배치)가 첫 빈 칸인 좌측 열(320px)로 빨려 들어간다 — 단을 빼려면 grid 열 정의도 함께 바꿀 것(홈 §10.6이 그렇게 한다).
-- 기각: 사이드바 Related 목록(`plugins/related-notes`, 비활성). Backlinks와 역할이 겹친다 — 점수 로직(`score.ts`)은 플러그인에 남겨 둔다.
+- 1200px 이하: 한 단, 패널 없음 — 우측 TOC·GRAPH는 숨고 Contents가 대신한다. 1201~1279px는 우측 패널만. 모바일(390px)도 본문 358px 한 단이고 메타 줄·Backlinks는 본문 흐름에 그대로 있다.
+- 주의: 좌·우 단을 `display: none`으로 빼지 말 것 — 좌측은 `.center`(grid-area 없음)가 좌열로 빨려 들어가고(그래서 `.center`의 격자 자리를 박아 둔다), 우측은 안의 `.graph`(⌘G 전역 모달)가 죽는다. 숨길 땐 안의 패널만 숨긴다.
+- 격자 선택자는 `#quartz-body:has(> .center > .page-header .note-specs)`다 — 검색 결과 미리보기 안의 노트 마크업까지 잡으면 목록 화면이 3단이 된다.
+- 기각: 사이드바 Related 목록. 사이드바에서 Backlinks와 역할이 겹친다 — 같은 로직(`score.ts`·`moreIn.ts`)을 글 끝 More in으로 옮겨 쓴다.
 - **색은 "지금 여기"에만.** CATALOG 현재 노트·TOC 현재 절·그래프 현재 노트만 `--secondary`.
 - 주의: `min-height: 0`을 빼면 flex 값을 뭘 주든 줄지 않는다.
 - 주의: `.note-catalog-link.active` 색은 `custom.scss`에도 있어야 한다. 플러그인 규칙은 레이어 안이라 명시도와 무관하게 진다.
@@ -240,16 +245,15 @@ body 스택 맨 앞의 Inter가 `unicode-range`로 라틴만 그리고, 한글�
 
 **역할**: 사이트 전체의 목적지(`Home · Topics · Archive`)와 홈 한 화면.
 
-- 상단 바: 로고 `HAEJUN RECORDS`(Anton) → 탭 `Home · Topics · Archive`(Hahmlet, 현재 페이지 `--secondary` + 실선 밑줄 `aria-current="page"`, 노트·폴더·태그 페이지는 소속 갈래 Topics를 `--secondary` + 점선 밑줄 `aria-current="true"`로 조상 표시) → 소셜 아이콘 GitHub·LinkedIn(오른쪽 정렬, hover 칩) → 검색 `Search` + `⌘K` 배지 → 집중 모드 토글(노트 페이지·데스크톱만, §4.18) → 테마 토글.
+- 상단 바: 맨 앞에 본문 건너뛰기 링크(`plugins/page-shell`, 포커스 때만 보임, Tab 1회로 본문 `<main id="main">`에 닿는다) → 로고 `HAEJUN RECORDS`(Anton, 제목 요소가 아닌 `div`) → 탭 `Home · Topics · Archive`(Hahmlet, 현재 페이지 `--secondary` + 실선 밑줄 `aria-current="page"`, 노트·폴더·태그 페이지는 소속 갈래 Topics를 `--secondary` + 점선 밑줄 `aria-current="true"`로 조상 표시. About 탭은 만들어 두되 `aboutReady: false`로 숨긴다) → 소셜 아이콘 GitHub·LinkedIn(오른쪽 정렬, hover 칩) → 검색 `Search` + `⌘K` 배지 → 집중 모드 토글(노트 페이지·데스크톱만, §4.18) → 테마 토글.
   - 벨럼: 맨 위에서는 불투명·괘선 없음, 스크롤 48px에 걸쳐 94% + 1px 괘선이 나타난다(`animation-timeline: scroll(root block)`, `@supports` 안, 미지원이면 상시 94%+괘선). 최악(검정) 배경에서 `--gray`는 α 0.91 미만이면 AA를 잃는다(94% = 4.83) — 94%는 여유를 둔 값이다. 투명도 줄이기·고대비·감속 모션에서는 애니메이션을 끈다.
   - 검색 라벨은 `custom.scss` 의사 요소다(검색은 코어 마크업). 접근성 이름은 `aria-label`.
   - `⌘K` 배지는 `(hover: none)`에서 숨긴다.
   - 모바일: 1행 로고 + 아이콘 + 테마 토글(`4rem`) / 2행 탭(`2.75rem`). 행 높이 고정(CLS), 터치 타깃 44px.
-- 홈은 `beforeBody` 한 열: 히어로 → Featured(전폭) → Recent Notes | Topics 2단(`1.8fr : 1fr`, 간격 56px, 800px 이하 1단) → 푸터. 배경은 노트와 같은 크림. 데스크톱에서는 두 단을 같은 높이로 늘려 하단을 맞춘다(아래 Topics).
-- 히어로: **가운데 정렬.** H1 "Blue Notes."(Hahmlet 900, `clamp(2.25rem, calc(50cqi / 4.3), 4.75rem)` — 컨테이너 단위라 `.page` 여백을 따르고 vw를 쓰지 않는다, 자간 −0.02em) → "Haejun Hyun"(Hahmlet 700 1.05rem, `--darkgray`) → 설명문 → 링크 칩 GitHub·LinkedIn → Mono 12px 메타 줄 `N notes · N topics · N visits · N today`. 이름·설명·링크·메타는 처음부터 보인다(진입 연출 없음).
+- 홈은 `beforeBody` 한 열이고 좌우 사이드바 열을 접는다(`custom.scss` §10.6): 히어로 → **Featured(8칸) | Index(4칸)**(12칸 격자, 간격 56px) → Recent Notes → 푸터. 1200px 이하는 한 단(히어로 → Featured → Index → Recent). 면·반경·그림자 없이 **아래 1px 괘선 행**만 쓴다. 배경은 노트와 같은 크림.
+- 히어로: **굵은 줄 인쇄 띠 안에 가운데 정렬** — 위 6px · 아래 1px `--secondary` 괘선, 바탕은 페이지 크림 그대로(안 여백 12/13, 아래 20). 판·틴트·그라데이션 면은 첫 화면 유채색을 33%로 올려 튀거나 회색 카드로 읽혀 기각, 브릭 한 점도 행위 축과 겹쳐 기각. H1 "Blue Notes."(Hahmlet 900, `clamp(2.25rem, calc(50cqi / 4.3), 4.75rem)` — 컨테이너 단위라 `.page` 여백을 따르고 vw를 쓰지 않는다, 자간 −0.02em) → 소개 한 줄 `.hero-intro`(Hahmlet 17/1.8 `--darkgray`, 이름 `b` 1.05rem 700 `--dark`, 뒤에 `About →` — `aboutReady: false`면 숨김) → 링크 칩 GitHub·LinkedIn(칩 위 여백 14). 이름·설명·링크는 처음부터 보인다(진입 연출 없음). 방문 수 메타 줄은 없다(규모는 Index 머리가 맡는다).
   - 설명문은 `summary-description`의 `fallbackDescriptions.index`(홈 meta/og description)를 그대로 쓴다 — 문장이 한 곳에만 있다.
   - 링크 칩: **"행위" 축 색**(`--accent-action` 브릭, §3.2 — 누르는 것) 9% 배경(hover 14% + 글자를 `--dark` 쪽으로 35% 진하게) + Hahmlet 700, 높이 40px(모바일 44px). 대비: 라이트 4.58 / hover 6.50, 다크 5.52 / 7.15. 핑크(`--accent-state`)는 읽기 진행바 전용이라 쓰지 않는다. RSS 링크 없음.
-  - 노트·토픽 수는 `allFiles` 런타임 집계, 방문은 `/api/stats`(Pages Function, 토큰은 Pages Secret `GOATCOUNTER_TOKEN`)의 `total`·`today`(GoatCounter 사이트 시간대 Asia/Seoul 기준 하루). 숫자 자리는 `min-width`로 폭 고정. 실패하면 total만 공개 카운터 `TOTAL.json`으로 채우고 today는 `-`.
   - **가운데 기준은 글자다.** 제목 글자의 가로 중심이 아래 줄들과 같은 축(오차 1.3px 이내, 폭 1400·860·390 실측)이고, 색소폰은 음수 오른쪽 여백으로 글자 폭 계산에서 빠져 오른쪽에 매달린다. 글자+색소폰 덩어리를 가운데로 잡으면 글자가 약 47px 왼쪽으로 밀려 아래 글자와 축이 어긋난다(기각).
   - **악보**: 제목 위에 오선(칸 간격 8px, 560px 미만 6.5px). 글자 9 + 마침표 + 색소폰 = **11음**, C단조 ii–V–i(Dm7♭5 → G7 → Cm7) `D F A♭ C │ B♮ G F D │ E♭ G C`, 4/4 두 마디(8분음표 10개 빔 + 점2분음표 1개). 높은음자리표 · 조표 ♭3개 · 4/4(C) · 마디선 · 끝 겹세로줄. 조표에 이미 있는 A♭·E♭에는 ♭을 또 붙이지 않고 조표 B♭을 되돌리는 B에만 ♮을 붙인다. 폭이 좁으면 음자리표·조표·박자표를 빼고 오선과 음표만 그린다(이때 A♭·E♭에 ♭을 음마다 붙이고 B는 제자리음). 음표 x는 글자 중심에 맞추고 오선은 페이지 중심에 대칭이다. 음 데이터는 `sax.ts`의 `HERO_NOTES` 한 곳이고, 제목 글자 수(공백 제외)가 그보다 하나 적지 않으면 악보 없이 제목만 렌더하고 빌드 경고를 낸다.
     - 농도: 오선 35% · 음표 45% · 음자리표·조표·박자표·마디선 40%. 투명도는 요소가 아니라 그룹에 줘서 기둥·빔·머리 겹침이 진해지지 않는다. 장식이라 AA 대상이 아니고 `aria-hidden`이다.
@@ -258,20 +262,21 @@ body 스택 맨 앞의 Inter가 `unicode-range`로 라틴만 그리고, 한글�
   - **첫 진입 연출**(세션당 1회, 감속 모션이면 생략, 클릭하면 건너뜀, 약 1.6초): 오선이 그려지고 → 음자리표·조표·박자표 → 음표와 글자가 90ms 간격으로 짝지어(마지막 음과 함께 색소폰) → 끝 겹세로줄. **투명도 없이** 8px 이동과 visibility만 쓴다(AA 중간 상태 없음). JS가 악보를 만든 뒤(`.hero-ready` — 악보 SVG가 h1 밖이라 h1과 래퍼 `.hero-title` 둘 다에 단다)에 시작하고, 그 전에는 글자·색소폰·악보를 모두 숨기며(악보가 글자보다 먼저 보이지 않게), JS가 없거나 실패하면 처음부터 보이며 2.5초 뒤엔 무조건 보인다.
   - **접근성**: h1 이름은 `aria-label`("Blue Notes."), 글자·색소폰은 `aria-hidden`, 악보 SVG는 h1 밖 래퍼에 둔다(글자 span이 "B l u e"로 읽히거나 h1 텍스트에 음악 기호가 섞이지 않게).
   - 기각: 노트 선반(24권 2단 책등 + 노트 카드 + hover 칩), 100권 카탈로그 선반(번호·칸막이 탭·`+N ARCHIVE`) — 그림이 콘텐츠보다 시끄러웠다. 음표 글자로 그린 큰 색소폰(운지 키 = 토픽·드래그·빛 물결) — 줄 높이로 줄이면 뭉개지고 모바일에서 260px을 차지해 폐기. 커서 추적·가변 굵기 글자·패럴랙스 — 상시 모션 · 규칙 충돌.
-- 섹션 라벨(Featured / Recent Notes / Topics): Hahmlet 700 1.15rem `--secondary`, 아래 1px 괘선. 우측 링크 `Archive →`는 Hahmlet 600 0.9rem. 각 플러그인 scss에 같은 값으로 둔다.
-- Featured: 라벨 뒤 부제 `editor's picks`(Archive `Popular · last 30 days`와 같은 h2 부제 문법 — Mono 0.72rem 400 `--gray`). `01~04` 번호 + 제목 + 요약 + `토픽 · N min`, 시리즈 편이면 `토픽 · 시리즈 · N편 · N min`(N편 = 그 시리즈 발행 편 수, Topics 시리즈 행과 같은 어휘). **첫 항목은 전폭 타일(커버 띠), 나머지 셋은 3단 타일**(801px 이상): 타일 = island 면(`--lightgray` 18% 섞음) + 1px `--lightgray` 보더 + 반경 10px + 아주 옅은 그림자(다크는 윗면 하이라이트·깊은 그림자). 리드 타일은 위 2px `--darkgray` 선(라벨 1px 괘선과 겹치지 않게 22px 띄움) + 제목(좌 7, `clamp(1.75rem, 3.2vw, 2.25rem)` 900) | 요약 3줄 + 메타(우 5, `.featured-side` 한 덩어리). 제목과 덩어리는 같은 세로 중심에 둔다(`align-items: center`) — 제목이 두 행에 걸쳐 바닥(`end`)에 붙던 것을 바로잡았다. 800px 이하는 한 열 타일(번호를 줄 앞에, 요약 1줄, 리드 2줄). 평면 괘선 행이 세 섹션을 구분하지 못한다는 사용자 요청으로 입체 타일로 바꿨다 — §4.15의 "그림자 기각"은 본문·사이드바 island 얘기이고 홈 목록 타일은 예외다.
-  - 행간: 제목 1.5(리드 1.4), 요약 1.75(리드 1.8), 메타 1.6 — 글자는 큰데 행간이 좁아 읽기 어렵던 것을 넓혔다(한글 헤드라인은 1.4 이상).
-  - 상태: hover 배경 accent **6%** + 제목 `--secondary` 밑줄(색만으로 구분하지 않는다), active 배경 8%(60ms, `--ease-press`) — 타일 면 위 `--gray` 메타가 눌림 상태까지 AA(라이트 4.73 / 다크 4.54)이려면 8%가 상한이다, 포커스 링은 인셋(−2px). 줄무늬 없음. hover는 `(hover: hover)`에서만.
-  - 지정 수단은 `quartz.config.yaml`의 `slugs` 배열 하나 — 쓴 순서 = 번호, 부족분은 토픽 라운드로빈. 직접 지정한 노트는 Recent Notes와 겹쳐도 싣고, Recent에 나온 노트는 자동 채움에서만 뺀다. 별도 시리즈 섹션은 두지 않는다(§4.6 시리즈 허브 기각과 같은 이유).
+- 섹션 머리(Featured / Index / Recent Notes): **라벨 도장**(§2 — Anton 1.05rem 대문자 `--secondary`) + 보조 문구 Hahmlet 0.72rem `--gray`, 아래 1px `--lightgray` 괘선, 여백 8. 우측 링크 `Archive →`는 Hahmlet 600 0.9rem.
+- Featured(8칸): 라벨 뒤 부제 `editor's picks`. **리드 1 + 괘선 행 3**. 리드 = 번호(Mono 12px `--gray`) → 제목(Hahmlet 900 36px, 모바일 28) → 요약 2줄(17/1.8 `--darkgray`) → 메타(12px `--gray`, 시리즈 편이면 `토픽 · 시리즈 · N편 · N min`). 행 = 번호 칸 28px + 제목 1줄(Hahmlet 700 18px) + 요약 1줄(15px), 메타 숨김, `padding: 12px 0`. 면·그림자는 쓰지 않는다(§4.15 그림자 기각과 같은 방향).
+  - 상태: hover 제목 `--secondary` + 밑줄(색만으로 구분하지 않는다), 포커스 링은 인셋(−2px). hover는 `(hover: hover)`에서만.
+  - 지정 수단은 `quartz.config.yaml`의 `slugs` 배열 하나 — 쓴 순서 = 번호, 부족분은 토픽 라운드로빈. 직접 지정한 노트는 Recent Notes와 겹쳐도 싣고, Recent에 나온 노트는 자동 채움에서만 뺀다. 4편 미만이면 있는 만큼. 별도 시리즈 섹션은 두지 않는다(§4.6 시리즈 허브 기각과 같은 이유).
   - 주의: 미해결·중복·초과 슬러그는 빌드 로그 경고로 찍힌다. 조용히 무시되지 않는다.
-- Recent Notes: 6행, 폭과 무관하게 한 덩어리 — `날짜(Mono YYYY-MM-DD) · 토픽 표시명` 캡션 → 제목(Hahmlet 700 1.125rem) → 요약 1줄. 타일(Featured와 같은 면·보더·그림자, 타일 간격 10px, 행 안쪽 18px), 줄무늬 없음. 상태는 Featured와 같다(hover 6% + 보더 `--secondary` 45% 혼합 + 제목 밑줄 / active 8%). `limit`과 `featured-notes.recentExcludeCount`는 같은 값(6)으로 둔다. 정렬 키는 `getListDate`(§4.11), 개정이 더 최근이면 제목 뒤 `Revised` 칩(시간 축 `--accent-state` 10% 면 + 글자는 `--dark` 쪽으로 30% 섞음, 윤곽선 없음, 11px 500 — 타일 면 위 대비 라이트 6.4 / 다크 7.1. 개정 표지는 "언제"를 답하므로 시간 축이다. 블루는 제목 hover와, 브릭은 CTA와 겹쳐 기각. SPECS·Archive의 `Revised` 글자엔 색을 퍼뜨리지 않는다). 같은 날짜·같은 2단계 폴더 3편 이상은 한 줄로 묶는다(링크는 그 폴더).
-  - 묶음 라벨: 구성원 전원이 한 시리즈면 제목 = 시리즈 표시명, 부제 = `시리즈 · N편 — 1편 Docker의 기본 개념부터`(Topics 시리즈 행 어휘, 편 순 첫 편 — 서문 제목이 시리즈명과 같으면 다음 편). 아니면(섞인 묶음 포함) 제목 = 폴더 표시명 + `N notes`(부모가 토픽 루트가 아니면 `Python › Basics · 3 notes`), 부제 = 앞 2편 + `+N more`. 전원 개정이면 묶음에도 `Revised`.
-  - Featured의 Recent 제외 집합과 Recent 표는 **같은 함수**(`plugins/_shared/notes.ts`의 `buildRecentRows`)로 만든다.
-- Topics: 토픽명 + 1단 폴더 표시명 부제(런타임, §4.6) + 점선 리더 + 노트 수 + 오른쪽 쉐브론(14px, `--gray`, hover `--secondary` — 하위로 들어가는 행의 이동 단서). 타일(같은 면·보더·그림자, 간격 10px), 줄무늬 없음, 행 최소 72px, 상태는 Featured와 같다. 데스크톱에서는 Recent와 같은 높이까지 행이 남는 높이를 나눠 갖는다(하단 오차 1px — 실측).
+- Index(4칸, `plugins/topic-grid`): 머리 `Index` + 규모(`N notes · N topics`, `allFiles` 런타임 집계) → 토픽 줄(이름 Hahmlet 700 16px `--dark` + 점선 리더 `--lightgray` + 노트 수 Mono 12px `--darkgray`, 높이 36 / 모바일 44, 노트 수 내림차순) → `SERIES` 소제목(라벨 도장 .8rem `--gray`) + **시리즈 4줄**(`*seriesTitles` + `_shared/series.ts`, 새 편이 나온 순 = 편들 중 가장 늦은 작성일, 링크는 첫 편). 시리즈가 0이면 소제목도 없다.
+- Recent Notes: 6행 괘선 행 — 날짜(Mono YYYY-MM-DD, 작성일 기준) · 주제(본문 서체) → 제목(Hahmlet 700 18px) → 요약 1줄(15px). 데스크톱은 `236px · minmax(0, 22rem) · 1fr` 세 칸, 1200px 이하는 한 칸 세 줄. `Revised` 칩은 홈에서 쓰지 않는다. `limit`과 `featured-notes.recentExcludeCount`는 같은 값(6)으로 둔다. 같은 날짜·같은 2단계 폴더 3편 이상은 한 줄로 묶는다(링크는 그 폴더).
+  - 묶음 라벨: 구성원 전원이 한 시리즈면 제목 = 시리즈 표시명, 부제 = `시리즈 · N편 — 1편 …`(첫 편, 서문 제목이 시리즈명과 같으면 다음 편). 아니면 제목 = 폴더 표시명 + `N notes`, 부제 = 앞 2편 + `+N more`.
+  - Featured의 Recent 제외 집합과 Recent 표는 **같은 함수**(`plugins/_shared/notes.ts`의 `buildRecentRows`, 날짜 함수를 세 번째 인자로 받는다)로 만든다.
 - Archive: 연도 라벨(Hahmlet 700 0.95rem `--gray` — 주의: 플러그인 scss의 `--codeFont`는 비-레이어 `h1~h6` 서체 규칙에 져서 무효) 아래 같은 레코드 행. 맨 위 `Popular · last 30 days` 섹션은 `/api/stats`(Pages Function, GoatCounter 프록시)의 `top`을 클라이언트가 채운다 — 빌드 데이터의 노트 슬러그 맵(제목·링크, `isListedNote`)으로 걸러 홈·태그·폴더·옛 URL을 버리고 상위 5편만, 행은 `순위 01(Mono) │ 제목 │ N views`(GoatCounter 집계는 고유 방문자가 아니라 경로×8시간 세션 방문이라 "readers"가 아니다, 1이면 `1 view`). 색은 연도 라벨·메타와 같은 `--gray`뿐. 섹션은 `hidden`으로 구워 JS 없음·API 실패·매칭 0편이면 제목째 안 보이고 자리도 없다. 600px 이하에선 순위 열이 좁아지고 수는 유지. SPA `nav`마다 다시 채우고 `addCleanup`으로 fetch를 중단한다.
 - 기각: `Notes` 탭(최신 노트 1편 바로가기 — 목적지가 아니고, 노트 위에선 링크 없는 span이 모든 노트에서 켜졌다. 전체 목록은 Archive가 맡는다). Archive → Notes 개명도 기각(히어로 `+N ARCHIVE`·홈 `Archive →`와 라벨이 갈라진다).
 - 댓글(giscus)은 노트에만. topics·archive·폴더·태그 가상 페이지는 `byPageType`의 `exclude: comments`.
-- 푸터: `© 2026 Haejun Hyun` + Mono `BUILT WITH OBSIDIAN + QUARTZ`.
+- 푸터(`plugins/footer`): **콜로폰 2줄**. 위 줄 = 레이블 이름 `HAEJUN RECORDS`(Anton 도장 1.05rem)와 오른쪽 링크 GitHub↗·LinkedIn↗·RSS(13px `--darkgray`, 외부 링크만 ↗, 누름 영역 모바일 44px), 아래 줄 = `© 2026 Haejun Hyun`과 `Built with Obsidian + Quartz`. 위에 1px `--lightgray`, 두 줄 사이는 점선. 옵션은 `links` · `copyright` · `built`.
+- **404**: 전용 `NotFoundFrame`(page-shell, `byPageType."404".template: notfound`) — 상단 바 + 본문 한 단 672 + 홈 링크(높이 44) + 푸터. 404 HTML은 깊이와 무관하게 서빙되므로 슬러그 `404`에선 내비·로고·푸터 RSS가 `/`로 시작하는 절대 경로를 낸다. 코어 `minimal` 프레임은 상단 바가 없어 쓰지 않는다.
+- 폴더·태그·Topics·Archive도 `template: main`으로 `<main id="main">`를 낸다(건너뛰기 링크 목적지).
 - **음악 은유는 헤드라인과 히어로(오선·음표·색소폰) 한 곳에만.** 히어로 예외: 음자리표·음표·임시표는 히어로의 악보 안에만 둔다. 동사(재생·Play·Now Playing)는 텍스트 라벨에 쓰지 않는다. 비닐판 + Spotify 임베드, 다열 콜로폰·인물 포스터·"계속 재생 중" 무대 푸터는 **기각** — 서드파티 추적을 늘리거나 은유가 콘텐츠를 앞지른다.
 - 파비콘은 색소폰 이모지(`quartz/static/icon.png`).
 
@@ -284,7 +289,7 @@ width: min(100% - var(--page-gutter) * 2, $pageMaxWidth); // 거터 2rem(모바�
 ```
 
 - 거터 `2rem`은 **사이드바 내부 패딩과 같은 값**이다. 새 상수를 만들지 않는다.
-- 뷰포트 1564px가 경계 — 아래는 거터 32px 고정, 위로는 남는 폭이 그대로 여백. 가운데 단은 최대 850px, 노트 본문 단은 그 안에서 42rem(§4.7).
+- 뷰포트 1564px가 경계 — 아래는 거터 32px 고정, 위로는 남는 폭이 그대로 여백. 본문 단은 노트 42rem(§4.7), 목록(Topics·폴더·태그·Archive)은 한 단 60rem(960px, `custom.scss` §10.7 — 빈 사이드바를 걷는다), 404는 42rem, 홈은 한 열이다.
 - topbar는 폭을 `.page`에서 받고 배경·구분선만 `::before`로 번진다. 로고와 본문 시작점이 자동으로 맞는다.
 - 주의: 폭 계산에 `vw`를 쓰지 말 것 — 세로 스크롤바 폭을 포함해 좌우가 어긋난다.
 - 주의: `::before`의 `-100vmax` 블리드는 **`body`의 `overflow-x: clip`**이 자른다. `html`에 걸면 viewport로 전파돼 무효다.
@@ -300,7 +305,7 @@ width: min(100% - var(--page-gutter) * 2, $pageMaxWidth); // 거터 2rem(모바�
 | 수정      | `dates.modified` (note-properties가 `updated`를 별칭 처리)   | 표시 안 함(tag 페이지 정렬에만)  |
 | 읽는 시간 | `readingMinutes(text)` — reading-time 이식, CJK 대응, 200wpm | 0분이 아닐 때                    |
 
-- SPECS 라벨은 Google 바이라인 날짜 권고를 따른다: 작성일 = `Published`(고정), 개정일 = `Updated`. 수정일(`modified`)은 오타 수정에도 바뀌어 SPECS에 내지 않는다. 다른 화면(Recent 칩·Archive)의 개정 표기는 `Revised` 그대로다.
+- SPECS 라벨은 Google 바이라인 날짜 권고를 따른다: 작성일 = `Published`(고정), 개정일 = `Updated`. 수정일(`modified`)은 오타 수정에도 바뀌어 SPECS에 내지 않는다. Archive·폴더 행의 개정 표기는 `Revised` 그대로다(홈 Recent는 개정 표지를 두지 않는다).
 - 형식은 `YYYY-MM-DD`, KST 기준(`formatYmd`). 빌드 머신 시간대와 무관하다.
 - **목록 날짜 `getListDate` = `posted` → `created`** (Recent Notes · Featured · Notes 목적지 · 폴더 페이지 — 표시와 정렬 둘 다). Archive는 작성일로 묶고 개정일(`posted`)을 보조 표기한다.
 - **Prev/Next는 `created` 순**이다. 읽는 순서가 목적인데, `posted`는 개정 때 오늘로 덮어써져 개정한 글이 시리즈 맨 뒤로 밀리기 때문이다.
@@ -320,7 +325,7 @@ width: min(100% - var(--page-gutter) * 2, $pageMaxWidth); // 거터 2rem(모바�
 
 - `transition: all` 금지 — 바뀌는 속성만 적는다.
 - 호버는 제목 밑줄(목록)이나 보더·색(카드)만. 위치를 옮기는 호버(패딩 이동·translate·scale)는 쓰지 않는다. 스크롤 리빌 없음.
-- 눌림(`:active`): 홈 타일은 배경 틴트 8%, 표·폴더 행은 10%(scale 없음), 칩·CTA·원형 버튼은 `scale(.97)`(`custom.scss` §12.5). 60ms, `--ease-press`. 감속 모션에서는 scale을 끈다(`custom.scss` §13 — 시간만 줄이면 transform이 남는다).
+- 눌림(`:active`): 표·폴더 행은 배경 틴트 10%(scale 없음), 칩·CTA·원형 버튼은 `scale(.97)`(`custom.scss` §12.5). 60ms, `--ease-press`. 감속 모션에서는 scale을 끈다(`custom.scss` §13 — 시간만 줄이면 transform이 남는다).
 - 상단 바 scroll-edge(§4.9)는 스크롤이 값을 정하는 상태 표시이지 리빌이 아니다.
 - 새 움직임은 감속 곡선만, 이동 ≤8px, 진입 ≤260ms. 오버슈트·바운스·발광 금지. 페이지 전환 때 본문 페이드는 중간 opacity가 일시 상태라 AA와 충돌해 **쓰지 않는다**(허용하려면 §4.13 같은 예외 조항이 필요하다). 상단 바 벨럼은 §4.18의 "투명도로 숨기기 금지"와 무관하다(패널을 숨기는 용도가 아니다).
 - 포커스 링: 전역 `:where(:focus-visible)` 2px `--secondary` 링, 열릴 때 offset이 4px에서 2px로 정착한다(`custom.scss` §12.5). 그래프 확대 창은 8px 오르며 정착한다(opacity 180ms · transform 260ms, `@starting-style`, 미지원은 컷).
@@ -352,12 +357,12 @@ width: min(100% - var(--page-gutter) * 2, $pageMaxWidth); // 거터 2rem(모바�
 
 **역할**: 데스크톱(1200px 초과 — 1200은 tablet 그리드) 사이드바 컬럼을 독립 스크롤 영역으로 보이게 한다. 패널이 하나도 없는 사이드바(폴더·태그·archive·topics)엔 그리지 않는다. 구현은 `custom.scss` §8.5.
 
-- 컬럼당 1개(좌 CATALOG+GRAPH / 우 TOC). 패널마다 씌우지 않는다(§4.7). 패널별 카드 실험(1440×900, CSS 주입) 결과 테두리가 좌 3·우 2개로 늘고 세로 15~35px를 더 쓰며 우측 넘침이 46 → 58px로 커져 기각.
+- 컬럼당 1개(좌 CATALOG / 우 TOC + GRAPH). 패널마다 씌우지 않는다(§4.7). 패널별 카드 실험(1440×900, CSS 주입) 결과 테두리가 늘고 세로를 더 쓰며 넘침이 커져 기각.
 - 보더 `--island-border`(= `--lightgray`, 고대비 설정에선 `--gray`) + 반경 `--radius-m`(코드 창과 같은 10px), **그림자 없음**.
 - 면 `--island-bg` "눌린 크림" = 라이트 `--light` + `--lightgray` 30%(`#f5f4ee`) / 다크 `--light` + black 25%(`#0a0f18`). 페이지보다 한 톤 **낮은** 면이라 밝기 위계가 본문 > 패널이고, 두 모드 모두 같은 방향(아래로)이다. 페이지와 1.06 / 1.04 — 장식 수준.
 - 대비(island 위): `--gray` **5.17** / 5.55, `--darkgray` 9.88 / 11.42, `--secondary` 6.11 / 8.33. 주의: 라이트 여유 0.67 — 면을 더 낮추거나 패널 행에 hover 배경을 넣지 말 것(얼룩 10%면 4.48, 여전히 미달).
 - 기각: 같은 종이(면 없음 — 긴 TOC 스크롤 때 본문과 층 구분이 없다), 판지(lightgray 55%·black 40% — 베이지 덩어리로 읽히고 라이트 `--gray` 4.71), 띄운 면(white 50%·4% — 패널이 본문보다 밝아 시선이 사이드로 샌다)과 그 완화(white 20%·1.5% — 위계가 그대로).
-- 본문 폭 손실 0 — column-gap은 그대로, island를 컬럼 안쪽으로 1rem 들인다. 높이는 내용 크기. 좌측이 상한을 넘으면 **GRAPH를 숨긴다**(`topicGraph.inline.ts`가 로드·SPA 이동·리사이즈·폰트 로드 때 재판정, ⌘G는 남음). 우측 TOC가 넘치면 **h3를 접고 현재 h2 절의 h3만 펼친다**(`topic-graph`의 `tocFold.inline.ts` + `custom.scss`, 데스크톱만).
+- 본문 폭 손실 0 — column-gap은 그대로, island를 컬럼 안쪽으로 1rem 들인다. 높이는 내용 크기. 우측이 상한을 넘으면 **GRAPH를 숨긴다**(`topicGraph.inline.ts`가 로드·SPA 이동·리사이즈·폰트 로드 때 재판정, ⌘G는 남음). 우측 TOC가 넘치면 **h3를 접고 현재 h2 절의 h3만 펼친다**(`topic-graph`의 `tocFold.inline.ts` + `custom.scss`, 데스크톱만).
   - 판정은 접기 전 TOC 높이로 로드·SPA 이동·리사이즈·폰트 로드·TOC 접기 때 다시 한다. 98편 중 1440×900 1편·1280×720 5편·1920×1080 0편이 접기 대상이고, 어느 절을 펼쳐도 넘침 0.
   - 현재 절 = 제목이 화면 아래 끝을 넘어선 마지막 h2(업스트림 TOC `in-view`와 같은 기준). 활성 표시는 그대로 `--secondary`.
   - 접힌 h3는 화면에서만 숨긴다(클립) — 스크린리더엔 전부 남고, 키보드 포커스(`:focus-visible`)가 목록에 들어오면 전부 펼치고 island가 스크롤한다. 마우스 클릭은 펼치지 않는다.
@@ -401,15 +406,15 @@ width: min(100% - var(--page-gutter) * 2, $pageMaxWidth); // 거터 2rem(모바�
   - 닫기: Esc·베일 클릭·닫기 칩. 열면 닫기 칩에 포커스, Tab은 dialog 안에서 돌고, 닫으면 확대 칩으로 돌아간다. 노드를 누르면 닫고 SPA 이동, ⌘G는 닫고 전역 그래프에 넘긴다.
   - 주의: 패널은 desktop-only라 800px 미만에서 `display: none`이다 — 그 안의 dialog는 열려도 안 그려지므로 여는 동안 `body`로 옮기고 닫으면 되돌린다(열린 채 창을 줄여도 전체 화면으로 남는다).
 - 놓으면 제자리: 노드는 d3-force가 빌드 좌표로 되돌리고, 끌어 옮긴 화면(팬)은 놓는 즉시, 휠 줌은 0.7초 멈추면, 핀치는 손을 떼면 320ms 이징으로 원위치(`k=1`)로 돌아온다. 새 입력이 오면 복귀를 끊고, 움직임 줄이기 설정에선 즉시 돌아온다.
-- 판(인레이): 그래프는 island 위에 맨몸으로 두지 않고 **끼운 창**에 놓는다 — `--island-border` 1px + `--radius-s`, 면 `--graph-plate`(라이트 `--light`로 island보다 밝은 종이 / 다크 island에 black 35%로 더 깊게), 안쪽 그림자 + 아래 하이라이트로 파인 입체감, 가장자리 비네트(`--graph-plate-shade`, 라이트 6%·다크 28%). 토큰은 custom.scss, 라벨 헤일로(`--tg-halo`)도 판 색을 따른다. 확대 보기의 큰 판도 같다. 대비(판 위, 비네트 모서리 최악): 라이트 `--gray` 4.92(중앙 5.52)·`--dark` 14.61, 다크 `--gray` 5.74. 주의: 라이트 비네트를 6%보다 진하게 하면 모서리 `--gray` 라벨이 4.5 밑으로 내려간다.
-- 실측(98편, 두 판 각각): 진입 중 프레임 p95 16.8ms(1440×900, 노드 49개 판). 상시 라벨 296개(쪽당 최대 5), 라벨 겹침·노드 가림·잘림 0. 대비 라이트 / 다크 — island 위 `--gray` 5.17 / 5.55, 이웃 라벨 9.42 / 11.41, 현재 폴더 14.71 / 16.58, 툴팁 15.58 / 15.93. 확대 보기(`--light` 위) `--gray` 5.52 / 5.33, 이웃·노트 라벨 9.99 / 10.96, 현재 폴더 15.58 / 15.93.
+- 판(인레이): 그래프는 island 위에 맨몸으로 두지 않고 **끼운 창**에 놓는다 — `--island-border` 1px + `--radius-s`, 면 `--graph-plate`(라이트 `--light`로 island보다 밝은 종이 / 다크 island에 black 35%로 더 깊게), 안쪽 그림자 + 아래 하이라이트로 파인 입체감, 가장자리 비네트(`--graph-plate-shade`, 라이트 6%·다크 28%). 토큰은 custom.scss, 라벨 헤일로(`--tg-halo`)도 판 색을 따른다. 확대 보기의 큰 판도 같다. 대비(판 위, 비네트 모서리 최악): 라이트 `--gray` 4.92(중앙 5.52)·`--dark` 14.61, 다크 `--gray` 6.20. 주의: 라이트 비네트를 6%보다 진하게 하면 모서리 `--gray` 라벨이 4.5 밑으로 내려간다.
+- 실측(98편, 두 판 각각): 진입 중 프레임 p95 16.8ms(1440×900, 노드 49개 판). 상시 라벨 296개(쪽당 최대 5), 라벨 겹침·노드 가림·잘림 0. 대비 라이트 / 다크 — island 위 `--gray` 5.17 / 5.99, 이웃 라벨 9.42 / 11.30, 현재 폴더 14.71 / 16.30, 툴팁 15.58 / 15.65. 확대 보기(`--light` 위) `--gray` 5.52 / 5.76, 이웃·노트 라벨 9.99 / 10.85, 현재 폴더 15.58 / 15.65.
 - ⌘G 전역 그래프는 업스트림 `graph`를 그대로 쓴다. 사이드바 로컬 그래프만 걷어 내고(`topicGraph.inline.ts`) 숨긴다(`custom.scss` §8). 주의: `.graph`에 `display: none` 금지 — 전역 모달이 그 안에 있다.
-- 좌측 CATALOG 아래. 모바일(800px 미만)에선 숨는다. 패널 높이 311px(낮은 판은 viewBox 차만큼 약 57px 낮다). CATALOG와 합쳐 좌측 island에 다 안 들어가면 숨는다(데스크톱만, 표시·숨김 편수는 재실측 필요).
+- 우측 TOC 아래 작은 그림(§4.7). 1200px 이하에선 숨는다(Contents 줄의 그래프 칩이 같은 확대 보기를 연다). 패널 높이 311px(낮은 판은 viewBox 차만큼 약 57px 낮다). TOC와 합쳐 우측 island에 다 안 들어가면 숨는다(데스크톱만, ⌘G는 남는다). 확대 칩의 바깥 클릭 닫기 리스너 충돌은 `stopPropagation`으로 막는다.
 - 기각: 노드 제목 상시 라벨(260px 폭에서 말줄임 다수), 연결 노드 대표 태그 라벨(개념 태그가 4종뿐이고 폴더명을 반복), 시리즈 앞뒤 Chitlins(시리즈 UI 블루와 두 부호), 방사형 트리·업스트림 로컬 그래프, TOC 목록 안 스크롤(그래프 자리를 내주려고 TOC를 줄이는 방식).
 
 ### 4.18 집중 모드 — 패널을 걷고 본문만
 
-**역할**: 긴 글을 읽는 동안 이웃(좌측)·목차(우측) 패널을 치우고 본문 단을 넓힌다. 구현은 `plugins/focus-mode`(토글·레일·토스트) + `custom.scss` §8.6(레이아웃). 노트 페이지·데스크톱(1200px 초과)만 — 1200 이하에선 토글이 없고 저장된 상태도 레이아웃에 적용되지 않는다.
+**역할**: 긴 글을 읽는 동안 이웃(좌측 CATALOG)·목차·그래프(우측) 패널을 치우고 본문 단을 넓힌다. 구현은 `plugins/focus-mode`(토글·레일·토스트) + `custom.scss` §8.6(레이아웃). 노트 페이지·데스크톱(1200px 초과)만 — 1200 이하에선 토글이 없고 저장된 상태도 레이아웃에 적용되지 않는다.
 
 - **상태**: 상단 바 토글(테마 토글과 같은 20px 선 아이콘, 3단 레이아웃 모양, hover 칩 `--surface-2`) 또는 `⌘\`/`Ctrl+\`. 켜짐 = 아이콘 `--secondary` + 칩 배경(칩 위 5.20 / 6.46), `aria-pressed`. 상태는 `localStorage`, 페인트 전에 `<html focus-mode>`로 적용해 SPA 이동·새로고침에도 깜빡임 없이 유지된다.
   - 단축키는 `e.code === "Backslash"`(한국어 자판 ₩)로 본다. Shift·Alt 조합, 한글 조합 중, 입력란·contenteditable 포커스, 열린 `dialog`, 열린 검색에선 무시하고, 처리할 때만 기본 동작을 막는다.
@@ -427,7 +432,7 @@ width: min(100% - var(--page-gutter) * 2, $pageMaxWidth); // 거터 2rem(모바�
 - **툴팁**: 버튼 자식(`.focus-tip`, 래퍼를 더 감싸지 않는다). hover·키보드 포커스에서 즉시, 불투명도 없이 `visibility` + 4px 이동(150ms)만 쓴다. 문구는 상태를 따른다 — 꺼짐 `집중 모드 켜기` / `패널 숨김 · 본문 확대`, 켜짐 `집중 모드 끄기` / `패널 복원 · 본문 원래 폭`, 키 `⌘\`. 접근성 이름은 `집중 모드` + `aria-pressed` + `aria-describedby`. 브라우저 기본 `title`은 1초 늦고 영어라 쓰지 않는다.
 - **최초 1회 말풍선**: 데스크톱에서 꺼진 채 처음 노트를 열 때 토글 아래에 `긴 글은 집중 모드로` / `패널 숨김 · 본문 확대 · ⌘\`. 표시하는 순간 `localStorage`(`focus-coach`)에 기록해 다시 뜨지 않고, 6초·× 클릭·Esc·토글 중 먼저 오는 때 닫힌다. 보더 `--secondary` 45% 혼합, 면·그림자는 토스트와 같다. 상시 안내문을 본문에 두는 안은 기각 — 모든 노트 머리가 시끄러워진다.
 - **토스트**: 켤 때마다, 그리고 켜진 상태로 세션 첫 노트에서 1회 `패널 숨김 · ⌘\ 로 복원`. 하단 가운데, `role="status"`, 2.5초, Mono 12px `--dark`, 면 `--light` + 보더 `--lightgray`(그래프 확대 창 문법) + `--code-shadow`. 끌 때는 없다.
-- 대비(페이지 `--light` 위, 라이트/다크): `--gray` 5.52/5.33(캡션·눈금·제목), `--darkgray` 10.51/10.96, `--secondary` 6.50/8.00, 토스트 `--dark` 16.41/15.93. 눈금은 그래픽 3:1, 텍스트는 4.5 기준 모두 통과.
+- 대비(페이지 `--light` 위, 라이트/다크): `--gray` 5.52/5.76(캡션·눈금·제목), `--darkgray` 10.51/10.85, `--secondary` 6.50/8.00, 토스트 `--dark` 16.41/15.65. 눈금은 그래픽 3:1, 텍스트는 4.5 기준 모두 통과.
 - 감속 모션: 전환·페이드는 §13이 즉시 끝낸다. 펼침 지연(300ms)·닫힘 유예(500ms)는 모션이 아니라 의도 판별이라 남긴다.
 - 기각: 업스트림 `reader-mode`(사이드 패널 `opacity: 0` + hover 때 복원) — 숨은 패널 위에 커서를 두는 습관(커서 주차)만으로 패널이 되살아나고, 페이드 중간값이 AA를 깬다. 투명도로 숨기는 안은 되살리지 말 것.
 
@@ -483,22 +488,20 @@ width: min(100% - var(--page-gutter) * 2, $pageMaxWidth); // 거터 2rem(모바�
 
 ## 6. 백로그
 
-- [ ] **사이드바 유연폭** — 320px 고정이라 좁은 데스크톱에서 여백이 본문에서만 나온다. `minmax(260px, .5fr)`로 바꾸면 1440에서 본문 726 → 846px. 260px에서 패널 라벨 조판이 버티는지 미검증.
 - [ ] TOC sticky · Explorer sticky
 - [x] 헤딩 스케일 재조정 (h1 28 / h2 22 / h3 19px — 2026-10-30 반영)
 - [x] 본문 16 → 17px
+- [ ] **Hahmlet 한글 서브셋** — 사이트에서 쓰는 글자(852자)만 빌드 때 잘라 자체 호스팅. 첫 방문 635~937KB 중 Hahmlet 한글 조각이 437~611KB(54~84%)다. 완료되면 전/후 전송량을 여기에 적는다.
+- [ ] `seriesIntros`(`folder-listing` 앵커) 시리즈 소개 문구 4개 — 값이 없으면 `/topics` 소개 칸을 그리지 않는다.
+- [ ] About 페이지 — 원고가 생기면 노트(`unlisted: true` 또는 가상 페이지)를 만들고 `aboutReady: true`(`global-nav`·`home-hero`)로 탭·링크를 연다.
 - [ ] frontmatter `description` 보강 (요약 미보유 6건)
 - [ ] 모바일 실기기 검증
 
 ---
 
-- [ ] **사이드바 폭 유연화(태블릿 포함)** — 태블릿 800~1200px 좌측 열을 `clamp(220px, 28vw, 320px)`로 줄여 본문이 443px까지 줄던 것을 막는다. 주의: `vw`는 CLAUDE.md 규칙 10 위반 소지 — `cqi`나 `.page` 기준 비율로 쓸 것.
-- [ ] 본문 건너뛰기 링크 — `global-nav` 맨 앞(키보드 Tab 약 90번·건너뛰기 없음). 현재 `plugins/global-nav/src`에 없다.
 - [ ] 토픽 그래프 진입 단축 — `topicGraph.inline.ts:201` `.alphaDecay(0.045)` → `0.10`(진입 약 2.4초 → 약 1.1초, 평형점은 빌드 좌표라 최종 상태 동일). 적용 후 `topic-graph` 재빌드, §4.17 "약 2.4초" 문구 수정.
 - [ ] 토픽 그래프 노드 로빙 tabindex — `TopicGraph.tsx:173` 노드마다 `tabindex={0}`(Tab 정지점 약 68개 → 1개, 방향키 이동). 주의: 확대 창 Tab 트랩이 `[tabindex='0']`를 모으므로(`topicGraph.inline.ts:88`) 같이 손볼 것.
 - [ ] 클릭 면적 보정 — 28pt 미만 링크·칩을 음수 마진 기법으로 터치에서 44px로(줄 높이 유지).
-- [ ] 모바일 `Contents` 디스클로저 — 800px 미만에서 TOC·이웃(CATALOG·GRAPH)이 사라져 노트 구조가 안 보인다(§4.7).
-- [ ] 404 페이지 상단 바 복구 — 현재 막다른 길.
 - [ ] 테마·집중 모드 전환 클립-리빌(View Transition) — 블렌딩이 없어 AA 안전, 미지원 브라우저는 현행 컷.
 - [ ] 모션 후속: 검색 모달·팝오버·토스트 정착 등장, 접힘 타이밍 통일(`::details-content`), 호버 150ms 통일.
 - [ ] 소소한 것: 작은 글자 11px 하한(px→rem), `gray` `#5f6773` → `#545c68` 검토(다크 값·Obsidian 미러·문서 동시 갱신 — island+hover 10% 위 4.48 미달은 `gray`를 올려야만 풀린다), 반경 3단(4/6/10) 토큰·그림자 1토큰, 코드 창 신호등 점 단색화, `<html lang>`("en"인데 본문 한국어)·라벨 대소문자 규칙, 단축키 힌트 OS별 표기.
