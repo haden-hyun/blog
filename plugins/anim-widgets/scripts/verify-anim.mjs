@@ -105,7 +105,7 @@ const fences = sources.map((source, i) => {
     else if (unique.size > 1) add("AV2", false, `${name}이(가) 여러 곳에 있다 — 파일명은 attachments 전체에서 유일해야 한다: ${[...unique].join(", ")}`)
     else assets.set(name, found[0])
   }
-  if (spec.kind === "canvas" && assets.has(spec.src)) {
+  if ((spec.kind === "canvas" || spec.kind === "orbit") && assets.has(spec.src)) {
     const raw = readFileSync(assets.get(spec.src), "utf8")
     const stripped = esbuild.transformSync(raw, { loader: "js", legalComments: "none" }).code
     const issues = lib.checkCanvasSource(stripped, Buffer.byteLength(raw))
@@ -189,6 +189,75 @@ for (const f of fences) {
       add("AV7", start.hash !== end.hash, start.hash !== end.hash ? "progress 0.1과 1의 프레임이 다르다" : "progress가 바뀌어도 그림이 같다")
       add("AV7", r1.hash !== r2.hash, r1.hash !== r2.hash ? "런타임 루프가 움직인다" : "런타임 캔버스가 400ms 동안 변하지 않았다")
       add("AV9", mid.hash === mid2.hash, mid.hash === mid2.hash ? "같은 progress에서 같은 픽셀" : "같은 progress인데 픽셀이 다르다(비결정적)")
+    } else if (spec.kind === "orbit") {
+      await d.page.waitForFunction(() => window.__probe.runtimeCanvas() !== null, null, { timeout: 8000 })
+      const runtime = () => d.page.evaluate(() => window.__probe.runtimeCanvas())
+      const r1 = await runtime()
+      const src = await fig.getAttribute("data-src")
+      const at = (yaw, pitch = spec.pitch) => d.page.evaluate(([s, o]) => window.__probe.frame(s, o), [src, { width: r1.width, height: r1.height, cycle: 1, progress: 1, yaw: ((yaw % 360) + 360) % 360, pitch }])
+      const save = (name, frm) => { savePng(path.join(dir, name), frm.png); shots.push(path.join(dir, name)) }
+      const turns = [0, 60, 120, 180, 240, 300]
+      const frames = []
+      for (const dy of turns) { const f = await at(spec.yaw + dy); frames.push(f); save(dy ? `turn-${String(dy).padStart(3, "0")}.png` : "start.png", f) }
+      const again = await at(spec.yaw)
+      // 상하 범위의 양 끝: 여섯 방향 모두 그려져야 하고 결정적이어야 한다
+      const ends = {}
+      for (const pitch of [lib.PITCH_MIN, lib.PITCH_MAX]) {
+        const list = (ends[pitch] = [])
+        for (const dy of turns) list.push(await at(spec.yaw + dy, pitch))
+        save(`pitch-${pitch}.png`, list[0])
+        const empty = turns.filter((_, i) => list[i].inked <= 0.003)
+        add("AV6", empty.length === 0, empty.length ? `pitch ${pitch}, 처음 각도 +${empty.join("·")}도에서 아무것도 그리지 않는다` : `pitch ${pitch}에서 6방향 모두 그린다(잉크 최소 ${(Math.min(...list.map((f) => f.inked)) * 100).toFixed(1)}%)`)
+        const same = (await at(spec.yaw, pitch)).hash === list[0].hash
+        add("AV9", same, same ? `pitch ${pitch}에서 같은 픽셀` : `pitch ${pitch}인데 픽셀이 다르다(비결정적)`)
+      }
+      const pitched = ends[lib.PITCH_MIN][0].hash !== ends[lib.PITCH_MAX][0].hash
+      add("AV7", pitched, pitched ? "pitch마다 그림이 다르다" : "pitch가 바뀌어도 그림이 같다")
+      await setTheme(d.page, "dark")
+      const dark = await at(spec.yaw)
+      await setTheme(d.page, "light")
+      save("start-dark.png", dark)
+      const blank = turns.filter((_, i) => frames[i].inked <= 0.003)
+      add("AV6", blank.length === 0 && dark.inked > 0.003, blank.length ? `처음 각도 +${blank.join("·")}도에서 아무것도 그리지 않는다` : `6방향 잉크 비율 최소 ${(Math.min(...frames.map((f) => f.inked)) * 100).toFixed(1)}% · 다크 ${(dark.inked * 100).toFixed(1)}%`)
+      add("AV6", frames[0].hash !== dark.hash, frames[0].hash !== dark.hash ? "테마 전환 시 다른 색으로 그린다" : "라이트·다크 그림이 같다 — colors.*를 읽지 않는다")
+      add("AV7", frames.slice(1).every((f) => f.hash !== frames[0].hash), frames.slice(1).every((f) => f.hash !== frames[0].hash) ? "yaw마다 그림이 다르다" : "yaw가 바뀌어도 그림이 같다")
+      add("AV9", frames[0].hash === again.hash, frames[0].hash === again.hash ? "같은 yaw에서 같은 픽셀" : "같은 yaw인데 픽셀이 다르다(비결정적)")
+
+      // 실제 조작: 휠은 누르기 전에는 페이지 몫, 누른 뒤에는 그림 몫이다.
+      const box = await fig.locator("canvas").boundingBox()
+      const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2]
+      const settled = async () => { await sleep(250); return (await runtime()).hash }
+      // 주의: 크롬은 픽셀을 몇 번 읽으면 캔버스를 CPU 래스터로 바꿔 가장자리 픽셀이 달라진다. 다시 그리고 읽기를 되풀이해 굳힌 뒤를 기준으로 삼는다.
+      let first = ""
+      for (let k = 0; k < 4; k++) { await setTheme(d.page, "light"); first = (await runtime()).hash }
+      const scrollY = () => d.page.evaluate(() => window.scrollY)
+      const y0 = await scrollY()
+      await d.page.mouse.move(cx, cy)
+      await d.page.mouse.wheel(0, 20)
+      const idle = await settled()
+      const y1 = await scrollY()
+      add("AV7", idle === first && y1 !== y0, idle !== first ? "누르기 전인데 휠로 돌아간다" : y1 === y0 ? "누르기 전 휠이 페이지를 스크롤하지 않는다" : "누르기 전 휠은 페이지를 스크롤한다")
+      await d.page.mouse.down()
+      await d.page.mouse.move(cx + 80, cy, { steps: 4 })
+      await d.page.mouse.up()
+      const dragged = await settled()
+      add("AV7", dragged !== first, dragged !== first ? "끌면 그림이 바뀐다" : "끌어도 그림이 그대로다")
+      await d.page.mouse.wheel(0, 100)
+      const wheeled = await settled()
+      const y2 = await scrollY()
+      add("AV7", wheeled !== dragged && y2 === y1, wheeled === dragged ? "누른 뒤 휠로 돌지 않는다" : y2 !== y1 ? "누른 뒤 휠이 페이지까지 스크롤한다" : "누른 뒤 휠은 그림만 돌린다")
+      await d.page.keyboard.press("ArrowRight")
+      const keyed = await settled()
+      add("AV7", keyed !== wheeled, keyed !== wheeled ? "화살표 키로 돈다" : "화살표 키로 돌지 않는다")
+      const dragY = async (dy) => { await d.page.mouse.move(cx, cy); await d.page.mouse.down(); await d.page.mouse.move(cx, cy + dy, { steps: 4 }); await d.page.mouse.up(); return settled() }
+      const way = spec.pitch > 50 ? -1 : 1 // 처음 pitch가 높으면 상한까지 여유가 없어 하한 쪽을 본다
+      const tilted = await dragY(40 * way)
+      add("AV7", tilted !== keyed, tilted !== keyed ? "위아래로 끌면 그림이 바뀐다" : "위아래로 끌어도 그림이 그대로다")
+      const end = await dragY(300 * way), over = await dragY(100 * way)
+      add("AV7", end === over && end !== tilted, end !== over ? "상하 범위 끝을 넘어 돌아간다" : end === tilted ? "상하 범위 끝까지 돌지 않는다" : "상하 범위 끝에서 멈춘다")
+      await fig.getByRole("button", { name: "처음 방향으로" }).click()
+      const reset = await settled()
+      add("AV7", reset === first, reset === first ? "↺로 처음 그림에 돌아온다" : "↺를 눌러도 처음 그림과 다르다")
     } else if (spec.kind === "steps") {
       const n = spec.steps.length
       const btns = fig.locator(".anim-btn")
@@ -228,6 +297,13 @@ for (const f of fences) {
       add("AV7", same, same ? `동작 줄이기 정지 화면 = progress 1 프레임 (${how})` : `동작 줄이기 화면이 마지막 프레임과 다르다 (${how})`)
       const hidden = await rfig.evaluate((el) => el.querySelector(".anim-overlay")?.hidden === true)
       add("AV7", hidden, hidden ? "동작 줄이기에서 일시정지 버튼 숨김" : "동작 줄이기인데 일시정지 버튼이 보인다")
+    } else if (spec.kind === "orbit") {
+      await r.page.waitForFunction(() => window.__probe.runtimeCanvas() !== null, null, { timeout: 8000 })
+      await sleep(300)
+      const before = await r.page.evaluate(() => window.__probe.runtimeCanvas())
+      await sleep(400)
+      const after = await r.page.evaluate(() => window.__probe.runtimeCanvas())
+      add("AV7", before.hash === after.hash, before.hash === after.hash ? "조작하지 않으면 멈춰 있다" : "조작하지 않았는데 움직인다")
     } else if (spec.kind === "steps") {
       const say1 = await rfig.locator(".anim-say").textContent()
       await sleep(spec.interval + 500)

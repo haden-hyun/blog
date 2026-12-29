@@ -28,13 +28,15 @@ function setupCanvas(root: HTMLElement) {
   const stage = root.querySelector<HTMLElement>(".anim-stage")
   const src = root.dataset.src
   if (!canvas || !stage || !src) return
-  const c = initCanvas(root, stage, canvas, src, Number(root.dataset.cycle) || 4000, Number(root.dataset.hold ?? 2000), host)
+  const orbit = root.dataset.yaw === undefined ? undefined : { yaw: Number(root.dataset.yaw), pitch: Number(root.dataset.pitch) }
+  const c = initCanvas(root, stage, canvas, src, Number(root.dataset.cycle) || 4000, Number(root.dataset.hold ?? 2000), host, orbit)
   if (!c) return
   window.addCleanup(() => c.bar.remove())
 
   import(/* @vite-ignore */ new URL(src, document.baseURI).href)
     .then((mod: { default?: Draw }) => {
-      if (typeof mod.default === "function") c.use(mod.default)
+      if (typeof mod.default !== "function") throw new Error("default export draw 함수가 없다")
+      c.use(mod.default)
     })
     .catch((e) => {
       console.error(`[anim] ${src} 로드 실패`, e)
@@ -42,6 +44,7 @@ function setupCanvas(root: HTMLElement) {
       fallback.className = "anim-say"
       fallback.textContent = canvas.getAttribute("aria-label") ?? ""
       stage.replaceWith(fallback)
+      c.bar.remove() // orbit의 버튼 줄은 stage 밖에 있다
     })
 }
 
@@ -49,7 +52,7 @@ function setup() {
   document.querySelectorAll<HTMLElement>('.anim[data-needs-init="true"]').forEach((root) => {
     root.removeAttribute("data-needs-init")
     if (root.classList.contains("anim-steps")) setupSteps(root)
-    else if (root.classList.contains("anim-canvas")) setupCanvas(root)
+    else if (root.matches(".anim-canvas, .anim-orbit")) setupCanvas(root)
     else if (root.classList.contains("anim-video")) {
       const video = root.querySelector("video")
       if (video) initVideo(video, host)

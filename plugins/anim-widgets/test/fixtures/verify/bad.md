@@ -37,3 +37,16 @@ type: canvas
 src: fx-missing.js
 alt: 없는 파일
 ```
+
+```anim
+type: orbit
+src: fx-orbit-frozen.js
+alt: yaw를 무시하고 높이가 범위 밖이다
+height: 600
+```
+
+```anim
+type: orbit
+src: fx-orbit-drift.js
+alt: 색 리터럴·비결정적·일부 각도에서 빈 화면
+```

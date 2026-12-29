@@ -18,3 +18,10 @@ steps:
   - say: a와 b가 모두 켜진다
     on: [a, b]
 ```
+
+```anim
+type: orbit
+src: fx-orbit-good.js
+alt: 돌려 보는 막대 네 개
+yaw: 30
+```

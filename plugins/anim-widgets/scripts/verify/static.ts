@@ -7,7 +7,7 @@ export interface Issue {
   detail: string
 }
 
-// canvas 그리기 파일에서 금지하는 식별자. 루프·DOM·네트워크·비결정성은 런타임이 소유한다.
+// canvas·orbit 그리기 파일에서 금지하는 식별자. 루프·DOM·네트워크·비결정성은 런타임이 소유한다.
 const FORBIDDEN = [
   "document", "window", "globalThis", "self", "location", "navigator", "localStorage", "sessionStorage",
   "fetch", "XMLHttpRequest", "WebSocket", "Worker", "postMessage", "eval", "Function", "import",
@@ -44,6 +44,7 @@ export function checkTiming(spec: AnimSpec, allow = false): Issue[] {
     range("hold", spec.hold, 1500, 3500)
     range("height", spec.height, 160, 480)
   }
+  if (spec.kind === "orbit") range("height", spec.height, 160, 480)
   if (spec.kind === "steps") {
     range("단계 수", spec.steps.length, 2, 6)
     range("interval", spec.interval, 1500, 3000)

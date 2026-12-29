@@ -33,6 +33,13 @@ describe("checkTiming·checkStepRefs", () => {
     expect(checkTiming(steps.spec)[0]?.level).toBe("fail")
     expect(checkTiming(steps.spec, true)[0]?.level).toBe("warn")
   })
+  it("orbit은 height만 본다", () => {
+    const orbit = (h: number) => parseSpec(`type: orbit\nalt: a\nsrc: d.js\nheight: ${h}`)
+    const [ok, tall] = [orbit(320), orbit(600)]
+    if (!ok.ok || !tall.ok) throw new Error("unreachable")
+    expect(checkTiming(ok.spec)).toEqual([])
+    expect(checkTiming(tall.spec)[0]?.detail).toMatch(/height=600/)
+  })
   it("없는 id는 실패, 요약 아닌 마지막 단계는 경고", () => {
     const r = checkStepRefs(steps.spec)
     expect(r.find((i) => i.id === "AV2")?.detail).toMatch(/ghost/)
