@@ -58,7 +58,7 @@ Obsidian vault(`~/Documents/obsidian/00-Blog/content`)를 가리킨다. 이 저�
 
 ### 로컬 플러그인은 `dist/`가 커밋 대상
 
-`plugins/*` 31종(`_shared` 제외). 각각 독립 npm 패키지다.
+`plugins/*` 32종(`_shared` 제외). 각각 독립 npm 패키지다.
 **소스만 고치면 반영되지 않는다** — 해당 플러그인에서 `npm run build`(tsup) 필요.
 
 `plugins/_shared/`는 플러그인이 아니라 공유 소스다(노트 판별 `isRealNote`·폴더 미러 태그 `isFolderMirrorTag`·토픽 표시명·Recent 묶음·`noteMeta`·
@@ -117,6 +117,7 @@ Obsidian vault(`~/Documents/obsidian/00-Blog/content`)를 가리킨다. 이 저�
 - 목록(Topics·폴더·태그·Archive)은 빈 사이드바를 걷은 한 단 960px, 404는 672px이다(`custom.scss` §10.7). 홈은 8:4 격자 + 괘선 행이고 히어로는 굵은 줄 인쇄 띠다(DESIGN-SYSTEM §4.9).
 - `note-rss`: `content-index`의 RSS(폴더 페이지가 섞임) 대신 실제 노트만 작성일 최신순으로 `index.xml`에 낸다(`limit` 30). `content-index`의 `enableRSS`는 꺼 둔다.
 - 라벨(CATALOG·TOC·GRAPH·섹션 머리)은 Anton 대문자 도장이고 서체 규칙이 `custom.scss`에 있다 — 전역 `h2` 서체 규칙이 플러그인 scss를 이기므로 플러그인 안에 두면 Hahmlet으로 그려진다.
+- 공유 카드(og:image)는 `plugins/og-card`: 업스트림 `og-image`를 감싸 인쇄 띠 카드로 그린다(이름 `CustomOgImages` 그대로 — 코어 Head가 이 이름으로 찾는다). 본문 서체 자리에 Anton을 실어 라벨을 도장으로 쓴다. 주의: 업스트림 `og-image`는 꺼 둘 것. `og-image`·`sharp`는 번들하지 않는다(번들하면 `Dynamic require of "child_process"`로 로드 실패).
 - 꺼 둔 플러그인: `canvas-page`·`bases-page`·`excalidraw`·`encrypted-pages`(볼트에 해당 파일 없음 — 생기면 켠다), 업스트림 `page-title`·`reader-mode`.
 
 ### 집중 모드 `plugins/focus-mode`
