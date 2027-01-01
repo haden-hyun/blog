@@ -80,4 +80,14 @@
   border-top: 1px dotted var(--lightgray);
   font-size: 12px;
   color: var(--gray);
+
+  .sf-license {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    &:hover {
+      color: var(--secondary);
+    }
+  }
 }

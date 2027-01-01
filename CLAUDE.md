@@ -111,7 +111,7 @@ Obsidian vault(`~/Documents/obsidian/00-Blog/content`)를 가리킨다. 이 저�
   404 HTML은 깊이와 무관하게 서빙되므로 슬러그 `404`에서 `global-nav`·`footer`가 `/`로 시작하는 절대 경로를 낸다.
 - `note-contents`: 1200px 이하의 접힌 목차 `Contents (N)` + 그래프 칩. `heading-demote`: 본문에 h1이 있는 노트만 헤딩 태그를 빌드 때 한 단 내린다(rehype, TOC 생성 전 — 원고는 그대로).
 - 글 끝 순서: 시리즈 페이저 → `related-notes`의 More in(같은 폴더 가까운 작성일 3행, `afterBody` 35) → Backlinks → 댓글. 노트 글쓴이 한 줄은 두지 않는다.
-- 푸터(`plugins/footer`)는 콜로폰 2줄이고 옵션은 `links`·`copyright`·`built`다. About 페이지·탭은 만들어 두되 `global-nav`·`home-hero`의 `aboutReady: false`로 숨긴다(원고가 생기면 `true`).
+- 푸터(`plugins/footer`)는 콜로폰 2줄이고 옵션은 `links`·`copyright`(`{years}` = `since`–빌드 연도)·`license`·`built`다. 라이선스 URL은 앵커 `&licenseUrl`로 seo `licenseUrl`과 공유한다. About 페이지·탭은 만들어 두되 `global-nav`·`home-hero`의 `aboutReady: false`로 숨긴다(원고가 생기면 `true`).
 - 목록(Topics·폴더·태그·Archive)은 빈 사이드바를 걷은 한 단 960px, 404는 672px이다(`custom.scss` §10.7). 홈은 8:4 격자 + 괘선 행이고 히어로는 굵은 줄 인쇄 띠다(DESIGN-SYSTEM §4.9).
 - `note-rss`: `content-index`의 RSS(폴더 페이지가 섞임) 대신 실제 노트만 작성일 최신순으로 `index.xml`에 낸다(`limit` 30). `content-index`의 `enableRSS`는 꺼 둔다.
 - 라벨(CATALOG·TOC·GRAPH·섹션 머리)은 Anton 대문자 도장이고 서체 규칙이 `custom.scss`에 있다 — 전역 `h2` 서체 규칙이 플러그인 scss를 이기므로 플러그인 안에 두면 Hahmlet으로 그려진다.

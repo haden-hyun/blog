@@ -652,7 +652,7 @@ plugins:
     order: 90
   - source: ./plugins/footer
     enabled: true
-    # 콜로폰 푸터(전 페이지 공통) — 위 줄: 레이블 이름 + 외부 링크(↗)·Policy·RSS, 아래 줄: 저작권 + 제작.
+    # 콜로폰 푸터(전 페이지 공통) — 위 줄: 레이블 이름 + 외부 링크(↗)·Policy·RSS, 아래 줄: 저작권·라이선스 + 제작.
     options:
       policyHref: "source-policy"
       links: &profileLinks
@@ -660,7 +660,11 @@ plugins:
           href: "https://github.com/haden-hyun"
         - label: "LinkedIn"
           href: "https://www.linkedin.com/in/haejun-hyun-332b76243/"
-      copyright: "© 2026 Haejun Hyun"
+      copyright: "© {years} Haejun Hyun"
+      since: 2026
+      license:
+        label: "CC BY-NC 4.0"
+        href: &licenseUrl "https://creativecommons.org/licenses/by-nc/4.0/deed.ko"
       built: "Built with Obsidian + Quartz"
     order: 50
   - source: ./plugins/seo
@@ -688,7 +692,7 @@ plugins:
       noindexHosts:
         - blog-1wb.pages.dev
       license: "별도 표시가 없는 글과 그림은 CC BY-NC 4.0(출처 표시·비영리)으로 이용할 수 있고, 상업적 이용은 사전 허락이 필요합니다. 글 속 코드 조각은 MIT 라이선스입니다."
-      licenseUrl: "https://creativecommons.org/licenses/by-nc/4.0/deed.ko"
+      licenseUrl: *licenseUrl
       issuesUrl: "https://github.com/haden-hyun/blog/issues"
       policyUpdated: "2027-01-01"
       llmsNotes: 30

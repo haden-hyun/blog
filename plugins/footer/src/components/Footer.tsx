@@ -21,14 +21,20 @@ export interface FooterOptions {
   links: FooterLink[]
   /** 정책 페이지 슬러그(내부 링크 `Policy`) */
   policyHref?: string
-  /** 아래 줄 왼쪽: 저작권 */
+  /** 아래 줄 왼쪽: 저작권 — `{years}`는 `since`–빌드 연도로 바뀐다 */
   copyright?: string
+  since?: number
+  /** 저작권 뒤 라이선스 링크 */
+  license?: FooterLink
   /** 아래 줄 오른쪽: 제작 정보 */
   built?: string
 }
 
 export default ((opts?: Partial<FooterOptions>) => {
   const links = opts?.links ?? []
+  const year = new Date().getFullYear()
+  const years = !opts?.since || opts.since >= year ? `${year}` : `${opts.since}–${year}`
+  const copyright = opts?.copyright?.replace("{years}", years)
 
   const Footer: QuartzComponent = ({ cfg, fileData, displayClass }: QuartzComponentProps) => {
     const slug = (fileData.slug as string) ?? "index"
@@ -63,9 +69,21 @@ export default ((opts?: Partial<FooterOptions>) => {
             </li>
           </ul>
         </div>
-        {(opts?.copyright || opts?.built) && (
+        {(copyright || opts?.built) && (
           <div class="sf-bottom">
-            {opts?.copyright && <span>{opts.copyright}</span>}
+            {copyright && (
+              <span>
+                {copyright}
+                {opts?.license && (
+                  <>
+                    {" · "}
+                    <a class="sf-license" href={opts.license.href} rel="license noopener">
+                      {opts.license.label}
+                    </a>
+                  </>
+                )}
+              </span>
+            )}
             {opts?.built && <span>{opts.built}</span>}
           </div>
         )}
