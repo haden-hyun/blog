@@ -197,6 +197,7 @@ export const SeoPage: QuartzPageTypePlugin<Partial<SeoOptions>> = (userOpts) => 
               author: person,
               publisher: person,
               inLanguage: opts.lang,
+              license: opts.licenseUrl || undefined,
               mainEntityOfPage: url,
               isPartOf: series
                 ? {

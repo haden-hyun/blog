@@ -687,7 +687,8 @@ plugins:
         - Amazonbot
       noindexHosts:
         - blog-1wb.pages.dev
-      license: "별도 표시가 없는 글과 그림의 저작권은 Haejun Hyun에게 있습니다. 출처 링크를 밝힌 짧은 인용은 허용하며, 전재·재배포는 사전 허락이 필요합니다."
+      license: "별도 표시가 없는 글과 그림은 CC BY-NC 4.0(출처 표시·비영리)으로 이용할 수 있고, 상업적 이용은 사전 허락이 필요합니다. 글 속 코드 조각은 MIT 라이선스입니다."
+      licenseUrl: "https://creativecommons.org/licenses/by-nc/4.0/deed.ko"
       issuesUrl: "https://github.com/haden-hyun/blog/issues"
       policyUpdated: "2027-01-01"
       llmsNotes: 30

@@ -17,6 +17,8 @@ interface SeoOptions {
     noindexHosts: string[];
     /** 비어 있으면 /source-policy에 License 절을 그리지 않는다. */
     license: string;
+    /** 글 라이선스 URL — /source-policy 링크·JSON-LD `license` */
+    licenseUrl: string;
     issuesUrl: string;
     /** /source-policy 개정일(YYYY-MM-DD) — sitemap lastmod */
     policyUpdated: string;

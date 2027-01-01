@@ -39,7 +39,15 @@ export default function SourcePolicyContent(opts: SeoOptions): QuartzComponent {
         {opts.license && (
           <>
             <h2 id="license">License</h2>
-            <p>{opts.license}</p>
+            <p>
+              {opts.license}
+              {opts.licenseUrl && (
+                <>
+                  {" "}
+                  <a href={opts.licenseUrl}>{opts.licenseUrl}</a>
+                </>
+              )}
+            </p>
           </>
         )}
 

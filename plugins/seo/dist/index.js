@@ -315,6 +315,7 @@ var defaults = {
   blockedBots: [],
   noindexHosts: [],
   license: "",
+  licenseUrl: "",
   issuesUrl: "",
   policyUpdated: "",
   llmsNotes: 30
@@ -538,7 +539,13 @@ function SourcePolicyContent(opts) {
       ] }),
       opts.license && /* @__PURE__ */ u2(S, { children: [
         /* @__PURE__ */ u2("h2", { id: "license", children: "License" }),
-        /* @__PURE__ */ u2("p", { children: opts.license })
+        /* @__PURE__ */ u2("p", { children: [
+          opts.license,
+          opts.licenseUrl && /* @__PURE__ */ u2(S, { children: [
+            " ",
+            /* @__PURE__ */ u2("a", { href: opts.licenseUrl, children: opts.licenseUrl })
+          ] })
+        ] })
       ] }),
       /* @__PURE__ */ u2("h2", { id: "ai-use", children: "AI use" }),
       /* @__PURE__ */ u2("ul", { children: [
@@ -719,6 +726,7 @@ var SeoPage = (userOpts) => {
               author: person,
               publisher: person,
               inLanguage: opts.lang,
+              license: opts.licenseUrl || void 0,
               mainEntityOfPage: url,
               isPartOf: series ? {
                 "@type": "CreativeWorkSeries",
