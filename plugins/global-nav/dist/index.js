@@ -63,7 +63,8 @@ var NAV_ITEMS = [
   { label: "About", slug: "about" }
 ];
 function ancestorSlug(slug) {
-  if (["index", "404", "topics", "archive", "about"].includes(slug)) return void 0;
+  if (["index", "404", "topics", "archive", "about", "source-policy"].includes(slug))
+    return void 0;
   return "topics";
 }
 var NOT_FOUND_LOGO = `document.addEventListener("nav",()=>{if(document.body.dataset.slug!=="404")return;document.querySelector(".page-title a")?.setAttribute("href","/")})`;

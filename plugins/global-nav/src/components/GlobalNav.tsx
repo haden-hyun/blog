@@ -33,7 +33,8 @@ export interface GlobalNavOptions {
 
 /** 현재 페이지가 아니라 그 아래에 있는 탭 — 노트·폴더·태그 페이지는 모두 Topics 갈래다. */
 function ancestorSlug(slug: string): string | undefined {
-  if (["index", "404", "topics", "archive", "about"].includes(slug)) return undefined
+  if (["index", "404", "topics", "archive", "about", "source-policy"].includes(slug))
+    return undefined
   return "topics"
 }
 
@@ -42,7 +43,9 @@ const NOT_FOUND_LOGO = `document.addEventListener("nav",()=>{if(document.body.da
 
 // 404 HTML은 경로 깊이와 무관하게 같은 파일이라 상대 주소가 404로 간다 — 루트 절대 주소를 낸다.
 function hrefTo(currentSlug: string, target: string): string {
-  return currentSlug === "404" ? "/" + simplifySlug(target).replace(/^\/$/, "") : resolveRelative(currentSlug, target)
+  return currentSlug === "404"
+    ? "/" + simplifySlug(target).replace(/^\/$/, "")
+    : resolveRelative(currentSlug, target)
 }
 
 export default ((opts?: Partial<GlobalNavOptions>) => {

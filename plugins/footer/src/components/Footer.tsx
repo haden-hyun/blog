@@ -19,6 +19,8 @@ export interface FooterLink {
 export interface FooterOptions {
   /** 외부 링크(↗) */
   links: FooterLink[]
+  /** 정책 페이지 슬러그(내부 링크 `Policy`) */
+  policyHref?: string
   /** 아래 줄 왼쪽: 저작권 */
   copyright?: string
   /** 아래 줄 오른쪽: 제작 정보 */
@@ -33,6 +35,8 @@ export default ((opts?: Partial<FooterOptions>) => {
     const abs = slug === "404"
     const home = abs ? "/" : resolveRelative(slug, "index")
     const rss = abs ? "/index.xml" : resolveRelative(slug, "index.xml")
+    const policy =
+      opts?.policyHref && (abs ? `/${opts.policyHref}` : resolveRelative(slug, opts.policyHref))
     const brand = (cfg as { pageTitle?: string }).pageTitle ?? ""
 
     return (
@@ -49,6 +53,11 @@ export default ((opts?: Partial<FooterOptions>) => {
                 </a>
               </li>
             ))}
+            {policy && (
+              <li>
+                <a href={policy}>Policy</a>
+              </li>
+            )}
             <li>
               <a href={rss}>RSS</a>
             </li>

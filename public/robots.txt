@@ -1,0 +1,17 @@
+# blog.haejunhyun.com — AI use policy: https://blog.haejunhyun.com/source-policy
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /static/contentIndex.json
+
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+User-agent: Bytespider
+User-agent: Amazonbot
+Disallow: /
+
+Sitemap: https://blog.haejunhyun.com/sitemap.xml

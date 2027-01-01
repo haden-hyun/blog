@@ -62,12 +62,14 @@ var Footer_default = ((opts) => {
     const abs = slug === "404";
     const home = abs ? "/" : resolveRelative(slug, "index");
     const rss = abs ? "/index.xml" : resolveRelative(slug, "index.xml");
+    const policy = opts?.policyHref && (abs ? `/${opts.policyHref}` : resolveRelative(slug, opts.policyHref));
     const brand = cfg.pageTitle ?? "";
     return /* @__PURE__ */ u2("footer", { class: `${displayClass ?? ""} site-footer`, children: [
       /* @__PURE__ */ u2("div", { class: "sf-top", children: [
         /* @__PURE__ */ u2("a", { class: "sf-brand", href: home, children: brand }),
         /* @__PURE__ */ u2("ul", { class: "sf-links", children: [
           links.map((l2) => /* @__PURE__ */ u2("li", { children: /* @__PURE__ */ u2("a", { class: "sf-ext", href: l2.href, rel: "noopener", children: l2.label }) })),
+          policy && /* @__PURE__ */ u2("li", { children: /* @__PURE__ */ u2("a", { href: policy, children: "Policy" }) }),
           /* @__PURE__ */ u2("li", { children: /* @__PURE__ */ u2("a", { href: rss, children: "RSS" }) })
         ] })
       ] }),

@@ -43,11 +43,31 @@ function isRealNote(slug) {
   if (slug.startsWith("tags/")) return false;
   if (slug === "index" || slug.endsWith("/index")) return false;
   if (slug === "404") return false;
-  if (slug === "topics" || slug === "archive") return false;
+  if (slug === "topics" || slug === "archive" || slug === "source-policy") return false;
   return true;
 }
 function isListedNote(file) {
   return isRealNote(file.slug) && file.unlisted !== true && file.frontmatter?.unlisted !== true;
+}
+
+// ../_shared/feed.ts
+function recentNotes(content, limit) {
+  const items = [];
+  for (const [, file] of content) {
+    const data = file.data;
+    const slug = data.slug;
+    if (!isListedNote({ slug, unlisted: data.unlisted, frontmatter: data.frontmatter })) continue;
+    const date = getListDate(data) ?? data.dates?.modified;
+    if (!(date instanceof Date)) continue;
+    items.push({
+      slug,
+      title: data.frontmatter?.title ?? slug,
+      description: data.description ?? "",
+      date
+    });
+  }
+  items.sort((a, b) => b.date.getTime() - a.date.getTime() || a.title.localeCompare(b.title));
+  return items.slice(0, limit);
 }
 
 // src/index.ts
@@ -58,22 +78,11 @@ function buildFeed(ctx, content, opts) {
   const cfg = ctx.cfg.configuration;
   const base = cfg.baseUrl ?? "";
   const pageTitle = cfg.pageTitle ?? "";
-  const items = [];
-  for (const [, file] of content) {
-    const data = file.data;
-    const slug = data.slug;
-    if (!isListedNote({ slug, unlisted: data.unlisted, frontmatter: data.frontmatter })) continue;
-    const date = getListDate(data) ?? data.dates?.modified;
-    if (!(date instanceof Date)) continue;
-    items.push({
-      title: data.frontmatter?.title ?? slug ?? "",
-      url: `https://${base}/${encodeURI(slug)}`,
-      description: data.description ?? "",
-      date
-    });
-  }
-  items.sort((a, b) => b.date.getTime() - a.date.getTime() || a.title.localeCompare(b.title));
-  const body = items.slice(0, opts.limit).map(
+  const items = recentNotes(content, opts.limit).map((i) => ({
+    ...i,
+    url: `https://${base}/${encodeURI(i.slug)}`
+  }));
+  const body = items.map(
     (i) => `<item>
     <title>${escapeXml(i.title)}</title>
     <link>${i.url}</link>
@@ -87,7 +96,7 @@ function buildFeed(ctx, content, opts) {
     <channel>
       <title>${escapeXml(pageTitle)}</title>
       <link>https://${base}</link>
-      <description>Last ${Math.min(opts.limit, items.length)} notes on ${escapeXml(pageTitle)}</description>
+      <description>Last ${items.length} notes on ${escapeXml(pageTitle)}</description>
       <generator>Quartz -- quartz.jzhao.xyz</generator>
       ${body}
     </channel>

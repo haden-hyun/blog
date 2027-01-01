@@ -216,8 +216,9 @@ plugins:
       position: afterBody
       priority: 50
       display: all
+  # ./plugins/seo가 감싸서 낸다(별칭 페이지의 canonical 제거). 주의: 함께 켜지 말 것.
   - source: github:quartz-community/alias-redirects
-    enabled: true
+    enabled: false
   - source: github:quartz-community/content-index
     enabled: true
     options:
@@ -651,9 +652,10 @@ plugins:
     order: 90
   - source: ./plugins/footer
     enabled: true
-    # 콜로폰 푸터(전 페이지 공통) — 위 줄: 레이블 이름 + 외부 링크(↗)·RSS, 아래 줄: 저작권 + 제작.
+    # 콜로폰 푸터(전 페이지 공통) — 위 줄: 레이블 이름 + 외부 링크(↗)·Policy·RSS, 아래 줄: 저작권 + 제작.
     options:
-      links:
+      policyHref: "source-policy"
+      links: &profileLinks
         - label: "GitHub"
           href: "https://github.com/haden-hyun"
         - label: "LinkedIn"
@@ -661,6 +663,35 @@ plugins:
       copyright: "© 2026 Haejun Hyun"
       built: "Built with Obsidian + Quartz"
     order: 50
+  - source: ./plugins/seo
+    enabled: true
+    # lang·canonical·JSON-LD·description·robots.txt·llms.txt·_headers·별칭 리다이렉트·/source-policy.
+    options:
+      lang: ko
+      author: "Haejun Hyun"
+      sameAs: *profileLinks
+      seriesTitles: *seriesTitles
+      signals:
+        search: "yes"
+        ai-input: "yes"
+        ai-train: "no"
+      # 학습 전용 토큰만. 검색·인용·사용자 요청 봇(OAI-SearchBot·Claude-User 등)은 넣지 말 것.
+      blockedBots:
+        - GPTBot
+        - ClaudeBot
+        - CCBot
+        - Google-Extended
+        - Applebot-Extended
+        - meta-externalagent
+        - Bytespider
+        - Amazonbot
+      noindexHosts:
+        - blog-1wb.pages.dev
+      license: "별도 표시가 없는 글과 그림의 저작권은 Haejun Hyun에게 있습니다. 출처 링크를 밝힌 짧은 인용은 허용하며, 전재·재배포는 사전 허락이 필요합니다."
+      issuesUrl: "https://github.com/haden-hyun/blog/issues"
+      policyUpdated: "2027-01-01"
+      llmsNotes: 30
+    order: 95
 layout:
   groups:
     toolbar:
@@ -693,6 +724,16 @@ layout:
         right: []
     canvas: {}
     bases: {}
+    # /source-policy — 672 한 단(custom.scss §10.7).
+    policy:
+      template: main
+      exclude:
+        - reader-mode
+        - comments
+        - backlinks
+      positions:
+        left: []
+        right: []
     # topics/archive 가상 페이지 — folder/tag와 동일하게 우측 사이드바를 비우고 댓글을 뺀다.
     topics:
       template: main

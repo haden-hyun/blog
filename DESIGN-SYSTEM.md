@@ -274,7 +274,7 @@ body 스택 맨 앞의 Inter가 `unicode-range`로 라틴만 그리고, 한글�
 - Archive: 연도 라벨(Hahmlet 700 0.95rem `--gray` — 주의: 플러그인 scss의 `--codeFont`는 비-레이어 `h1~h6` 서체 규칙에 져서 무효) 아래 같은 레코드 행. 맨 위 `Popular · last 30 days` 섹션은 `/api/stats`(Pages Function, GoatCounter 프록시)의 `top`을 클라이언트가 채운다 — 빌드 데이터의 노트 슬러그 맵(제목·링크, `isListedNote`)으로 걸러 홈·태그·폴더·옛 URL을 버리고 상위 5편만, 행은 `순위 01(Mono) │ 제목 │ N views`(GoatCounter 집계는 고유 방문자가 아니라 경로×8시간 세션 방문이라 "readers"가 아니다, 1이면 `1 view`). 색은 연도 라벨·메타와 같은 `--gray`뿐. 섹션은 `hidden`으로 구워 JS 없음·API 실패·매칭 0편이면 제목째 안 보이고 자리도 없다. 600px 이하에선 순위 열이 좁아지고 수는 유지. SPA `nav`마다 다시 채우고 `addCleanup`으로 fetch를 중단한다.
 - 기각: `Notes` 탭(최신 노트 1편 바로가기 — 목적지가 아니고, 노트 위에선 링크 없는 span이 모든 노트에서 켜졌다. 전체 목록은 Archive가 맡는다). Archive → Notes 개명도 기각(히어로 `+N ARCHIVE`·홈 `Archive →`와 라벨이 갈라진다).
 - 댓글(giscus)은 노트에만. topics·archive·폴더·태그 가상 페이지는 `byPageType`의 `exclude: comments`.
-- 푸터(`plugins/footer`): **콜로폰 2줄**. 위 줄 = 레이블 이름 `HAEJUN RECORDS`(Anton 도장 1.05rem)와 오른쪽 링크 GitHub↗·LinkedIn↗·RSS(13px `--darkgray`, 외부 링크만 ↗, 누름 영역 모바일 44px), 아래 줄 = `© 2026 Haejun Hyun`과 `Built with Obsidian + Quartz`. 위에 1px `--lightgray`, 두 줄 사이는 점선. 옵션은 `links` · `copyright` · `built`.
+- 푸터(`plugins/footer`): **콜로폰 2줄**. 위 줄 = 레이블 이름 `HAEJUN RECORDS`(Anton 도장 1.05rem)와 오른쪽 링크 GitHub↗·LinkedIn↗·Policy·RSS(13px `--darkgray`, 외부 링크만 ↗, 누름 영역 모바일 44px), 아래 줄 = `© 2026 Haejun Hyun`과 `Built with Obsidian + Quartz`. 위에 1px `--lightgray`, 두 줄 사이는 점선. 옵션은 `links` · `policyHref` · `copyright` · `built`.
 - **404**: 전용 `NotFoundFrame`(page-shell, `byPageType."404".template: notfound`) — 상단 바 + 본문 한 단 672 + 홈 링크(높이 44) + 푸터. 404 HTML은 깊이와 무관하게 서빙되므로 슬러그 `404`에선 내비·로고·푸터 RSS가 `/`로 시작하는 절대 경로를 낸다. 코어 `minimal` 프레임은 상단 바가 없어 쓰지 않는다.
 - 폴더·태그·Topics·Archive도 `template: main`으로 `<main id="main">`를 낸다(건너뛰기 링크 목적지).
 - **음악 은유는 헤드라인과 히어로(오선·음표·색소폰) 한 곳에만.** 히어로 예외: 음자리표·음표·임시표는 히어로의 악보 안에만 둔다. 동사(재생·Play·Now Playing)는 텍스트 라벨에 쓰지 않는다. 비닐판 + Spotify 임베드, 다열 콜로폰·인물 포스터·"계속 재생 중" 무대 푸터는 **기각** — 서드파티 추적을 늘리거나 은유가 콘텐츠를 앞지른다.
@@ -289,7 +289,7 @@ width: min(100% - var(--page-gutter) * 2, $pageMaxWidth); // 거터 2rem(모바�
 ```
 
 - 거터 `2rem`은 **사이드바 내부 패딩과 같은 값**이다. 새 상수를 만들지 않는다.
-- 뷰포트 1564px가 경계 — 아래는 거터 32px 고정, 위로는 남는 폭이 그대로 여백. 본문 단은 노트 42rem(§4.7), 목록(Topics·폴더·태그·Archive)은 한 단 60rem(960px, `custom.scss` §10.7 — 빈 사이드바를 걷는다), 404는 42rem, 홈은 한 열이다.
+- 뷰포트 1564px가 경계 — 아래는 거터 32px 고정, 위로는 남는 폭이 그대로 여백. 본문 단은 노트 42rem(§4.7), 목록(Topics·폴더·태그·Archive)은 한 단 60rem(960px, `custom.scss` §10.7 — 빈 사이드바를 걷는다), 404와 `/source-policy`는 42rem, 홈은 한 열이다.
 - topbar는 폭을 `.page`에서 받고 배경·구분선만 `::before`로 번진다. 로고와 본문 시작점이 자동으로 맞는다.
 - 주의: 폭 계산에 `vw`를 쓰지 말 것 — 세로 스크롤바 폭을 포함해 좌우가 어긋난다.
 - 주의: `::before`의 `-100vmax` 블리드는 **`body`의 `overflow-x: clip`**이 자른다. `html`에 걸면 viewport로 전파돼 무효다.

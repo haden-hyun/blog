@@ -49,15 +49,18 @@ Obsidian vault(`~/Documents/obsidian/00-Blog/content`)를 가리킨다. 이 저�
   주의: GA 스트림의 "브라우저 기록 이벤트 기반 페이지 변경"을 켜면 SPA 이동이 이중 집계된다. 켜 두지 말 것.
 - 댓글 giscus는 `mapping: pathname`이다(`url`이면 도메인 변경 시 댓글이 끊긴다).
 - 검색엔진 소유 확인: Search Console은 도메인 속성(Cloudflare DNS의 TXT 유지), 네이버는 `goatcounter-tracking`의 `headMeta` 메타 태그다.
+- SEO·AI 정책은 `plugins/seo`: `lang=ko`(UI 문자열·날짜는 `locale: en-US` 그대로)·canonical·og:url·JSON-LD·description·`robots.txt`·`llms.txt`·`_headers`·`/source-policy`. 업스트림 `alias-redirects`는 꺼 두고 seo가 감싸서 낸다.
+- AI 정책: 검색·인용·사용자 요청 허용, 학습 불허(Content-Signal `ai-train=no` + 학습 전용 봇 차단). 봇·신호·라이선스는 seo 옵션이고 `/source-policy` 문장이 이를 따른다. 주의: Cloudflare AI Crawl Control이 robots.txt 앞에 지시어를 덧붙일 수 있다.
+- `blog-1wb.pages.dev`는 `_headers`의 `X-Robots-Tag: noindex`로 색인을 막는다.
 - 주의: Pages 배포가 `Failed to publish your Function`으로 실패하면 Cloudflare Workers API 장애일 수 있다(상태 페이지 확인). 이미 끝난 배포는 취소가 안 되고 Retry만 된다.
 
 ### 로컬 플러그인은 `dist/`가 커밋 대상
 
-`plugins/*` 30종(`_shared` 제외). 각각 독립 npm 패키지다.
+`plugins/*` 31종(`_shared` 제외). 각각 독립 npm 패키지다.
 **소스만 고치면 반영되지 않는다** — 해당 플러그인에서 `npm run build`(tsup) 필요.
 
 `plugins/_shared/`는 플러그인이 아니라 공유 소스다(노트 판별 `isRealNote`·폴더 미러 태그 `isFolderMirrorTag`·토픽 표시명·Recent 묶음·`noteMeta`·
-시리즈 편 목록 `series.ts`·상대경로 `path.ts`·토픽 표 `topics.ts`·주제 색인 집계 `topicIndex.ts`).
+시리즈 편 목록 `series.ts`·RSS·llms.txt 최신 목록 `feed.ts`·상대경로 `path.ts`·토픽 표 `topics.ts`·주제 색인 집계 `topicIndex.ts`).
 각 플러그인이 상대 경로로 가져와 dist에 번들한다. **여기를 고치면 가져다 쓰는 플러그인을 전부 재빌드할 것**
 (`grep -l _shared plugins/*/src -r` — `series-nav`·`series-roadmap` 포함). 주의: 가져다 쓰는 플러그인의 tsconfig는 `rootDir: ".."`이어야 dts 빌드가 통과한다.
 
@@ -124,7 +127,7 @@ Obsidian vault(`~/Documents/obsidian/00-Blog/content`)를 가리킨다. 이 저�
 
 주의: **`quartz.lock.json`의 로컬 플러그인 `resolved`는 이 저장소의 절대경로(현재 `/Users/haejun/blog`)여야 한다.** `plugin install`은 락파일을 따르므로
 링크만 지워도 되살아난다 — **락파일을 먼저 고칠 것.** 다른 저장소를 가리키면 소스를 고쳐도 빌드는 남의 코드를 쓴다. 증상은 "고쳤는데 안 바뀐다"이다.
-저장소 폴더를 옮길 땐 락파일의 로컬 플러그인 10종 `resolved`를 먼저 바꾸고 `.quartz/`를 지워 `plugin install`로 다시 만든다.
+저장소 폴더를 옮길 땐 락파일의 로컬 플러그인 `resolved`를 먼저 바꾸고 `.quartz/`를 지워 `plugin install`로 다시 만든다.
 절대경로는 볼트의 `.claude/commands/quartz-*.md`·`.claude/skills`와 Obsidian 쉘 명령 플러그인에도 박혀 있다.
 
 ### `custom.scss`는 비-레이어라 항상 이긴다

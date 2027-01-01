@@ -7,8 +7,7 @@ import type {
   ProcessedContent,
   QuartzEmitterPlugin,
 } from "@quartz-community/types"
-import { getListDate } from "../../_shared/noteMeta"
-import { isListedNote } from "../../_shared/notes"
+import { recentNotes } from "../../_shared/feed"
 
 export interface NoteRssOptions {
   /** 피드에 담을 최근 노트 수 */
@@ -30,31 +29,16 @@ const escapeXml = (s: string): string =>
 // CDATA 안에 `]]>`가 있으면 끊긴다.
 const cdata = (s: string): string => `<![CDATA[${s.replace(/\]\]>/g, "]]]]><![CDATA[>")}]]>`
 
-type Item = { title: string; url: string; description: string; date: Date }
-
 function buildFeed(ctx: BuildCtx, content: ProcessedContent[], opts: NoteRssOptions): string {
   const cfg = ctx.cfg.configuration
   const base = cfg.baseUrl ?? ""
   const pageTitle = cfg.pageTitle ?? ""
-
-  const items: Item[] = []
-  for (const [, file] of content) {
-    const data = file.data as Record<string, any>
-    const slug = data.slug as string | undefined
-    if (!isListedNote({ slug, unlisted: data.unlisted, frontmatter: data.frontmatter })) continue
-    const date = getListDate(data) ?? data.dates?.modified
-    if (!(date instanceof Date)) continue
-    items.push({
-      title: (data.frontmatter?.title as string | undefined) ?? slug ?? "",
-      url: `https://${base}/${encodeURI(slug as string)}`,
-      description: (data.description as string | undefined) ?? "",
-      date,
-    })
-  }
-  items.sort((a, b) => b.date.getTime() - a.date.getTime() || a.title.localeCompare(b.title))
+  const items = recentNotes(content, opts.limit).map((i) => ({
+    ...i,
+    url: `https://${base}/${encodeURI(i.slug)}`,
+  }))
 
   const body = items
-    .slice(0, opts.limit)
     .map(
       (i) => `<item>
     <title>${escapeXml(i.title)}</title>
@@ -71,7 +55,7 @@ function buildFeed(ctx: BuildCtx, content: ProcessedContent[], opts: NoteRssOpti
     <channel>
       <title>${escapeXml(pageTitle)}</title>
       <link>https://${base}</link>
-      <description>Last ${Math.min(opts.limit, items.length)} notes on ${escapeXml(pageTitle)}</description>
+      <description>Last ${items.length} notes on ${escapeXml(pageTitle)}</description>
       <generator>Quartz -- quartz.jzhao.xyz</generator>
       ${body}
     </channel>

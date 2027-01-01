@@ -11,6 +11,8 @@ interface FooterLink {
 interface FooterOptions {
     /** 외부 링크(↗) */
     links: FooterLink[];
+    /** 정책 페이지 슬러그(내부 링크 `Policy`) */
+    policyHref?: string;
     /** 아래 줄 왼쪽: 저작권 */
     copyright?: string;
     /** 아래 줄 오른쪽: 제작 정보 */
