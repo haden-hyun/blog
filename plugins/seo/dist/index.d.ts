@@ -23,6 +23,8 @@ interface SeoOptions {
     /** /source-policy 개정일(YYYY-MM-DD) — sitemap lastmod */
     policyUpdated: string;
     llmsNotes: number;
+    /** IndexNow 소유 확인 키 — `/<키>.txt`로 낸다(공개값) */
+    indexNowKey: string;
 }
 
 /**

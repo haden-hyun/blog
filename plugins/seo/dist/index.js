@@ -318,7 +318,8 @@ var defaults = {
   licenseUrl: "",
   issuesUrl: "",
   policyUpdated: "",
-  llmsNotes: 30
+  llmsNotes: 30,
+  indexNowKey: ""
 };
 var resolveOptions = (opts) => ({ ...defaults, ...opts });
 var POLICY_SLUG = "source-policy";
@@ -404,10 +405,16 @@ async function fixSocialUrls(ctx, content) {
       const html = await fs.readFile(out, "utf8").catch(() => void 0);
       if (!html) return;
       const url = canonicalUrl(base, slug);
-      const fixed = html.replace(
+      let fixed = html.replace(
         /(<meta property="(?:og|twitter):url" content=")[^"]*(")/g,
         (_2, head, tail) => `${head}${url}${tail}`
       );
+      if (!fixed.includes('class="katex')) {
+        fixed = fixed.replace(
+          /(<link href="[^"]*\/katex\.min\.css" rel="stylesheet")/,
+          `$1 media="print" onload="this.media='all'"`
+        );
+      }
       if (fixed !== html) await fs.writeFile(out, fixed);
     })
   );
@@ -445,7 +452,8 @@ var SeoEmitter = (userOpts) => {
       write2(ctx, "robots.txt", robotsTxt(base, opts)),
       write2(ctx, "llms.txt", llmsTxt(ctx, content, opts)),
       write2(ctx, "_headers", existing.includes(rules) ? existing : `${existing}${rules}`),
-      write2(ctx, "_redirects", redirectsFile(redirects))
+      write2(ctx, "_redirects", redirectsFile(redirects)),
+      ...opts.indexNowKey ? [write2(ctx, `${opts.indexNowKey}.txt`, opts.indexNowKey)] : []
     ]);
   };
   return {

@@ -83,7 +83,7 @@ async function write(ctx: BuildCtx, name: string, body: string): Promise<FilePat
   return out as FilePath
 }
 
-/** 코어 Head의 og:url(`/index`·`x/index`)을 canonical과 같은 값으로 바꾼다. */
+/** 코어 Head의 og:url(`/index`·`x/index`)을 canonical과 같은 값으로 바꾸고, 수식 없는 페이지의 KaTeX CSS를 비차단으로. */
 async function fixSocialUrls(ctx: BuildCtx, content: ProcessedContent[]): Promise<void> {
   const base = ctx.cfg.configuration.baseUrl ?? ""
   await Promise.all(
@@ -94,10 +94,17 @@ async function fixSocialUrls(ctx: BuildCtx, content: ProcessedContent[]): Promis
       const html = await fs.readFile(out, "utf8").catch(() => undefined)
       if (!html) return
       const url = canonicalUrl(base, slug)
-      const fixed = html.replace(
+      let fixed = html.replace(
         /(<meta property="(?:og|twitter):url" content=")[^"]*(")/g,
         (_, head, tail) => `${head}${url}${tail}`,
       )
+      // 수식 없는 페이지는 KaTeX CSS가 렌더를 막지 않게 — 빼면 SPA 이동·미리보기의 수식이 깨진다(data-persist).
+      if (!fixed.includes('class="katex')) {
+        fixed = fixed.replace(
+          /(<link href="[^"]*\/katex\.min\.css" rel="stylesheet")/,
+          `$1 media="print" onload="this.media='all'"`,
+        )
+      }
       if (fixed !== html) await fs.writeFile(out, fixed)
     }),
   )
@@ -157,6 +164,7 @@ export const SeoEmitter: QuartzEmitterPlugin<Partial<SeoOptions>> = (userOpts) =
       write(ctx, "llms.txt", llmsTxt(ctx, content, opts)),
       write(ctx, "_headers", existing.includes(rules) ? existing : `${existing}${rules}`),
       write(ctx, "_redirects", redirectsFile(redirects)),
+      ...(opts.indexNowKey ? [write(ctx, `${opts.indexNowKey}.txt`, opts.indexNowKey)] : []),
     ])
   }
 

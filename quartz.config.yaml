@@ -696,6 +696,7 @@ plugins:
       issuesUrl: "https://github.com/haden-hyun/blog/issues"
       policyUpdated: "2027-01-01"
       llmsNotes: 30
+      indexNowKey: "f09f14242cf5a917aa6ec48498fa54d3"
     order: 95
 layout:
   groups:
