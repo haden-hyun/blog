@@ -49,15 +49,20 @@ Obsidian vault(`~/Documents/obsidian/00-Blog/content`)를 가리킨다. 이 저�
   주의: GA 스트림의 "브라우저 기록 이벤트 기반 페이지 변경"을 켜면 SPA 이동이 이중 집계된다. 켜 두지 말 것.
 - 댓글 giscus는 `mapping: pathname`이다(`url`이면 도메인 변경 시 댓글이 끊긴다).
 - 검색엔진 소유 확인: Search Console은 도메인 속성(Cloudflare DNS의 TXT 유지), 네이버는 `goatcounter-tracking`의 `headMeta` 메타 태그다.
+- SEO·AI 정책은 `plugins/seo`: `lang=ko`(UI 문자열·날짜는 `locale: en-US` 그대로)·canonical·og:url·JSON-LD·description·`robots.txt`·`llms.txt`·`_headers`·`_redirects`·`/source-policy`. 업스트림 `alias-redirects`는 꺼 두고 seo가 감싸서 낸다 — 별칭은 `_redirects` 서버 301(원문·퍼센트 인코딩 두 줄)이 먼저 받고 HTML 새로고침 페이지는 폴백으로 남는다.
+- AI 정책: 검색·인용·사용자 요청 허용, 학습 불허(Content-Signal `ai-train=no` + 학습 전용 봇 차단). 봇·신호·라이선스는 seo 옵션이고 `/source-policy` 문장이 이를 따른다. 주의: Cloudflare AI Crawl Control이 robots.txt 앞에 지시어를 덧붙일 수 있다.
+- `blog-1wb.pages.dev`는 `_headers`의 `X-Robots-Tag: noindex`로 색인을 막는다.
+- IndexNow: seo `indexNowKey`가 `/<키>.txt`를 낸다. 배포가 끝난 뒤 `node scripts/indexnow.mjs <이전-배포-커밋>`(`--dry-run`으로 먼저 확인, 처음 한 번은 `--all`)으로 바뀐 sitemap URL을 알린다.
+- 수식 없는 노트는 seo가 KaTeX CSS를 `media="print"` 비차단으로 바꾼다. 주의: 빼면 안 된다 — `data-persist`라 SPA 이동·미리보기에서 다시 실리지 않아 수식이 깨진다.
 - 주의: Pages 배포가 `Failed to publish your Function`으로 실패하면 Cloudflare Workers API 장애일 수 있다(상태 페이지 확인). 이미 끝난 배포는 취소가 안 되고 Retry만 된다.
 
 ### 로컬 플러그인은 `dist/`가 커밋 대상
 
-`plugins/*` 30종(`_shared` 제외). 각각 독립 npm 패키지다.
+`plugins/*` 32종(`_shared` 제외). 각각 독립 npm 패키지다.
 **소스만 고치면 반영되지 않는다** — 해당 플러그인에서 `npm run build`(tsup) 필요.
 
 `plugins/_shared/`는 플러그인이 아니라 공유 소스다(노트 판별 `isRealNote`·폴더 미러 태그 `isFolderMirrorTag`·토픽 표시명·Recent 묶음·`noteMeta`·
-시리즈 편 목록 `series.ts`·상대경로 `path.ts`·토픽 표 `topics.ts`·주제 색인 집계 `topicIndex.ts`).
+시리즈 편 목록 `series.ts`·RSS·llms.txt 최신 목록 `feed.ts`·상대경로 `path.ts`·토픽 표 `topics.ts`·주제 색인 집계 `topicIndex.ts`).
 각 플러그인이 상대 경로로 가져와 dist에 번들한다. **여기를 고치면 가져다 쓰는 플러그인을 전부 재빌드할 것**
 (`grep -l _shared plugins/*/src -r` — `series-nav`·`series-roadmap` 포함). 주의: 가져다 쓰는 플러그인의 tsconfig는 `rootDir: ".."`이어야 dts 빌드가 통과한다.
 
@@ -108,10 +113,11 @@ Obsidian vault(`~/Documents/obsidian/00-Blog/content`)를 가리킨다. 이 저�
   404 HTML은 깊이와 무관하게 서빙되므로 슬러그 `404`에서 `global-nav`·`footer`가 `/`로 시작하는 절대 경로를 낸다.
 - `note-contents`: 1200px 이하의 접힌 목차 `Contents (N)` + 그래프 칩. `heading-demote`: 본문에 h1이 있는 노트만 헤딩 태그를 빌드 때 한 단 내린다(rehype, TOC 생성 전 — 원고는 그대로).
 - 글 끝 순서: 시리즈 페이저 → `related-notes`의 More in(같은 폴더 가까운 작성일 3행, `afterBody` 35) → Backlinks → 댓글. 노트 글쓴이 한 줄은 두지 않는다.
-- 푸터(`plugins/footer`)는 콜로폰 2줄이고 옵션은 `links`·`copyright`·`built`다. About 페이지·탭은 만들어 두되 `global-nav`·`home-hero`의 `aboutReady: false`로 숨긴다(원고가 생기면 `true`).
+- 푸터(`plugins/footer`)는 콜로폰 2줄이고 옵션은 `links`·`copyright`(`{years}` = `since`–빌드 연도)·`license`·`built`다. 라이선스 URL은 앵커 `&licenseUrl`로 seo `licenseUrl`과 공유한다. About 페이지·탭은 만들어 두되 `global-nav`·`home-hero`의 `aboutReady: false`로 숨긴다(원고가 생기면 `true`).
 - 목록(Topics·폴더·태그·Archive)은 빈 사이드바를 걷은 한 단 960px, 404는 672px이다(`custom.scss` §10.7). 홈은 8:4 격자 + 괘선 행이고 히어로는 굵은 줄 인쇄 띠다(DESIGN-SYSTEM §4.9).
 - `note-rss`: `content-index`의 RSS(폴더 페이지가 섞임) 대신 실제 노트만 작성일 최신순으로 `index.xml`에 낸다(`limit` 30). `content-index`의 `enableRSS`는 꺼 둔다.
 - 라벨(CATALOG·TOC·GRAPH·섹션 머리)은 Anton 대문자 도장이고 서체 규칙이 `custom.scss`에 있다 — 전역 `h2` 서체 규칙이 플러그인 scss를 이기므로 플러그인 안에 두면 Hahmlet으로 그려진다.
+- 공유 카드(og:image)는 `plugins/og-card`: 업스트림 `og-image`를 감싸 인쇄 띠 카드로 그린다(이름 `CustomOgImages` 그대로 — 코어 Head가 이 이름으로 찾는다). 본문 서체 자리에 Anton을 실어 라벨을 도장으로 쓴다. 주의: 업스트림 `og-image`는 꺼 둘 것. `og-image`·`sharp`는 번들하지 않는다(번들하면 `Dynamic require of "child_process"`로 로드 실패).
 - 꺼 둔 플러그인: `canvas-page`·`bases-page`·`excalidraw`·`encrypted-pages`(볼트에 해당 파일 없음 — 생기면 켠다), 업스트림 `page-title`·`reader-mode`.
 
 ### 집중 모드 `plugins/focus-mode`
@@ -124,7 +130,7 @@ Obsidian vault(`~/Documents/obsidian/00-Blog/content`)를 가리킨다. 이 저�
 
 주의: **`quartz.lock.json`의 로컬 플러그인 `resolved`는 이 저장소의 절대경로(현재 `/Users/haejun/blog`)여야 한다.** `plugin install`은 락파일을 따르므로
 링크만 지워도 되살아난다 — **락파일을 먼저 고칠 것.** 다른 저장소를 가리키면 소스를 고쳐도 빌드는 남의 코드를 쓴다. 증상은 "고쳤는데 안 바뀐다"이다.
-저장소 폴더를 옮길 땐 락파일의 로컬 플러그인 10종 `resolved`를 먼저 바꾸고 `.quartz/`를 지워 `plugin install`로 다시 만든다.
+저장소 폴더를 옮길 땐 락파일의 로컬 플러그인 `resolved`를 먼저 바꾸고 `.quartz/`를 지워 `plugin install`로 다시 만든다.
 절대경로는 볼트의 `.claude/commands/quartz-*.md`·`.claude/skills`와 Obsidian 쉘 명령 플러그인에도 박혀 있다.
 
 ### `custom.scss`는 비-레이어라 항상 이긴다

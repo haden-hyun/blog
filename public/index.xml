@@ -6,6 +6,12 @@
       <description>Last 30 notes on HAEJUN RECORDS</description>
       <generator>Quartz -- quartz.jzhao.xyz</generator>
       <item>
+    <title>BallTree 알고리즘</title>
+    <link>https://blog.haejunhyun.com/computer-science/algorithm/balltree</link>
+    <guid>https://blog.haejunhyun.com/computer-science/algorithm/balltree</guid>
+    <description><![CDATA[BallTree는 데이터 공간을 구체(Ball)로 감싸 계층적인 이진 트리를 구성하는 최근접 이웃 탐색 알고리즘이다.]]></description>
+    <pubDate>Thu, 24 Dec 2026 00:00:00 GMT</pubDate>
+  </item><item>
     <title>pyproject.toml로 CLI 명령어 등록</title>
     <link>https://blog.haejunhyun.com/programming/python/settings/pyproject-cli</link>
     <guid>https://blog.haejunhyun.com/programming/python/settings/pyproject-cli</guid>
@@ -179,12 +185,6 @@
     <guid>https://blog.haejunhyun.com/programming/postgresql/lateral-join</guid>
     <description><![CDATA[LATERAL은 조인 오른쪽 서브쿼리가 왼쪽 테이블의 값을 참조할 수 있게 해주는 키워드다.]]></description>
     <pubDate>Mon, 10 Aug 2026 00:00:00 GMT</pubDate>
-  </item><item>
-    <title>부동산 경매 권리분석</title>
-    <link>https://blog.haejunhyun.com/finance-property/real-estate/auction-rights-analysis</link>
-    <guid>https://blog.haejunhyun.com/finance-property/real-estate/auction-rights-analysis</guid>
-    <description><![CDATA[부동산 경매는 서류의 용어를 아는 것을 넘어, 그 기록이 낙찰자에게 얼마의 인수 금액을 지우는지를 읽는 것이 핵심이다.]]></description>
-    <pubDate>Mon, 27 Jul 2026 00:00:00 GMT</pubDate>
   </item>
     </channel>
   </rss>

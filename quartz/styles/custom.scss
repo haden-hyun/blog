@@ -1295,6 +1295,27 @@ $listWidth: 60rem;
   text-decoration: none;
 }
 
+// /source-policy: 한 단 672.
+.page > #quartz-body:has(> .center > .source-policy) {
+  grid-template: "grid-topbar" "grid-center" "grid-footer" / minmax(0, 1fr);
+
+  > .sidebar {
+    display: none;
+  }
+
+  > .center {
+    grid-area: grid-center;
+  }
+
+  > :is(.center, footer) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 42rem;
+    margin-inline: auto;
+  }
+}
+
 // 404: 상단 바 아래 문구 한 단 672, 홈 링크 누름 44.
 .page[data-frame="notfound"] > #quartz-body:has(> .topbar) {
   grid-template: "grid-topbar" "grid-center" "grid-footer" / minmax(0, 1fr);

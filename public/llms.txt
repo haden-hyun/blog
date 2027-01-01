@@ -1,0 +1,57 @@
+# HAEJUN RECORDS
+
+> 여러 가지 데이터를 다루다 궁금해진 것들을 적어 둡니다.
+
+## Topics
+
+- [Computer Science](https://blog.haejunhyun.com/topics#topic-computer-science)
+- [Data Engineering](https://blog.haejunhyun.com/topics#topic-data-engineering)
+- [Data Science](https://blog.haejunhyun.com/topics#topic-data-science)
+- [GIS](https://blog.haejunhyun.com/topics#topic-gis)
+- [Programming](https://blog.haejunhyun.com/topics#topic-programming)
+- [Finance & Property](https://blog.haejunhyun.com/topics#topic-finance-property)
+- [Tools](https://blog.haejunhyun.com/topics#topic-tools)
+
+## Series
+
+- [딥러닝 기초](https://blog.haejunhyun.com/data-science/deep-learning/perceptron): 3 notes
+- [Obsidian과 Quartz로 블로그 만들기](https://blog.haejunhyun.com/tools/obsidian/quartz/build/obsidian-quartz-blog): 5 notes
+- [통계학 기초](https://blog.haejunhyun.com/data-science/statistics/statistics-fundamentals): 3 notes
+- [Airflow를 위한 Docker 기초](https://blog.haejunhyun.com/data-engineering/infra/docker/docker-concept): 5 notes
+
+## Recent notes
+
+- [BallTree 알고리즘](https://blog.haejunhyun.com/computer-science/algorithm/balltree): BallTree는 데이터 공간을 구체(Ball)로 감싸 계층적인 이진 트리를 구성하는 최근접 이웃 탐색 알고리즘이다.
+- [pyproject.toml로 CLI 명령어 등록](https://blog.haejunhyun.com/programming/python/settings/pyproject-cli): uv run -m src.db.csv_to_snowpg --옵션... 같은 긴 명령어를 uv run csv-to-snowpg처럼 짧게 만들 수 있다
+- [Airflow의 Docker Compose 구성](https://blog.haejunhyun.com/data-engineering/infra/docker/docker-in-practice-airflow): Airflow 공식 docker-compose.yaml은 웹서버·스케줄러·워커·DB·큐 등 여러 서비스로 구성된다.
+- [Cloudflare Pages 빌드 설정과 도메인 구성](https://blog.haejunhyun.com/tools/obsidian/quartz/build/cloudflare-pages-deployment): Cloudflare Pages의 빌드 명령을 비우고 출력 디렉터리만 public으로 지정해, 빌드 없이 완성된 결과물만 서빙하게 만든다.
+- [Docker Compose 개념](https://blog.haejunhyun.com/data-engineering/infra/docker/docker-compose): Compose는 여러 컨테이너의 구성을 YAML 파일 하나로 선언해 관리하는 도구다.
+- [Docker Desktop과 Docker Engine](https://blog.haejunhyun.com/data-engineering/infra/docker/docker-desktop-engine): Docker Engine은 Daemon, CLI, API로 구성된 Docker의 실제 본체다.
+- [Docker 이미지와 컨테이너 기본 실습](https://blog.haejunhyun.com/data-engineering/infra/docker/docker-image-container-basics): Docker 이미지는 실행에 필요한 코드와 라이브러리를 담은 템플릿이고, 컨테이너는 이미지를 실행한 인스턴스다.
+- [Docker의 기본 개념](https://blog.haejunhyun.com/data-engineering/infra/docker/docker-concept): Docker는 환경 차이로 배포가 깨지는 문제를 해결하기 위한 도구다.
+- [Obsidian과 Quartz로 블로그 만들기](https://blog.haejunhyun.com/tools/obsidian/quartz/build/obsidian-quartz-blog): 하나의 옵시디언 Vault에서 개인 메모와 블로그 글을 함께 관리하면서, 파일 복사 없이 발행하는 구조를 만든다.
+- [Vault 심볼릭 링크 연결하기](https://blog.haejunhyun.com/tools/obsidian/quartz/build/quartz-vault-symlink): 심볼릭 링크는 Quartz 프로젝트의 content 폴더가 실제로는 옵시디언 Vault를 가리키도록 만드는 주소표다.
+- [로컬 빌드와 배포 패러다임](https://blog.haejunhyun.com/tools/obsidian/quartz/build/quartz-local-build): Quartz는 옵시디언의 마크다운 파일을 HTML/CSS/JS로 변환하는 정적 사이트 생성기(SSG)이며, 변환 결과물은 public 폴더에 모인다.
+- [원클릭 배포 스크립트 구축](https://blog.haejunhyun.com/tools/obsidian/quartz/build/obsidian-quartz-deploy-scripts): 배포 로직을 Shell Commands 입력란이 아니라 셸 스크립트 3종으로 분리한다.
+- [PostgreSQL NULL 처리와 3값 논리](https://blog.haejunhyun.com/programming/postgresql/null-handling): NULL은 "값이 없음"이 아니라 "값을 모름" 이다. 비교 연산자가 이상하게 동작하는 이유는 전부 여기서 나온다.
+- [uv 프로젝트 관리](https://blog.haejunhyun.com/programming/python/settings/uv-project-management): uv는 패키지 설치, 가상환경, 파이썬 버전, 프로젝트 의존성 관리를 하나로 통합한 Rust 기반 프로젝트 관리 툴이다.
+- [API](https://blog.haejunhyun.com/computer-science/network/api-http-rest): API는 프로그램끼리 데이터를 주고받는 방법(=코드로 작성된 규칙)이며, 요청방식·요청자료·파라미터로 구성되고 public/private/partner로 구분된다.
+- [DFS와 BFS 그래프 탐색](https://blog.haejunhyun.com/computer-science/algorithm/dfs-bfs): DFS는 시작 노드에서 자식 노드를 깊이 우선으로 탐색하며, 주로 스택이나 재귀 함수로 구현한다.
+- [for, while과 Pythonic 순회](https://blog.haejunhyun.com/programming/python/basics/loop): for는 정해진 데이터 묶음을 순회할 때, while은 종료 시점을 모르는 조건 반복에 쓴다
+- [GeoPandas overlay 공간결합](https://blog.haejunhyun.com/gis/python-gis/geopandas-overlay): gpd.overlay(A, B, how=옵션)은 두 공간자료의 위치를 기반으로 새 도형을 생성하며, A의 geometry가 기준이 된다
+- [GeoPandas와 Shapely 비교](https://blog.haejunhyun.com/gis/python-gis/geopandas-shapely): Shapely는 개별 기하 객체(점·선·면)를 생성·조작하는 엔진이고, GeoPandas는 그 위에 속성·파일 입출력·시각화를 더한 종합 분석 도구다
+- [Git과 GitHub](https://blog.haejunhyun.com/data-engineering/git/git-github): Git은 변경된 내용만 관리하는 비전 관리 도구이며, GitHub는 Git으로 관리한 코드를 저장하는 공간이다.
+- [공간데이터 유형](https://blog.haejunhyun.com/gis/concept/spatial-data-types): 공간 데이터는 크게 벡터와 래스터로 구분되며 상호 변환이 가능함
+- [데이터로부터 배우는 신경망 학습](https://blog.haejunhyun.com/data-science/deep-learning/neural-network-training): 신경망 학습은 사람이 직접 데이터의 특징을 설계해야 하는 기존 머신러닝의 한계를 극복하고, 원본 데이터로부터 스스로 최적의 가중치 매개변수를 찾아내는 과정이다
+- [부동산 가격 용어](https://blog.haejunhyun.com/finance-property/real-estate/real-estate-price-terms): 실거래가는 실제 매매 금액이며, 세금 부과 시에는 객관적인 산정 기준이 별도로 존재한다.
+- [분포 변환과 행렬](https://blog.haejunhyun.com/data-science/statistics/distribution-transformation-and-matrix): 정규성 변환과 분산 안정화는 통계 분석의 가정을 충족시키기 위한 필수 전처리 과정이며, 로그 변환이 가장 널리 사용된다.
+- [스택과 큐 자료구조](https://blog.haejunhyun.com/computer-science/data-structure/stack-queue): 스택(Stack)은 후입선출(LIFO)로 동작하는 선형 자료구조이며, 항상 맨 위(top) 데이터를 통해서만 접근한다.
+- [시간복잡도](https://blog.haejunhyun.com/computer-science/algorithm/time-complexity): 시간복잡도는 알고리즘을 수행하는 연산의 수이며, 이 값이 낮은 알고리즘을 선택하는 것이 성능에 유리하다.
+- [은행 기초 용어](https://blog.haejunhyun.com/finance-property/finance/banking-basics): 수신은 은행이 고객에게 신용을 받는 것(예적금), 여신은 은행이 고객에게 신용을 주는 것(대출)이다.
+- [흐름 제어와 예외 처리](https://blog.haejunhyun.com/programming/python/basics/control-flow): pass는 빈칸 채우기, continue는 현재 회차 건너뛰기, break는 반복문 탈출이다
+- [GROUPING SETS와 CUBE](https://blog.haejunhyun.com/programming/postgresql/grouping-sets): 여러 그룹핑 조합을 한 번에 집계해야 할 때, 개별 GROUP BY를 조합 개수만큼 반복하지 않고 GROUPING SETS로 원천 테이블을 단 1회만 스캔해 처리할 수 있다.
+- [LATERAL 조인](https://blog.haejunhyun.com/programming/postgresql/lateral-join): LATERAL은 조인 오른쪽 서브쿼리가 왼쪽 테이블의 값을 참조할 수 있게 해주는 키워드다.
+
+## Policy
+
+- [Source Policy](https://blog.haejunhyun.com/source-policy): citation, corrections, license and AI use

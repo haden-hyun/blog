@@ -11,8 +11,13 @@ interface FooterLink {
 interface FooterOptions {
     /** 외부 링크(↗) */
     links: FooterLink[];
-    /** 아래 줄 왼쪽: 저작권 */
+    /** 정책 페이지 슬러그(내부 링크 `Policy`) */
+    policyHref?: string;
+    /** 아래 줄 왼쪽: 저작권 — `{years}`는 `since`–빌드 연도로 바뀐다 */
     copyright?: string;
+    since?: number;
+    /** 저작권 뒤 라이선스 링크 */
+    license?: FooterLink;
     /** 아래 줄 오른쪽: 제작 정보 */
     built?: string;
 }

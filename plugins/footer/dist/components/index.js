@@ -32,8 +32,11 @@ function resolveRelative(current, target) {
 }
 
 // src/components/styles/footer.scss
-var footer_default = '@charset "UTF-8";\n.site-footer {\n  margin: 0;\n  padding: 24px 0 36px;\n  border-top: 1px solid var(--lightgray);\n}\n\n.sf-top {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px 24px;\n}\n\n.sf-brand {\n  font-family: var(--titleFont);\n  font-size: 1.05rem;\n  font-weight: 400;\n  letter-spacing: 0.07em;\n  text-transform: uppercase;\n  color: var(--dark);\n  text-decoration: none;\n}\n@media all and (max-width: 800px) {\n  .sf-brand {\n    display: inline-flex;\n    align-items: center;\n    min-height: 44px;\n  }\n}\n\n.sf-links {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 0 22px;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n  font-size: 13px;\n}\n.sf-links li {\n  margin: 0;\n}\n.sf-links a {\n  display: inline-block;\n  padding: 6px 0;\n  color: var(--darkgray);\n  text-decoration: none;\n}\n.sf-links a:hover {\n  color: var(--secondary);\n  text-decoration: underline;\n  text-underline-offset: 4px;\n}\n@media all and (max-width: 800px) {\n  .sf-links a {\n    padding: 14px 0;\n  }\n}\n\n.sf-ext::after {\n  content: "\u2197";\n  margin-left: 3px;\n  font-size: 0.85em;\n  color: var(--gray);\n}\n\n.sf-bottom {\n  display: flex;\n  flex-wrap: wrap;\n  justify-content: space-between;\n  gap: 4px 24px;\n  margin-top: 14px;\n  padding-top: 14px;\n  border-top: 1px dotted var(--lightgray);\n  font-size: 12px;\n  color: var(--gray);\n}';
+var footer_default = '@charset "UTF-8";\n.site-footer {\n  margin: 0;\n  padding: 24px 0 36px;\n  border-top: 1px solid var(--lightgray);\n}\n\n.sf-top {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px 24px;\n}\n\n.sf-brand {\n  font-family: var(--titleFont);\n  font-size: 1.05rem;\n  font-weight: 400;\n  letter-spacing: 0.07em;\n  text-transform: uppercase;\n  color: var(--dark);\n  text-decoration: none;\n}\n@media all and (max-width: 800px) {\n  .sf-brand {\n    display: inline-flex;\n    align-items: center;\n    min-height: 44px;\n  }\n}\n\n.sf-links {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 0 22px;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n  font-size: 13px;\n}\n.sf-links li {\n  margin: 0;\n}\n.sf-links a {\n  display: inline-block;\n  padding: 6px 0;\n  color: var(--darkgray);\n  text-decoration: none;\n}\n.sf-links a:hover {\n  color: var(--secondary);\n  text-decoration: underline;\n  text-underline-offset: 4px;\n}\n@media all and (max-width: 800px) {\n  .sf-links a {\n    padding: 14px 0;\n  }\n}\n\n.sf-ext::after {\n  content: "\u2197";\n  margin-left: 3px;\n  font-size: 0.85em;\n  color: var(--gray);\n}\n\n.sf-bottom {\n  display: flex;\n  flex-wrap: wrap;\n  justify-content: space-between;\n  gap: 4px 24px;\n  margin-top: 14px;\n  padding-top: 14px;\n  border-top: 1px dotted var(--lightgray);\n  font-size: 12px;\n  color: var(--gray);\n}\n.sf-bottom .sf-license {\n  color: inherit;\n  text-decoration: underline;\n  text-underline-offset: 3px;\n}\n.sf-bottom .sf-license:hover {\n  color: var(--secondary);\n}';
 var l;
+function S(n2) {
+  return n2.children;
+}
 l = { __e: function(n2, l2, u3, t2) {
   for (var i2, r2, o2; l2 = l2.__; ) if ((i2 = l2.__c) && !i2.__) try {
     if ((r2 = i2.constructor) && null != r2.getDerivedStateFromError && (i2.setState(r2.getDerivedStateFromError(n2)), o2 = i2.__d), null != i2.componentDidCatch && (i2.componentDidCatch(n2, t2 || {}), o2 = i2.__d), o2) return i2.__E = i2;
@@ -57,22 +60,33 @@ function u2(e2, t2, n2, o2, i2, u3) {
 // src/components/Footer.tsx
 var Footer_default = ((opts) => {
   const links = opts?.links ?? [];
+  const year = (/* @__PURE__ */ new Date()).getFullYear();
+  const years = !opts?.since || opts.since >= year ? `${year}` : `${opts.since}\u2013${year}`;
+  const copyright = opts?.copyright?.replace("{years}", years);
   const Footer = ({ cfg, fileData, displayClass }) => {
     const slug = fileData.slug ?? "index";
     const abs = slug === "404";
     const home = abs ? "/" : resolveRelative(slug, "index");
     const rss = abs ? "/index.xml" : resolveRelative(slug, "index.xml");
+    const policy = opts?.policyHref && (abs ? `/${opts.policyHref}` : resolveRelative(slug, opts.policyHref));
     const brand = cfg.pageTitle ?? "";
     return /* @__PURE__ */ u2("footer", { class: `${displayClass ?? ""} site-footer`, children: [
       /* @__PURE__ */ u2("div", { class: "sf-top", children: [
         /* @__PURE__ */ u2("a", { class: "sf-brand", href: home, children: brand }),
         /* @__PURE__ */ u2("ul", { class: "sf-links", children: [
           links.map((l2) => /* @__PURE__ */ u2("li", { children: /* @__PURE__ */ u2("a", { class: "sf-ext", href: l2.href, rel: "noopener", children: l2.label }) })),
+          policy && /* @__PURE__ */ u2("li", { children: /* @__PURE__ */ u2("a", { href: policy, children: "Policy" }) }),
           /* @__PURE__ */ u2("li", { children: /* @__PURE__ */ u2("a", { href: rss, children: "RSS" }) })
         ] })
       ] }),
-      (opts?.copyright || opts?.built) && /* @__PURE__ */ u2("div", { class: "sf-bottom", children: [
-        opts?.copyright && /* @__PURE__ */ u2("span", { children: opts.copyright }),
+      (copyright || opts?.built) && /* @__PURE__ */ u2("div", { class: "sf-bottom", children: [
+        copyright && /* @__PURE__ */ u2("span", { children: [
+          copyright,
+          opts?.license && /* @__PURE__ */ u2(S, { children: [
+            " \xB7 ",
+            /* @__PURE__ */ u2("a", { class: "sf-license", href: opts.license.href, rel: "license noopener", children: opts.license.label })
+          ] })
+        ] }),
         opts?.built && /* @__PURE__ */ u2("span", { children: opts.built })
       ] })
     ] });

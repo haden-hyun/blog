@@ -107,7 +107,7 @@ plugins:
     options:
       # 원고에 description·요약 콜아웃이 없을 때만 쓰인다. 홈 meta/og description.
       fallbackDescriptions:
-        index: "여러 가지 데이터를 다루다 궁금해진 것들을 적어 둡니다."
+        index: &homeDescription "여러 가지 데이터를 다루다 궁금해진 것들을 적어 둡니다."
     # `[!summary]` 콜아웃 본문 → frontmatter.description.
     # order 35 = ofm(30) 이후, description(70) 이전이어야 한다.
     order: 35
@@ -216,8 +216,9 @@ plugins:
       position: afterBody
       priority: 50
       display: all
+  # ./plugins/seo가 감싸서 낸다(별칭 페이지의 canonical 제거). 주의: 함께 켜지 말 것.
   - source: github:quartz-community/alias-redirects
-    enabled: true
+    enabled: false
   - source: github:quartz-community/content-index
     enabled: true
     options:
@@ -227,7 +228,7 @@ plugins:
   - source: github:quartz-community/favicon
     enabled: true
   - source: github:quartz-community/og-image
-    enabled: true
+    enabled: false
   - source: github:quartz-community/cname
     enabled: true
   - source: github:quartz-community/canvas-page
@@ -345,7 +346,7 @@ plugins:
     # 주의: headline 글자 수(공백 제외)는 10이어야 악보를 그린다(plugins/home-hero/src/components/sax.ts HERO_NOTES). 아니면 제목만 렌더하고 빌드 경고.
     # 설명글은 summary-description의 fallbackDescriptions.index(홈 meta description)를 그대로 쓴다.
     options:
-      headline: "Blue Notes."
+      headline: &heroHeadline "Blue Notes."
       author: "Haejun Hyun"
       # About 원고 전에는 링크를 만들되 숨긴다. 원고가 생기면 aboutReady: true.
       aboutHref: "about"
@@ -651,16 +652,59 @@ plugins:
     order: 90
   - source: ./plugins/footer
     enabled: true
-    # 콜로폰 푸터(전 페이지 공통) — 위 줄: 레이블 이름 + 외부 링크(↗)·RSS, 아래 줄: 저작권 + 제작.
+    # 콜로폰 푸터(전 페이지 공통) — 위 줄: 레이블 이름 + 외부 링크(↗)·Policy·RSS, 아래 줄: 저작권·라이선스 + 제작.
     options:
-      links:
+      policyHref: "source-policy"
+      links: &profileLinks
         - label: "GitHub"
           href: "https://github.com/haden-hyun"
         - label: "LinkedIn"
           href: "https://www.linkedin.com/in/haejun-hyun-332b76243/"
-      copyright: "© 2026 Haejun Hyun"
+      copyright: "© {years} Haejun Hyun"
+      since: 2026
+      license:
+        label: "CC BY-NC 4.0"
+        href: &licenseUrl "https://creativecommons.org/licenses/by-nc/4.0/deed.ko"
       built: "Built with Obsidian + Quartz"
     order: 50
+  - source: ./plugins/seo
+    enabled: true
+    # lang·canonical·JSON-LD·description·robots.txt·llms.txt·_headers·별칭 리다이렉트·/source-policy.
+    options:
+      lang: ko
+      author: "Haejun Hyun"
+      sameAs: *profileLinks
+      seriesTitles: *seriesTitles
+      signals:
+        search: "yes"
+        ai-input: "yes"
+        ai-train: "no"
+      # 학습 전용 토큰만. 검색·인용·사용자 요청 봇(OAI-SearchBot·Claude-User 등)은 넣지 말 것.
+      blockedBots:
+        - GPTBot
+        - ClaudeBot
+        - CCBot
+        - Google-Extended
+        - Applebot-Extended
+        - meta-externalagent
+        - Bytespider
+        - Amazonbot
+      noindexHosts:
+        - blog-1wb.pages.dev
+      license: "별도 표시가 없는 글과 그림은 CC BY-NC 4.0(출처 표시·비영리)으로 이용할 수 있고, 상업적 이용은 사전 허락이 필요합니다. 글 속 코드 조각은 MIT 라이선스입니다."
+      licenseUrl: *licenseUrl
+      issuesUrl: "https://github.com/haden-hyun/blog/issues"
+      policyUpdated: "2027-01-01"
+      llmsNotes: 30
+      indexNowKey: "f09f14242cf5a917aa6ec48498fa54d3"
+    order: 95
+  - source: ./plugins/og-card
+    enabled: true
+    # 공유 카드(og:image) — 업스트림 og-image를 감싸 인쇄 띠 모양으로 그린다. 주의: 업스트림 og-image는 꺼 둘 것.
+    options:
+      seriesTitles: *seriesTitles
+      homeTitle: *heroHeadline
+      homeDescription: *homeDescription
 layout:
   groups:
     toolbar:
@@ -693,6 +737,16 @@ layout:
         right: []
     canvas: {}
     bases: {}
+    # /source-policy — 672 한 단(custom.scss §10.7).
+    policy:
+      template: main
+      exclude:
+        - reader-mode
+        - comments
+        - backlinks
+      positions:
+        left: []
+        right: []
     # topics/archive 가상 페이지 — folder/tag와 동일하게 우측 사이드바를 비우고 댓글을 뺀다.
     topics:
       template: main
