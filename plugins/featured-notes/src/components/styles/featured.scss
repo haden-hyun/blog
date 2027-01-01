@@ -1,166 +1,88 @@
-// Featured — 커버 띠(첫 항목) + 3단 칼럼. 모바일은 괘선 행. 홈 히어로 바로 아래 전폭.
+// Featured — 8:4 격자의 왼쪽 8. 리드 1 + 괘선 행. 면·그림자 없음.
 // 주의: 섹션 라벨 규칙은 recent-notes-index·topic-grid와 같은 값으로 유지할 것.
 
-// RECENT NOTES(좌) + TOPICS(우)를 한 줄에 — 두 섹션은 beforeBody의 형제라 부모 그리드로 나란히 둔다.
-// 데스크톱은 두 단을 같은 높이로 늘리고, 목록(.recent-rows·.topic-index)이 남는 높이를 행에 나눠 하단을 맞춘다.
+// 히어로 → Featured(8) · Index(4) → Recent(전폭). beforeBody 형제를 부모 12칸 격자에 놓는다. 1200 이하는 한 단.
 .page-header > .popover-hint:has(> .featured-section) {
   display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 56px;
-  align-items: stretch;
+  align-items: start;
 
   > * {
     grid-column: 1 / -1;
   }
 
-  > .recent-notes {
-    grid-column: 1;
+  > .featured-section {
+    grid-column: span 8;
   }
 
   > .topic-grid-section {
-    grid-column: 2;
+    grid-column: span 4;
   }
 
-  > .recent-notes,
-  > .topic-grid-section {
-    display: flex;
-    flex-direction: column;
-  }
+  @media all and (max-width: 1200px) {
+    display: block;
 
-  > .recent-notes > .recent-rows,
-  > .topic-grid-section > .topic-index {
-    flex: 1;
-    display: grid;
-  }
-
-  @media all and (max-width: 800px) {
-    grid-template-columns: minmax(0, 1fr);
-
-    > .recent-notes,
     > .topic-grid-section {
-      grid-column: 1;
-      display: block;
-    }
-
-    > .recent-notes > .recent-rows,
-    > .topic-grid-section > .topic-index {
-      display: grid;
+      margin-top: 48px;
     }
   }
 }
 
 .featured-section {
   margin: 0;
-  padding: 0 0 96px;
-
-  @media all and (max-width: 800px) {
-    padding-bottom: 48px;
-  }
+  padding: 0;
 }
 
+// 섹션 머리: 아래 괘선, 영문 라벨은 Anton 대문자.
 .featured-label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
   margin: 0;
-  padding: 0 0 14px;
+  padding: 0 0 8px;
   border: none;
   border-bottom: 1px solid var(--lightgray);
-  font-family: var(--headerFont);
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: 0;
+  font-family: var(--titleFont);
+  font-size: 1.05rem;
+  font-weight: 400;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
   color: var(--secondary);
-
-  @media all and (max-width: 800px) {
-    padding-bottom: 10px;
-  }
 }
 
 // 라벨 옆 선정 기준 부제(`editor's picks`).
 .featured-label-sub {
-  margin-left: 0.5rem;
-  font-family: var(--codeFont);
+  font-family: var(--bodyFont);
   font-size: 0.72rem;
   font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--gray);
 }
 
-// 입체감: 각 항목이 한 장씩 떠 있는 타일(island 면 + 1px 보더 + 아주 옅은 그림자). 위치를 옮기는 호버는 쓰지 않는다.
-// 주의: 타일 면 위에서도 --gray 메타가 눌림 상태까지 AA(라이트 4.73 / 다크 4.54)다 — 면을 더 진하게 하지 말 것(§3.1). 세 섹션 플러그인에 같은 값으로 둔다.
-@mixin tile {
-  background-color: color-mix(in srgb, var(--lightgray) 18%, var(--light));
-  border: 1px solid var(--lightgray);
-  border-radius: 10px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    0 1px 2px rgba(20, 29, 40, 0.07),
-    0 8px 18px -10px rgba(20, 29, 40, 0.14);
-
-  :root[saved-theme="dark"] & {
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.05),
-      0 8px 18px -10px rgba(0, 0, 0, 0.55);
-  }
-}
-
-// 모바일은 한 열 타일, 801px 이상은 첫 항목 전폭 + 나머지 3단 타일.
-// 주의: 위 margin이 라벨 1px 괘선과 첫 타일을 띄운다.
 .featured-tracks {
   list-style: none;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-  margin: 22px 0 0;
+  margin: 16px 0 0;
   padding: 0;
 
   li {
-    display: flex;
+    display: block;
     margin: 0;
-    overflow: hidden;
-    @include tile;
-  }
-
-  li.is-lead {
-    border-top: 2px solid var(--darkgray);
-  }
-
-  @media (hover: hover) {
-    li:has(> .featured-row:hover) {
-      border-color: color-mix(in srgb, var(--secondary) 45%, var(--lightgray));
-    }
-  }
-
-  @media all and (min-width: 801px) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
-
-    li.is-lead {
-      grid-column: 1 / -1;
-    }
+    border-bottom: 1px solid var(--lightgray);
   }
 }
 
 .featured-row {
-  flex: 1;
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
-  column-gap: 12px;
-  align-content: start;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: 8px;
   min-width: 0;
-  padding: 16px 16px;
+  padding: 12px 0;
   color: inherit;
   text-decoration: none;
-  transition: background-color var(--dur-fast) var(--ease);
-
-  @media all and (min-width: 801px) {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 6px;
-    padding: 22px 24px;
-  }
 
   @media (hover: hover) {
-    &:hover {
-      background: rgba(var(--accent-rgb), 0.06);
-    }
-
     &:hover .featured-title {
       color: var(--secondary);
       text-decoration: underline;
@@ -169,27 +91,17 @@
     }
   }
 
-  &:active {
-    background: rgba(var(--accent-rgb), 0.08);
-    transition-duration: 60ms;
-    transition-timing-function: var(--ease-press);
-  }
-
   &:focus-visible {
     outline-offset: -2px;
   }
 }
 
 .featured-no {
+  padding-top: 0.3rem;
   font-family: var(--codeFont);
   font-size: 12px;
   color: var(--gray);
   font-variant-numeric: tabular-nums;
-  padding-top: 0.35rem;
-
-  @media all and (min-width: 801px) {
-    padding-top: 0;
-  }
 }
 
 .featured-body {
@@ -198,98 +110,85 @@
   min-width: 0;
 }
 
-.featured-title {
-  font-family: var(--headerFont);
-  font-size: 1.06rem;
-  font-weight: 700;
-  line-height: 1.5;
-  color: var(--dark);
-  word-break: keep-all;
-}
-
-// 요약 두 줄(첫 항목은 세 줄) — 넘치면 말줄임.
-.featured-desc {
-  display: -webkit-box;
-  margin-top: 0.3rem;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-  font-size: 0.92rem;
-  line-height: 1.75;
-
-  @media all and (min-width: 801px) {
-    -webkit-line-clamp: 2;
-  }
-  color: var(--darkgray);
-  word-break: keep-all;
-}
-
 .featured-side {
   display: contents;
 }
 
+// 행: 제목 1줄 · 요약 1줄, 메타는 리드에만.
+.featured-title {
+  overflow: hidden;
+  font-family: var(--headerFont);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--dark);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  word-break: keep-all;
+
+  @media all and (max-width: 799px) {
+    white-space: normal;
+  }
+}
+
+.featured-desc {
+  display: block;
+  margin: 0;
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--darkgray);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  word-break: keep-all;
+}
+
+li:not(.is-lead) .featured-meta {
+  display: none;
+}
+
 .featured-meta {
-  margin-top: auto;
-  padding-top: 0.5rem;
-  font-size: 13px;
+  margin: 0;
+  padding: 0;
+  font-family: var(--bodyFont);
+  font-size: 12px;
   line-height: 1.6;
   color: var(--gray);
 }
 
-// 첫 항목 = 커버 띠. 801px 이상은 제목(좌 7) | 요약+메타(우 5).
+// 리드: 번호 위, 제목 36, 요약 2줄, 메타.
 .is-lead > .featured-row {
-  padding-block: 26px 24px;
+  display: block;
+  padding: 6px 0 18px;
+
+  .featured-no {
+    display: block;
+    padding: 0;
+  }
 
   .featured-title {
-    font-size: clamp(1.5rem, 5.5vw, 1.75rem);
+    margin: 2px 0 6px;
+    font-size: 2.25rem;
     font-weight: 900;
     line-height: 1.4;
+    white-space: normal;
     text-wrap: balance;
+
+    @media all and (max-width: 799px) {
+      font-size: 1.75rem;
+    }
   }
 
   .featured-desc {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
-    margin-top: 0.5rem;
-    font-size: 1rem;
+    font-size: 17px;
     line-height: 1.8;
+    white-space: normal;
 
-    @media all and (min-width: 801px) {
-      -webkit-line-clamp: 3;
-    }
-  }
-
-  @media all and (min-width: 801px) {
-    padding: 30px 28px 28px;
-
-    .featured-title {
-      font-size: clamp(1.75rem, 3.2vw, 2.25rem);
-    }
-
-    .featured-body {
-      display: grid;
-      grid-template-columns: 7fr 5fr;
-      column-gap: 40px;
-      align-items: center;
-    }
-
-    .featured-title {
-      grid-column: 1;
-      grid-row: 1;
-    }
-
-    .featured-side {
-      display: flex;
-      flex-direction: column;
-      grid-column: 2;
-      grid-row: 1;
-    }
-
-    .featured-desc {
-      margin-top: 0;
-    }
-
-    .featured-meta {
-      margin-top: 0;
+    @media all and (max-width: 799px) {
+      font-size: 16px;
     }
   }
 }

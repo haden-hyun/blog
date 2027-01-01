@@ -3,59 +3,61 @@ import type {
   QuartzComponentConstructor,
   QuartzComponentProps,
 } from "@quartz-community/types"
+import { resolveRelative } from "../../../_shared/path"
 import style from "./styles/footer.scss"
 
 /**
- * 콜로폰 푸터 — 업스트림 footer(문구 옵션 없음)를 대체한다.
- * - 열(링크 목록 또는 문단) + 하단 한 줄(brand · meta). 이미지 없음
+ * 콜로폰 푸터 — 위 줄: 레이블 이름(도장) + 소셜 링크·RSS, 아래 줄: 저작권 + 제작. 외부 링크만 ↗.
+ * 주의: 404 HTML은 깊이와 무관해 상대 주소가 404로 간다 — 슬러그 `404`면 `/`로 시작하는 주소를 낸다.
  */
 
-export interface FooterColumn {
-  title: string
-  /** 표시 텍스트 → 링크 */
-  links?: Record<string, string>
-  /** 링크 대신 문단 */
-  text?: string
+export interface FooterLink {
+  label: string
+  href: string
 }
 
 export interface FooterOptions {
-  columns: FooterColumn[]
-  /** 하단 줄 왼쪽 */
-  brand?: string
-  /** 하단 줄 오른쪽 저작권 */
-  meta?: string
+  /** 외부 링크(↗) */
+  links: FooterLink[]
+  /** 아래 줄 왼쪽: 저작권 */
+  copyright?: string
+  /** 아래 줄 오른쪽: 제작 정보 */
+  built?: string
 }
 
-export default ((opts?: FooterOptions) => {
-  const Footer: QuartzComponent = (props: QuartzComponentProps) => {
-    const { displayClass } = props
-    const columns = opts?.columns ?? []
+export default ((opts?: Partial<FooterOptions>) => {
+  const links = opts?.links ?? []
+
+  const Footer: QuartzComponent = ({ cfg, fileData, displayClass }: QuartzComponentProps) => {
+    const slug = (fileData.slug as string) ?? "index"
+    const abs = slug === "404"
+    const home = abs ? "/" : resolveRelative(slug, "index")
+    const rss = abs ? "/index.xml" : resolveRelative(slug, "index.xml")
+    const brand = (cfg as { pageTitle?: string }).pageTitle ?? ""
 
     return (
       <footer class={`${displayClass ?? ""} site-footer`}>
-        {columns.length > 0 && (
-          <div class="sf-cols">
-            {columns.map((col) => (
-              <div class="sf-col">
-                <div class="sf-col-title">{col.title}</div>
-                {col.links && (
-                  <ul class="sf-links">
-                    {Object.entries(col.links).map(([text, link]) => (
-                      <li>
-                        <a href={link}>{text}</a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {col.text && <p class="sf-text">{col.text}</p>}
-              </div>
+        <div class="sf-top">
+          <a class="sf-brand" href={home}>
+            {brand}
+          </a>
+          <ul class="sf-links">
+            {links.map((l) => (
+              <li>
+                <a class="sf-ext" href={l.href} rel="noopener">
+                  {l.label}
+                </a>
+              </li>
             ))}
-          </div>
-        )}
-        {(opts?.brand || opts?.meta) && (
-          <div class="sf-fine">
-            {opts?.brand && <span>{opts.brand}</span>}
-            {opts?.meta && <span>{opts.meta}</span>}
+            <li>
+              <a href={rss}>RSS</a>
+            </li>
+          </ul>
+        </div>
+        {(opts?.copyright || opts?.built) && (
+          <div class="sf-bottom">
+            {opts?.copyright && <span>{opts.copyright}</span>}
+            {opts?.built && <span>{opts.built}</span>}
           </div>
         )}
       </footer>
@@ -64,4 +66,4 @@ export default ((opts?: FooterOptions) => {
 
   Footer.css = style
   return Footer
-}) satisfies QuartzComponentConstructor<FooterOptions>
+}) satisfies QuartzComponentConstructor<Partial<FooterOptions>>

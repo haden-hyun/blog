@@ -3,68 +3,188 @@
     <channel>
       <title>HAEJUN RECORDS</title>
       <link>https://blog.haejunhyun.com</link>
-      <description>Last 10 notes on HAEJUN RECORDS</description>
+      <description>Last 30 notes on HAEJUN RECORDS</description>
       <generator>Quartz -- quartz.jzhao.xyz</generator>
       <item>
-    <title>Algorithm</title>
-    <link>https://blog.haejunhyun.com/computer-science/algorithm/</link>
-    <guid>https://blog.haejunhyun.com/computer-science/algorithm/</guid>
-    <description><![CDATA[  ]]></description>
-    <pubDate>Thu, 26 Nov 2026 12:40:58 GMT</pubDate>
+    <title>pyproject.toml로 CLI 명령어 등록</title>
+    <link>https://blog.haejunhyun.com/programming/python/settings/pyproject-cli</link>
+    <guid>https://blog.haejunhyun.com/programming/python/settings/pyproject-cli</guid>
+    <description><![CDATA[uv run -m src.db.csv_to_snowpg --옵션... 같은 긴 명령어를 uv run csv-to-snowpg처럼 짧게 만들 수 있다]]></description>
+    <pubDate>Thu, 29 Oct 2026 15:00:00 GMT</pubDate>
   </item><item>
-    <title>Computer Science</title>
-    <link>https://blog.haejunhyun.com/computer-science/</link>
-    <guid>https://blog.haejunhyun.com/computer-science/</guid>
-    <description><![CDATA[  ]]></description>
-    <pubDate>Thu, 26 Nov 2026 12:40:58 GMT</pubDate>
+    <title>Airflow의 Docker Compose 구성</title>
+    <link>https://blog.haejunhyun.com/data-engineering/infra/docker/docker-in-practice-airflow</link>
+    <guid>https://blog.haejunhyun.com/data-engineering/infra/docker/docker-in-practice-airflow</guid>
+    <description><![CDATA[Airflow 공식 docker-compose.yaml은 웹서버·스케줄러·워커·DB·큐 등 여러 서비스로 구성된다.]]></description>
+    <pubDate>Sun, 13 Sep 2026 00:00:00 GMT</pubDate>
   </item><item>
-    <title>Data Structure</title>
-    <link>https://blog.haejunhyun.com/computer-science/data-structure/</link>
-    <guid>https://blog.haejunhyun.com/computer-science/data-structure/</guid>
-    <description><![CDATA[  ]]></description>
-    <pubDate>Thu, 26 Nov 2026 12:40:58 GMT</pubDate>
+    <title>Cloudflare Pages 빌드 설정과 도메인 구성</title>
+    <link>https://blog.haejunhyun.com/tools/obsidian/quartz/build/cloudflare-pages-deployment</link>
+    <guid>https://blog.haejunhyun.com/tools/obsidian/quartz/build/cloudflare-pages-deployment</guid>
+    <description><![CDATA[Cloudflare Pages의 빌드 명령을 비우고 출력 디렉터리만 public으로 지정해, 빌드 없이 완성된 결과물만 서빙하게 만든다.]]></description>
+    <pubDate>Sun, 13 Sep 2026 00:00:00 GMT</pubDate>
   </item><item>
-    <title>Network</title>
-    <link>https://blog.haejunhyun.com/computer-science/network/</link>
-    <guid>https://blog.haejunhyun.com/computer-science/network/</guid>
-    <description><![CDATA[  ]]></description>
-    <pubDate>Thu, 26 Nov 2026 12:40:58 GMT</pubDate>
+    <title>Docker Compose 개념</title>
+    <link>https://blog.haejunhyun.com/data-engineering/infra/docker/docker-compose</link>
+    <guid>https://blog.haejunhyun.com/data-engineering/infra/docker/docker-compose</guid>
+    <description><![CDATA[Compose는 여러 컨테이너의 구성을 YAML 파일 하나로 선언해 관리하는 도구다.]]></description>
+    <pubDate>Sun, 13 Sep 2026 00:00:00 GMT</pubDate>
   </item><item>
-    <title>Airflow</title>
-    <link>https://blog.haejunhyun.com/data-engineering/airflow/</link>
-    <guid>https://blog.haejunhyun.com/data-engineering/airflow/</guid>
-    <description><![CDATA[  ]]></description>
-    <pubDate>Thu, 26 Nov 2026 12:40:58 GMT</pubDate>
+    <title>Docker Desktop과 Docker Engine</title>
+    <link>https://blog.haejunhyun.com/data-engineering/infra/docker/docker-desktop-engine</link>
+    <guid>https://blog.haejunhyun.com/data-engineering/infra/docker/docker-desktop-engine</guid>
+    <description><![CDATA[Docker Engine은 Daemon, CLI, API로 구성된 Docker의 실제 본체다.]]></description>
+    <pubDate>Sun, 13 Sep 2026 00:00:00 GMT</pubDate>
   </item><item>
-    <title>Data Engineering</title>
-    <link>https://blog.haejunhyun.com/data-engineering/</link>
-    <guid>https://blog.haejunhyun.com/data-engineering/</guid>
-    <description><![CDATA[  ]]></description>
-    <pubDate>Thu, 26 Nov 2026 12:40:58 GMT</pubDate>
+    <title>Docker 이미지와 컨테이너 기본 실습</title>
+    <link>https://blog.haejunhyun.com/data-engineering/infra/docker/docker-image-container-basics</link>
+    <guid>https://blog.haejunhyun.com/data-engineering/infra/docker/docker-image-container-basics</guid>
+    <description><![CDATA[Docker 이미지는 실행에 필요한 코드와 라이브러리를 담은 템플릿이고, 컨테이너는 이미지를 실행한 인스턴스다.]]></description>
+    <pubDate>Sun, 13 Sep 2026 00:00:00 GMT</pubDate>
   </item><item>
-    <title>Getting Started</title>
-    <link>https://blog.haejunhyun.com/data-engineering/airflow/getting-started/</link>
-    <guid>https://blog.haejunhyun.com/data-engineering/airflow/getting-started/</guid>
-    <description><![CDATA[  ]]></description>
-    <pubDate>Thu, 26 Nov 2026 12:40:58 GMT</pubDate>
+    <title>Docker의 기본 개념</title>
+    <link>https://blog.haejunhyun.com/data-engineering/infra/docker/docker-concept</link>
+    <guid>https://blog.haejunhyun.com/data-engineering/infra/docker/docker-concept</guid>
+    <description><![CDATA[Docker는 환경 차이로 배포가 깨지는 문제를 해결하기 위한 도구다.]]></description>
+    <pubDate>Sun, 13 Sep 2026 00:00:00 GMT</pubDate>
   </item><item>
-    <title>PythonOperator</title>
-    <link>https://blog.haejunhyun.com/data-engineering/airflow/python-operator/</link>
-    <guid>https://blog.haejunhyun.com/data-engineering/airflow/python-operator/</guid>
-    <description><![CDATA[  ]]></description>
-    <pubDate>Thu, 26 Nov 2026 12:40:58 GMT</pubDate>
+    <title>Obsidian과 Quartz로 블로그 만들기</title>
+    <link>https://blog.haejunhyun.com/tools/obsidian/quartz/build/obsidian-quartz-blog</link>
+    <guid>https://blog.haejunhyun.com/tools/obsidian/quartz/build/obsidian-quartz-blog</guid>
+    <description><![CDATA[하나의 옵시디언 Vault에서 개인 메모와 블로그 글을 함께 관리하면서, 파일 복사 없이 발행하는 구조를 만든다.]]></description>
+    <pubDate>Sun, 13 Sep 2026 00:00:00 GMT</pubDate>
   </item><item>
-    <title>Git</title>
-    <link>https://blog.haejunhyun.com/data-engineering/git/</link>
-    <guid>https://blog.haejunhyun.com/data-engineering/git/</guid>
-    <description><![CDATA[  ]]></description>
-    <pubDate>Thu, 26 Nov 2026 12:40:58 GMT</pubDate>
+    <title>Vault 심볼릭 링크 연결하기</title>
+    <link>https://blog.haejunhyun.com/tools/obsidian/quartz/build/quartz-vault-symlink</link>
+    <guid>https://blog.haejunhyun.com/tools/obsidian/quartz/build/quartz-vault-symlink</guid>
+    <description><![CDATA[심볼릭 링크는 Quartz 프로젝트의 content 폴더가 실제로는 옵시디언 Vault를 가리키도록 만드는 주소표다.]]></description>
+    <pubDate>Sun, 13 Sep 2026 00:00:00 GMT</pubDate>
   </item><item>
-    <title>Airflow</title>
-    <link>https://blog.haejunhyun.com/data-engineering/infra/airflow/</link>
-    <guid>https://blog.haejunhyun.com/data-engineering/infra/airflow/</guid>
-    <description><![CDATA[  ]]></description>
-    <pubDate>Thu, 26 Nov 2026 12:40:58 GMT</pubDate>
+    <title>로컬 빌드와 배포 패러다임</title>
+    <link>https://blog.haejunhyun.com/tools/obsidian/quartz/build/quartz-local-build</link>
+    <guid>https://blog.haejunhyun.com/tools/obsidian/quartz/build/quartz-local-build</guid>
+    <description><![CDATA[Quartz는 옵시디언의 마크다운 파일을 HTML/CSS/JS로 변환하는 정적 사이트 생성기(SSG)이며, 변환 결과물은 public 폴더에 모인다.]]></description>
+    <pubDate>Sun, 13 Sep 2026 00:00:00 GMT</pubDate>
+  </item><item>
+    <title>원클릭 배포 스크립트 구축</title>
+    <link>https://blog.haejunhyun.com/tools/obsidian/quartz/build/obsidian-quartz-deploy-scripts</link>
+    <guid>https://blog.haejunhyun.com/tools/obsidian/quartz/build/obsidian-quartz-deploy-scripts</guid>
+    <description><![CDATA[배포 로직을 Shell Commands 입력란이 아니라 셸 스크립트 3종으로 분리한다.]]></description>
+    <pubDate>Sun, 13 Sep 2026 00:00:00 GMT</pubDate>
+  </item><item>
+    <title>PostgreSQL NULL 처리와 3값 논리</title>
+    <link>https://blog.haejunhyun.com/programming/postgresql/null-handling</link>
+    <guid>https://blog.haejunhyun.com/programming/postgresql/null-handling</guid>
+    <description><![CDATA[NULL은 "값이 없음"이 아니라 "값을 모름" 이다. 비교 연산자가 이상하게 동작하는 이유는 전부 여기서 나온다.]]></description>
+    <pubDate>Sun, 06 Sep 2026 00:00:00 GMT</pubDate>
+  </item><item>
+    <title>uv 프로젝트 관리</title>
+    <link>https://blog.haejunhyun.com/programming/python/settings/uv-project-management</link>
+    <guid>https://blog.haejunhyun.com/programming/python/settings/uv-project-management</guid>
+    <description><![CDATA[uv는 패키지 설치, 가상환경, 파이썬 버전, 프로젝트 의존성 관리를 하나로 통합한 Rust 기반 프로젝트 관리 툴이다.]]></description>
+    <pubDate>Sun, 30 Aug 2026 00:00:00 GMT</pubDate>
+  </item><item>
+    <title>API</title>
+    <link>https://blog.haejunhyun.com/computer-science/network/api-http-rest</link>
+    <guid>https://blog.haejunhyun.com/computer-science/network/api-http-rest</guid>
+    <description><![CDATA[API는 프로그램끼리 데이터를 주고받는 방법(=코드로 작성된 규칙)이며, 요청방식·요청자료·파라미터로 구성되고 public/private/partner로 구분된다.]]></description>
+    <pubDate>Tue, 25 Aug 2026 00:00:00 GMT</pubDate>
+  </item><item>
+    <title>DFS와 BFS 그래프 탐색</title>
+    <link>https://blog.haejunhyun.com/computer-science/algorithm/dfs-bfs</link>
+    <guid>https://blog.haejunhyun.com/computer-science/algorithm/dfs-bfs</guid>
+    <description><![CDATA[DFS는 시작 노드에서 자식 노드를 깊이 우선으로 탐색하며, 주로 스택이나 재귀 함수로 구현한다.]]></description>
+    <pubDate>Tue, 25 Aug 2026 00:00:00 GMT</pubDate>
+  </item><item>
+    <title>for, while과 Pythonic 순회</title>
+    <link>https://blog.haejunhyun.com/programming/python/basics/loop</link>
+    <guid>https://blog.haejunhyun.com/programming/python/basics/loop</guid>
+    <description><![CDATA[for는 정해진 데이터 묶음을 순회할 때, while은 종료 시점을 모르는 조건 반복에 쓴다]]></description>
+    <pubDate>Tue, 25 Aug 2026 00:00:00 GMT</pubDate>
+  </item><item>
+    <title>GeoPandas overlay 공간결합</title>
+    <link>https://blog.haejunhyun.com/gis/python-gis/geopandas-overlay</link>
+    <guid>https://blog.haejunhyun.com/gis/python-gis/geopandas-overlay</guid>
+    <description><![CDATA[gpd.overlay(A, B, how=옵션)은 두 공간자료의 위치를 기반으로 새 도형을 생성하며, A의 geometry가 기준이 된다]]></description>
+    <pubDate>Tue, 25 Aug 2026 00:00:00 GMT</pubDate>
+  </item><item>
+    <title>GeoPandas와 Shapely 비교</title>
+    <link>https://blog.haejunhyun.com/gis/python-gis/geopandas-shapely</link>
+    <guid>https://blog.haejunhyun.com/gis/python-gis/geopandas-shapely</guid>
+    <description><![CDATA[Shapely는 개별 기하 객체(점·선·면)를 생성·조작하는 엔진이고, GeoPandas는 그 위에 속성·파일 입출력·시각화를 더한 종합 분석 도구다]]></description>
+    <pubDate>Tue, 25 Aug 2026 00:00:00 GMT</pubDate>
+  </item><item>
+    <title>Git과 GitHub</title>
+    <link>https://blog.haejunhyun.com/data-engineering/git/git-github</link>
+    <guid>https://blog.haejunhyun.com/data-engineering/git/git-github</guid>
+    <description><![CDATA[Git은 변경된 내용만 관리하는 비전 관리 도구이며, GitHub는 Git으로 관리한 코드를 저장하는 공간이다.]]></description>
+    <pubDate>Tue, 25 Aug 2026 00:00:00 GMT</pubDate>
+  </item><item>
+    <title>공간데이터 유형</title>
+    <link>https://blog.haejunhyun.com/gis/concept/spatial-data-types</link>
+    <guid>https://blog.haejunhyun.com/gis/concept/spatial-data-types</guid>
+    <description><![CDATA[공간 데이터는 크게 벡터와 래스터로 구분되며 상호 변환이 가능함]]></description>
+    <pubDate>Tue, 25 Aug 2026 00:00:00 GMT</pubDate>
+  </item><item>
+    <title>데이터로부터 배우는 신경망 학습</title>
+    <link>https://blog.haejunhyun.com/data-science/deep-learning/neural-network-training</link>
+    <guid>https://blog.haejunhyun.com/data-science/deep-learning/neural-network-training</guid>
+    <description><![CDATA[신경망 학습은 사람이 직접 데이터의 특징을 설계해야 하는 기존 머신러닝의 한계를 극복하고, 원본 데이터로부터 스스로 최적의 가중치 매개변수를 찾아내는 과정이다]]></description>
+    <pubDate>Tue, 25 Aug 2026 00:00:00 GMT</pubDate>
+  </item><item>
+    <title>부동산 가격 용어</title>
+    <link>https://blog.haejunhyun.com/finance-property/real-estate/real-estate-price-terms</link>
+    <guid>https://blog.haejunhyun.com/finance-property/real-estate/real-estate-price-terms</guid>
+    <description><![CDATA[실거래가는 실제 매매 금액이며, 세금 부과 시에는 객관적인 산정 기준이 별도로 존재한다.]]></description>
+    <pubDate>Tue, 25 Aug 2026 00:00:00 GMT</pubDate>
+  </item><item>
+    <title>분포 변환과 행렬</title>
+    <link>https://blog.haejunhyun.com/data-science/statistics/distribution-transformation-and-matrix</link>
+    <guid>https://blog.haejunhyun.com/data-science/statistics/distribution-transformation-and-matrix</guid>
+    <description><![CDATA[정규성 변환과 분산 안정화는 통계 분석의 가정을 충족시키기 위한 필수 전처리 과정이며, 로그 변환이 가장 널리 사용된다.]]></description>
+    <pubDate>Tue, 25 Aug 2026 00:00:00 GMT</pubDate>
+  </item><item>
+    <title>스택과 큐 자료구조</title>
+    <link>https://blog.haejunhyun.com/computer-science/data-structure/stack-queue</link>
+    <guid>https://blog.haejunhyun.com/computer-science/data-structure/stack-queue</guid>
+    <description><![CDATA[스택(Stack)은 후입선출(LIFO)로 동작하는 선형 자료구조이며, 항상 맨 위(top) 데이터를 통해서만 접근한다.]]></description>
+    <pubDate>Tue, 25 Aug 2026 00:00:00 GMT</pubDate>
+  </item><item>
+    <title>시간복잡도</title>
+    <link>https://blog.haejunhyun.com/computer-science/algorithm/time-complexity</link>
+    <guid>https://blog.haejunhyun.com/computer-science/algorithm/time-complexity</guid>
+    <description><![CDATA[시간복잡도는 알고리즘을 수행하는 연산의 수이며, 이 값이 낮은 알고리즘을 선택하는 것이 성능에 유리하다.]]></description>
+    <pubDate>Tue, 25 Aug 2026 00:00:00 GMT</pubDate>
+  </item><item>
+    <title>은행 기초 용어</title>
+    <link>https://blog.haejunhyun.com/finance-property/finance/banking-basics</link>
+    <guid>https://blog.haejunhyun.com/finance-property/finance/banking-basics</guid>
+    <description><![CDATA[수신은 은행이 고객에게 신용을 받는 것(예적금), 여신은 은행이 고객에게 신용을 주는 것(대출)이다.]]></description>
+    <pubDate>Tue, 25 Aug 2026 00:00:00 GMT</pubDate>
+  </item><item>
+    <title>흐름 제어와 예외 처리</title>
+    <link>https://blog.haejunhyun.com/programming/python/basics/control-flow</link>
+    <guid>https://blog.haejunhyun.com/programming/python/basics/control-flow</guid>
+    <description><![CDATA[pass는 빈칸 채우기, continue는 현재 회차 건너뛰기, break는 반복문 탈출이다]]></description>
+    <pubDate>Tue, 25 Aug 2026 00:00:00 GMT</pubDate>
+  </item><item>
+    <title>GROUPING SETS와 CUBE</title>
+    <link>https://blog.haejunhyun.com/programming/postgresql/grouping-sets</link>
+    <guid>https://blog.haejunhyun.com/programming/postgresql/grouping-sets</guid>
+    <description><![CDATA[여러 그룹핑 조합을 한 번에 집계해야 할 때, 개별 GROUP BY를 조합 개수만큼 반복하지 않고 GROUPING SETS로 원천 테이블을 단 1회만 스캔해 처리할 수 있다.]]></description>
+    <pubDate>Fri, 14 Aug 2026 00:00:00 GMT</pubDate>
+  </item><item>
+    <title>LATERAL 조인</title>
+    <link>https://blog.haejunhyun.com/programming/postgresql/lateral-join</link>
+    <guid>https://blog.haejunhyun.com/programming/postgresql/lateral-join</guid>
+    <description><![CDATA[LATERAL은 조인 오른쪽 서브쿼리가 왼쪽 테이블의 값을 참조할 수 있게 해주는 키워드다.]]></description>
+    <pubDate>Mon, 10 Aug 2026 00:00:00 GMT</pubDate>
+  </item><item>
+    <title>부동산 경매 권리분석</title>
+    <link>https://blog.haejunhyun.com/finance-property/real-estate/auction-rights-analysis</link>
+    <guid>https://blog.haejunhyun.com/finance-property/real-estate/auction-rights-analysis</guid>
+    <description><![CDATA[부동산 경매는 서류의 용어를 아는 것을 넘어, 그 기록이 낙찰자에게 얼마의 인수 금액을 지우는지를 읽는 것이 핵심이다.]]></description>
+    <pubDate>Mon, 27 Jul 2026 00:00:00 GMT</pubDate>
   </item>
     </channel>
   </rss>

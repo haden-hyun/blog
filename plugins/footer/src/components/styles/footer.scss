@@ -1,70 +1,83 @@
-// 콜로폰 푸터 — 1px 괘선 위 저작권(본문체) · 제작 정보(모노) 한 줄.
+// 콜로폰 푸터 — 1px 괘선 위: 레이블 이름(Anton 도장) + 링크, 아래 점선 위: 저작권 + 제작. 외부 링크만 ↗.
 // 좌우 여백은 .page가 단일 소스다 — 여기서 vw로 full-bleed를 만들지 말 것.
 
 .site-footer {
   margin: 0;
-  padding: 28px 0 48px;
+  padding: 24px 0 36px;
   border-top: 1px solid var(--lightgray);
+}
+
+.sf-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.sf-brand {
+  font-family: var(--titleFont);
+  font-size: 1.05rem;
+  font-weight: 400;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--dark);
+  text-decoration: none;
 
   @media all and (max-width: 800px) {
-    padding: 20px 0 40px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
 }
 
-.sf-cols {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 1.5rem 2.25rem;
-  margin-bottom: 1.75rem;
-}
-
-.sf-col-title {
-  font-family: var(--titleFont);
-  font-size: 1.1rem;
-  letter-spacing: 0.02em;
-  color: var(--dark);
-  margin-bottom: 0.7rem;
-}
-
 .sf-links {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 0 14px;
+  gap: 0 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
   font-size: 13px;
 
+  li {
+    margin: 0;
+  }
+
   a {
-    color: var(--gray);
+    display: inline-block;
+    padding: 6px 0;
+    color: var(--darkgray);
     text-decoration: none;
 
     &:hover {
+      color: var(--secondary);
       text-decoration: underline;
-      text-underline-offset: 3px;
+      text-underline-offset: 4px;
+    }
+
+    @media all and (max-width: 800px) {
+      padding: 14px 0;
     }
   }
 }
 
-.sf-text {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.7;
-  color: var(--darkgray);
+// 장식 화살표(외부 링크 표지) — 텍스트 대비 대상이 아니다.
+.sf-ext::after {
+  content: "\2197";
+  margin-left: 3px;
+  font-size: 0.85em;
+  color: var(--gray);
 }
 
-.sf-fine {
+.sf-bottom {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  font-size: 13px;
+  gap: 4px 24px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dotted var(--lightgray);
+  font-size: 12px;
   color: var(--gray);
-
-  > span + span {
-    font-family: var(--codeFont);
-    font-size: 11px;
-    letter-spacing: 0.04em;
-  }
 }

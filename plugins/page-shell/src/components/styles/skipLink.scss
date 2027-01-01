@@ -1,0 +1,23 @@
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 100;
+  padding: 0.5rem 0.75rem;
+  background: var(--light);
+  color: var(--secondary);
+  border: 1px solid var(--secondary);
+  border-radius: 4px;
+  font-family: var(--headerFont);
+  font-size: 0.875rem;
+  font-weight: 700;
+
+  &:focus {
+    top: 0.5rem;
+  }
+}
+
+// 건너뛰기가 포커스를 옮기는 본문 프레임만 윤곽선을 끈다.
+main#main:focus {
+  outline: none;
+}

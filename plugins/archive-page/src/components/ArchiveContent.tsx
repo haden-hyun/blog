@@ -56,6 +56,21 @@ export default (() => {
         <p class="archive-page-sub">
           {entries.length} notes · {years.length} years
         </p>
+        {/* 연도 칩 — Topics의 `.tp-jump` 부품(topics-page scss)을 재사용한다. */}
+        <div class="topics-index archive-page-chips">
+          <nav class="tp-jump" aria-label="연도 바로가기">
+            <ul>
+              {years.map((year) => (
+                <li>
+                  <a href={`#y${year}`} data-no-popover="true">
+                    {year}
+                    <span class="tp-jump-count">{byYear.get(year)!.length}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
         <section class="archive-page-year archive-page-popular" data-notes={JSON.stringify(notes)} hidden>
           <h2>
             Popular <span class="archive-page-h2-sub">last 30 days</span>
@@ -64,7 +79,7 @@ export default (() => {
         </section>
         {years.map((year) => (
           <section class="archive-page-year">
-            <h2>{year}</h2>
+            <h2 id={`y${year}`}>{year}</h2>
             <div class="archive-page-rows">
               {byYear.get(year)!.map(({ f, created, revised }) => {
                 return (

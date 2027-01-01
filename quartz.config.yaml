@@ -55,9 +55,9 @@ configuration:
       darkMode:
         light: "#0e1420" # bg · 잉크 네이비 (Blue Giant #0c0c24 계열)
         lightgray: "#1e2836" # border
-        gray: "#7f8b9c" # meta
-        darkgray: "#bcc9d9" # body
-        dark: "#e9eff7" # heading
+        gray: "#968f84" # meta
+        darkgray: "#cdc6b8" # body
+        dark: "#f2ecdf" # heading
         secondary: "#6fb2e0" # accent
         tertiary: "#9dcdec" # accent hover
         highlight: rgba(111,178,224,0.15)
@@ -114,6 +114,11 @@ plugins:
   - source: github:quartz-community/github-flavored-markdown
     enabled: true
     order: 40
+  # 본문에 h1이 있는 노트만 헤딩 태그를 한 단 내린다(h1→h2). TOC는 마크다운 단계에서 이미 계산돼 영향이 없다.
+  - source: ./plugins/heading-demote
+    enabled: true
+    options: {}
+    order: 95
   - source: ./plugins/image-layouts
     enabled: true
     # ```image-layout 코드펜스 → 그리드/메이슨리/캐러셀.
@@ -145,6 +150,8 @@ plugins:
     order: 50
     options:
       maxDepth: 2
+      # 항목이 3개 이하면 우측 TOC를 그리지 않는다.
+      minEntries: 3
     layout:
       position: right
       # 우측 사이드바는 priority 오름차순 배치. toc를 최상단에 둔다.
@@ -197,7 +204,7 @@ plugins:
     options: {}
     order: 45
   - source: github:quartz-community/encrypted-pages
-    enabled: true
+    enabled: false
     options:
       iterations: 600000
       passwordField: password
@@ -215,7 +222,8 @@ plugins:
     enabled: true
     options:
       enableSiteMap: true
-      enableRSS: true
+      # RSS는 로컬 note-rss가 노트만 내보낸다(여기 RSS는 폴더 페이지가 섞인다).
+      enableRSS: false
   - source: github:quartz-community/favicon
     enabled: true
   - source: github:quartz-community/og-image
@@ -223,7 +231,7 @@ plugins:
   - source: github:quartz-community/cname
     enabled: true
   - source: github:quartz-community/canvas-page
-    enabled: true
+    enabled: false
   - source: github:quartz-community/content-page
     enabled: true
   # ./plugins/folder-listing으로 대체됨.
@@ -248,6 +256,8 @@ plugins:
         obsidian-quartz-blog: "Obsidian과 Quartz로 블로그 만들기"
         statistics-basics: "통계학 기초"
         docker-basics: "Airflow를 위한 Docker 기초"
+      # 시리즈 소개 한 줄(/topics 시리즈 행 `.tp-desc`). 키는 seriesTitles와 같다. 값이 없으면 소개 칸을 그리지 않는다.
+      seriesIntros: &seriesIntros {}
   # ./plugins/tag-listing으로 대체됨. 주의: folder-page와 같은 이유로 둘을 함께 켜지 말 것.
   - source: github:quartz-community/tag-page
     enabled: false
@@ -259,6 +269,7 @@ plugins:
     # /topics 가상 페이지 = 주제 색인(토픽 섹션 · 시리즈 행 · 1단 폴더 행). 폴더명은 folder-listing이 심은 trie에서 읽는다.
     options:
       seriesTitles: *seriesTitles
+      seriesIntros: *seriesIntros
   - source: ./plugins/archive-page
     enabled: true
     # /archive 가상 페이지, topics-page와 동일한 패턴.
@@ -273,8 +284,6 @@ plugins:
     # 좌측 CATALOG — 전체 트리 대신 현재 노트의 형제 노트만.
     options:
       title: "CATALOG"
-      moreHref: "topics"
-      moreLabel: "← All topics"
       # 현재 노트 앞뒤 2편 창. 창 밖은 폴더 페이지 링크로.
       radius: 2
     order: 15
@@ -286,14 +295,14 @@ plugins:
       condition: not-index
   - source: ./plugins/topic-graph
     enabled: true
-    # 좌측 CATALOG 아래 주제 그래프(폴더 클러스터, 빌드 타임 SVG).
+    # 우측 TOC 아래 주제 그래프(폴더 클러스터, 빌드 타임 SVG).
     options:
       title: "GRAPH"
       folderTitles: *folderTitles
     order: 15
     layout:
-      position: left
-      priority: 60
+      position: right
+      priority: 20
       display: desktop-only
       condition: not-index
   # ⌘G 전역 그래프 모달만 쓴다. 사이드바 로컬 그래프는 topic-graph 스크립트가 걷어 내고 custom.scss가 숨긴다.
@@ -323,20 +332,24 @@ plugins:
       condition: not-index
   - source: ./plugins/global-nav
     enabled: true
-    # Home|Topics|Archive 내비. topbar 포지션 = PageTitle과 같은 줄.
-    options: {}
+    # Home|Topics|Archive(+About) 내비. topbar 포지션 = PageTitle과 같은 줄. About 원고 전에는 aboutReady: false로 숨긴다.
+    options:
+      aboutReady: false
     order: 15
     layout:
       position: topbar
       priority: 11
   - source: ./plugins/home-hero
     enabled: true
-    # 홈 히어로(가운데 정렬: 헤드라인 글자마다 음표 + 기울어진 회전 색소폰 + 이름·설명·링크·메타). 홈 전용(컴포넌트 내부 slug 가드), priority 1 = 최상단.
+    # 홈 히어로(굵은 줄 인쇄 띠 안에 가운데 정렬: 헤드라인 글자마다 음표 + 기울어진 회전 색소폰 + 소개 한 줄 + 링크 칩). 홈 전용(컴포넌트 내부 slug 가드), priority 1 = 최상단.
     # 주의: headline 글자 수(공백 제외)는 10이어야 악보를 그린다(plugins/home-hero/src/components/sax.ts HERO_NOTES). 아니면 제목만 렌더하고 빌드 경고.
     # 설명글은 summary-description의 fallbackDescriptions.index(홈 meta description)를 그대로 쓴다.
     options:
       headline: "Blue Notes."
       author: "Haejun Hyun"
+      # About 원고 전에는 링크를 만들되 숨긴다. 원고가 생기면 aboutReady: true.
+      aboutHref: "about"
+      aboutReady: false
       links:
         - label: "GitHub"
           href: "https://github.com/haden-hyun"
@@ -348,7 +361,7 @@ plugins:
       priority: 1
   - source: ./plugins/featured-notes
     enabled: true
-    # Featured. 홈 전용, priority 2 = 히어로 아래 전폭. 커버 띠 1 + 3단 칼럼.
+    # Featured. 홈 전용, priority 2 = 히어로 아래 8칸(Index 4칸과 8:4 격자). 리드 1 + 괘선 행.
     # slugs가 유일한 지정 수단이다 — 쓴 순서가 표시 순서(번호).
     # 직접 지정한 슬러그는 Recent Notes와 겹쳐도 싣는다. 부족분은 Recent에 없는 노트를 토픽 라운드로빈으로 채운다.
     # 못 찾았거나 중복·초과인 슬러그는 빌드 로그에 경고.
@@ -366,13 +379,14 @@ plugins:
       priority: 2
   - source: ./plugins/topic-grid
     enabled: true
-    # Topics. 홈 전용, priority 4 = Recent Notes 우측 단.
+    # Index(토픽 + 시리즈 4줄). 홈 전용, priority 3 = Featured 우측 4칸.
     options:
       showHeader: true
+      seriesTitles: *seriesTitles
     order: 15
     layout:
       position: beforeBody
-      priority: 4
+      priority: 3
   - source: github:quartz-community/article-title
     enabled: true
     layout:
@@ -397,8 +411,17 @@ plugins:
       priority: 30
       display: mobile-only
       condition: not-index
+  # 로고는 제목 요소(h2)가 아니어야 해서 page-shell이 대신한다(본문 건너뛰기 링크가 앞에 붙는다).
   - source: github:quartz-community/page-title
+    enabled: false
+    layout:
+      position: topbar
+      priority: 10
+  - source: ./plugins/page-shell
     enabled: true
+    # 상단 바 맨 앞: 본문 건너뛰기 링크 + 로고. `main` 프레임(byPageType.content.template)도 이 플러그인이 낸다.
+    options: {}
+    order: 15
     layout:
       position: topbar
       priority: 10
@@ -457,7 +480,7 @@ plugins:
       priority: 15
       display: mobile-only
   - source: github:quartz-community/bases-page
-    enabled: true
+    enabled: false
     options: {}
     order: 50
   - source: github:quartz-community/note-properties
@@ -485,7 +508,7 @@ plugins:
     options:
       theme: default
   - source: github:quartz-community/obsidian-plugin-excalidraw
-    enabled: true
+    enabled: false
     options:
       enableInteraction: true
       darkMode: auto
@@ -520,7 +543,7 @@ plugins:
       priority: 13
   - source: ./plugins/recent-notes-index
     enabled: true
-    # 홈 Recent Notes. priority 3 = Featured 아래, TOPICS와 2단. 같은 날짜·폴더 3편 이상은 한 행으로 묶인다.
+    # 홈 Recent Notes. priority 4 = 맨 아래 전폭, 작성일 순 6행. 같은 날짜·폴더 3편 이상은 한 행으로 묶인다.
     options:
       title: "Recent Notes"
       limit: 6
@@ -532,7 +555,7 @@ plugins:
     order: 15
     layout:
       position: beforeBody
-      priority: 3
+      priority: 4
   - source: ./plugins/prev-next
     # series-nav로 대체 — 같은 폴더 날짜순 대신 시리즈 노트에서만 이전·다음 편을 보인다.
     enabled: false
@@ -566,6 +589,15 @@ plugins:
     layout:
       position: afterBody
       priority: 30
+  - source: ./plugins/note-contents
+    enabled: true
+    # 1200px 이하 접힌 목차 `Contents (N)` + 그래프 칩. 우측 TOC와 같은 데이터·조건(fileData.toc). priority 40 = 시리즈 상자(35) 다음.
+    options: {}
+    order: 15
+    layout:
+      position: beforeBody
+      priority: 40
+      condition: not-index
   - source: ./plugins/series-roadmap
     enabled: true
     # ```series-roadmap 펜스 → 0편(없으면 1편 들어가며) 본문의 시리즈 로드맵.
@@ -573,13 +605,15 @@ plugins:
       seriesTitles: *seriesTitles
     order: 57
   - source: ./plugins/related-notes
-    enabled: false
-    # 노트 하단 Related(링크 > 같은 시리즈 > 개념 태그 순위) — 비활성. 글 끝 Backlinks는 별개 컴포넌트라 그대로 동작한다.
-    options: {}
+    enabled: true
+    # 글 끝 이어 읽기 `More in <폴더>` — 같은 폴더의 가까운 작성일 글 3행(같은 시리즈·Backlinks 제외, 모자라면 상위 폴더로 넓힘).
+    # priority 35 = 시리즈 페이저(30) 다음, Backlinks(40) 앞.
+    options:
+      folderTitles: *folderTitles
     order: 15
     layout:
       position: afterBody
-      priority: 45
+      priority: 35
   - source: ./plugins/reading-progress
     enabled: true
     options: {}
@@ -601,6 +635,11 @@ plugins:
     layout:
       position: afterBody
       priority: 20
+  - source: ./plugins/note-rss
+    enabled: true
+    options:
+      limit: 30
+      slug: index
   - source: ./plugins/goatcounter-tracking
     enabled: true
     options:
@@ -612,11 +651,15 @@ plugins:
     order: 90
   - source: ./plugins/footer
     enabled: true
-    # 콜로폰 푸터(전 페이지 공통) — 저작권 + 제작 정보 한 줄. 링크는 상단바·히어로와 중복이라 두지 않는다.
+    # 콜로폰 푸터(전 페이지 공통) — 위 줄: 레이블 이름 + 외부 링크(↗)·RSS, 아래 줄: 저작권 + 제작.
     options:
-      columns: []
-      brand: "© 2026 Haejun Hyun"
-      meta: "BUILT WITH OBSIDIAN + QUARTZ"
+      links:
+        - label: "GitHub"
+          href: "https://github.com/haden-hyun"
+        - label: "LinkedIn"
+          href: "https://www.linkedin.com/in/haejun-hyun-332b76243/"
+      copyright: "© 2026 Haejun Hyun"
+      built: "Built with Obsidian + Quartz"
     order: 50
 layout:
   groups:
@@ -626,19 +669,23 @@ layout:
       gap: 0.5rem
   byPageType:
     "404":
+      template: notfound
       positions:
         beforeBody: []
         left: []
         right: []
-        topbar: []
-    content: {}
+    # 본문 단을 `main` 랜드마크로 내는 프레임(page-shell).
+    content:
+      template: main
     folder:
+      template: main
       exclude:
         - reader-mode
         - comments
       positions:
         right: []
     tag:
+      template: main
       exclude:
         - reader-mode
         - comments
@@ -648,12 +695,14 @@ layout:
     bases: {}
     # topics/archive 가상 페이지 — folder/tag와 동일하게 우측 사이드바를 비우고 댓글을 뺀다.
     topics:
+      template: main
       exclude:
         - reader-mode
         - comments
       positions:
         right: []
     archive:
+      template: main
       exclude:
         - reader-mode
         - comments

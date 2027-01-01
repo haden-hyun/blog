@@ -9,7 +9,7 @@ import type {
   QuartzComponentProps,
   QuartzPluginData,
 } from "@quartz-community/types"
-import { readingMinutes } from "../../../_shared/noteMeta"
+import { getNoteDates, readingMinutes } from "../../../_shared/noteMeta"
 import { buildRecentRows, byListDateDesc, isListedNote, topicName } from "../../../_shared/notes"
 import { resolveRelative } from "../../../_shared/path"
 import { getSeriesEntries, seriesOf } from "../../../_shared/series"
@@ -19,12 +19,16 @@ const MAX_SLOTS = 4
 
 type FileData = QuartzPluginData & Record<string, unknown>
 
-/** Recent Notes 표에 나오는 노트 슬러그 — 묶음 행의 구성원 포함. */
+const createdOf = (f: FileData) => getNoteDates(f).created
+const byCreatedDesc = (a: FileData, b: FileData) =>
+  (createdOf(b)?.getTime() ?? 0) - (createdOf(a)?.getTime() ?? 0)
+
+/** Recent Notes 표에 나오는 노트 슬러그(작성일 순) — 묶음 행의 구성원 포함. */
 function getRecentSlugs(files: FileData[], limit: number): Set<string> {
   const sorted = files
     .filter((f) => (f.frontmatter as { title?: string } | undefined)?.title)
-    .sort(byListDateDesc)
-  const rows = buildRecentRows(sorted, limit)
+    .sort(byCreatedDesc)
+  const rows = buildRecentRows(sorted, limit, createdOf)
   return new Set(rows.flatMap((r) => (r.kind === "note" ? [r.file] : r.files)).map((f) => f.slug as string))
 }
 

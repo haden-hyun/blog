@@ -11,23 +11,17 @@ import { resolveRelative } from "../../../_shared/path"
 import style from "./styles/noteCatalog.scss"
 import { isListedNote, isRealNote } from "../../../_shared/notes"
 import { groupBySeries, seriesLabel } from "../../../_shared/series"
-import { topicAnchor } from "../../../_shared/topics"
 
 type CatalogPluginData = QuartzPluginData & Record<string, unknown>
 
 export interface NoteCatalogOptions {
   title: string
-  /** Topics 페이지면 현재 토픽 섹션 앵커(`#topic-<key>`)를 붙인다. */
-  moreHref: string
-  moreLabel: string
   /** 현재 노트 앞뒤로 보일 편 수. 폴더 처음·끝에선 반대쪽을 더 보여 2·radius+1행을 채운다. */
   radius: number
 }
 
 const defaultOptions: NoteCatalogOptions = {
   title: "CATALOG",
-  moreHref: "topics",
-  moreLabel: "← All topics",
   radius: 2,
 }
 
@@ -53,7 +47,8 @@ export default ((userOpts?: Partial<NoteCatalogOptions>) => {
       )
     const siblings = groupBySeries(sorted).flatMap((g) => g.items)
 
-    if (siblings.length === 0) return <></>
+    // 폴더에 혼자인 노트는 그리지 않는다.
+    if (siblings.length <= 1) return <></>
 
     const at = siblings.findIndex((f) => f.slug === currentSlug)
     const size = Math.min(siblings.length, 2 * opts.radius + 1)
@@ -92,14 +87,6 @@ export default ((userOpts?: Partial<NoteCatalogOptions>) => {
             All {siblings.length} notes →
           </a>
         )}
-        <a
-          class="note-catalog-more"
-          href={`${resolveRelative(currentSlug, opts.moreHref)}${
-            opts.moreHref === "topics" ? `#${topicAnchor(currentSlug.split("/")[0]!)}` : ""
-          }`}
-        >
-          {opts.moreLabel}
-        </a>
       </nav>
     )
   }

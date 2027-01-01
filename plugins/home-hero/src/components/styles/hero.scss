@@ -5,12 +5,11 @@ $settle: var(--ease-settle, cubic-bezier(0.32, 0.72, 0, 1));
 
 .home-hero {
   container-type: inline-size;
-  padding: 40px 0 64px;
+  margin: 0 0 20px;
+  padding: 12px 0 13px;
+  border-top: 6px solid var(--secondary);
+  border-bottom: 1px solid var(--secondary);
   text-align: center;
-
-  @media all and (max-width: 899px) {
-    padding: 8px 0 40px;
-  }
 }
 
 .hero-title {
@@ -139,32 +138,41 @@ $settle: var(--ease-settle, cubic-bezier(0.32, 0.72, 0, 1));
   }
 }
 
-.hero-author {
-  margin: 14px 0 0;
-  font-family: var(--headerFont);
-  font-size: 1.05rem;
-  font-weight: 700;
-  color: var(--darkgray);
-
-  @media all and (max-width: 800px) {
-    margin-top: 10px;
-    font-size: 1rem;
-  }
-}
-
-.hero-description {
-  margin: 22px auto 0;
-  max-width: 29em;
+.hero-intro {
+  margin: 12px 0 0;
   font-family: var(--headerFont);
   font-size: 17px;
-  line-height: 1.85;
+  line-height: 1.8;
   color: var(--darkgray);
   word-break: keep-all;
 
-  @media all and (max-width: 800px) {
-    margin-top: 18px;
+  b {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--dark);
+  }
+
+  @media all and (max-width: 799px) {
     font-size: 16px;
-    line-height: 1.8;
+  }
+}
+
+.hero-about {
+  margin-left: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--secondary);
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  // About 원고 전에는 숨긴다(aboutReady 옵션).
+  &.is-pending {
+    display: none;
   }
 }
 
@@ -174,7 +182,7 @@ $settle: var(--ease-settle, cubic-bezier(0.32, 0.72, 0, 1));
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin: 24px 0 0;
+  margin: 14px 0 0;
 
   a {
     display: inline-flex;
@@ -201,35 +209,6 @@ $settle: var(--ease-settle, cubic-bezier(0.32, 0.72, 0, 1));
       min-height: 44px;
     }
   }
-
-  @media all and (max-width: 800px) {
-    margin-top: 16px;
-  }
-}
-
-.hero-meta {
-  margin: 12px 0 0;
-  font-family: var(--codeFont);
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  color: var(--gray);
-  font-variant-numeric: tabular-nums;
-
-  @media all and (max-width: 800px) {
-    margin-top: 4px;
-    font-size: 11.5px;
-  }
-}
-
-// 방문 수가 "-" → 숫자로 바뀌어도 줄 폭이 변하지 않게.
-.hero-num {
-  display: inline-block;
-  min-width: 1ch;
-}
-
-.hero-num-total {
-  min-width: 3ch;
-  text-align: right;
 }
 
 // 첫 진입 연출 — 세션당 1회(data-hero-swept), 모션 감소 설정이면 생략. 투명도 없이 8px 이동 + visibility만 쓴다.

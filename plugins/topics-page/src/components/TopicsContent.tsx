@@ -1,4 +1,4 @@
-// /topics 본문 — 토픽마다 섹션 라벨 + 시리즈 행 + 직속 노트 행 + 1단 폴더 행(폴더 페이지 §4.16 문법).
+// /topics 본문 — 토픽마다 섹션 라벨(이름 = 주제 폴더 링크) + 시리즈 행 + 직속 노트 행 + 1단 폴더 행(폴더 페이지 §4.16 문법).
 // - 수치는 전부 allFiles 런타임 집계(_shared/topicIndex), 토픽 표는 `_shared/topics.ts` 하나
 // - 폴더명은 folder-listing이 심은 ctx.trie에서 읽는다
 import type {
@@ -18,6 +18,8 @@ import { episodeLabel } from "../../../_shared/series"
 export interface TopicsContentOptions {
   /** 시리즈 키 → 표시명. quartz.config.yaml의 `&seriesTitles` 앵커를 받는다. */
   seriesTitles: Record<string, string>
+  /** 시리즈 키 → 소개 한 줄. 값이 없는 시리즈는 소개 칸을 그리지 않는다. */
+  seriesIntros: Record<string, string>
 }
 
 type FileData = QuartzPluginData & Record<string, unknown>
@@ -32,7 +34,7 @@ function Ymd({ date }: { date?: Date }) {
   )
 }
 
-function SeriesRow(props: { series: TopicSeries; title: string; slug: string }) {
+function SeriesRow(props: { series: TopicSeries; title: string; intro?: string; slug: string }) {
   const first = props.series.entries[0]!
   return (
     <li>
@@ -40,9 +42,7 @@ function SeriesRow(props: { series: TopicSeries; title: string; slug: string }) 
         <span class="tp-kind">시리즈 · {props.series.entries.length}편</span>
         <span class="tp-title">{props.title}</span>
         <span class="tp-end tp-go">{episodeLabel(first.index)}부터 →</span>
-        <span class="tp-desc">
-          {episodeLabel(first.index)} {first.title}
-        </span>
+        {props.intro && <span class="tp-desc">{props.intro}</span>}
       </a>
     </li>
   )
@@ -85,6 +85,7 @@ function NoteRow(props: { file: FileData; slug: string }) {
 
 export default ((opts?: Partial<TopicsContentOptions>) => {
   const seriesTitles = opts?.seriesTitles ?? {}
+  const seriesIntros = opts?.seriesIntros ?? {}
 
   const TopicsContent: QuartzComponent = ({ ctx, fileData, allFiles, displayClass }: QuartzComponentProps) => {
     const slug = (fileData.slug as string) ?? "topics"
@@ -118,20 +119,16 @@ export default ((opts?: Partial<TopicsContentOptions>) => {
         {topics.map((t) => (
           <section class="tp-section" aria-labelledby={topicAnchor(t.key)}>
             <div class="tp-label">
-              <h2 id={topicAnchor(t.key)}>{t.label}</h2>
+              <h2 id={topicAnchor(t.key)}>
+                <a href={resolveRelative(slug, `${t.key}/index`)} data-no-popover="true">
+                  {t.label}
+                </a>
+              </h2>
               <span class="tp-count">{plural(t.count, "note")}</span>
-              <a
-                class="tp-open"
-                href={resolveRelative(slug, `${t.key}/index`)}
-                aria-label={`${t.label} 주제 열기`}
-                data-no-popover="true"
-              >
-                <span class="tp-open-word">주제&nbsp;</span>열기 →
-              </a>
             </div>
             <ul class="tp-rows">
               {t.series.map((s) => (
-                <SeriesRow series={s} title={seriesTitles[s.key] ?? s.key} slug={slug} />
+                <SeriesRow series={s} title={seriesTitles[s.key] ?? s.key} intro={seriesIntros[s.key]?.trim()} slug={slug} />
               ))}
               {t.direct.map((f) => (
                 <NoteRow file={f} slug={slug} />

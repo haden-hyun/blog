@@ -1,129 +1,98 @@
-// Topics — 이름 · 점선 리더 · 노트 수 · 쉐브론. 카드 없음. 홈에서 FEATURED 우측 단(배치는 featured-notes가 정한다).
+// Index — 이름 · 점선 리더 · 노트 수 한 줄 36. 카드·쉐브론 없음. 홈에서 Featured 우측 4칸(배치는 featured-notes가 정한다).
 // 주의: 섹션 라벨 규칙은 recent-notes-index·featured-notes와 같은 값으로 유지할 것.
-
-// 입체감: 각 항목이 한 장씩 떠 있는 타일(island 면 + 1px 보더 + 아주 옅은 그림자). 위치를 옮기는 호버는 쓰지 않는다.
-// 주의: 타일 면 위에서도 --gray 메타가 눌림 상태까지 AA(라이트 4.73 / 다크 4.54)다 — 면을 더 진하게 하지 말 것(§3.1). 세 섹션 플러그인에 같은 값으로 둔다.
-@mixin tile {
-  background-color: color-mix(in srgb, var(--lightgray) 18%, var(--light));
-  border: 1px solid var(--lightgray);
-  border-radius: 10px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    0 1px 2px rgba(20, 29, 40, 0.07),
-    0 8px 18px -10px rgba(20, 29, 40, 0.14);
-
-  :root[saved-theme="dark"] & {
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.05),
-      0 8px 18px -10px rgba(0, 0, 0, 0.55);
-  }
-}
 
 .topic-grid-section {
   margin: 0;
-  padding: 0 0 80px;
-
-  @media all and (max-width: 800px) {
-    padding-bottom: 48px;
-  }
+  padding: 0;
 }
 
 .topic-grid-label {
-  // 옆 단 Recent Notes 헤더(제목 + 링크 터치 영역 37px)와 구분선 높이를 맞춘다.
   display: flex;
-  align-items: center;
-  min-height: 37px;
+  align-items: baseline;
+  gap: 10px;
   margin: 0;
-  padding: 0 0 14px;
+  padding: 0 0 8px;
   border: none;
   border-bottom: 1px solid var(--lightgray);
-  font-family: var(--headerFont);
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: 0;
+  font-family: var(--titleFont);
+  font-size: 1.05rem;
+  font-weight: 400;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
   color: var(--secondary);
+}
 
-  @media all and (max-width: 800px) {
-    padding-bottom: 10px;
+.topic-series-label {
+  margin: 10px 0 0;
+  font-family: var(--titleFont);
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--gray);
+}
+
+.topic-index {
+  display: block;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+
+  li {
+    display: block;
+    margin: 0;
   }
 }
 
-// 데스크톱은 남는 높이를 행이 나눠 갖는다 — 행 최소 72px, 하단은 옆 단 Recent와 맞는다(featured.scss).
-.topic-index {
-  list-style: none;
-  grid-auto-rows: minmax(72px, auto);
-  gap: 10px;
-  margin: 0;
-  padding: 14px 0 0;
-
-  li {
-    display: flex;
-    margin: 0;
-    overflow: hidden;
-    @include tile;
-  }
-
-  @media (hover: hover) {
-    li:has(> .topic-entry:hover) {
-      border-color: color-mix(in srgb, var(--secondary) 45%, var(--lightgray));
-    }
-  }
+.topic-series {
+  margin-top: 0;
 }
 
 .topic-entry {
-  flex: 1;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 14px 18px;
-  min-height: 72px;
+  gap: 8px;
+  height: 36px;
+  padding: 0;
   box-sizing: border-box;
   color: inherit;
   text-decoration: none;
-  transition: background-color var(--dur-fast) var(--ease);
 
   @media (hover: hover) {
-    &:hover {
-      background: rgba(var(--accent-rgb), 0.06);
-    }
-
-    &:hover .topic-entry-name,
-    &:hover .topic-entry-chev {
+    &:hover .topic-entry-name {
       color: var(--secondary);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
     }
-  }
-
-  &:active {
-    background: rgba(var(--accent-rgb), 0.08);
-    transition-duration: 60ms;
-    transition-timing-function: var(--ease-press);
   }
 
   &:focus-visible {
     outline-offset: -2px;
   }
+
+  @media all and (max-width: 799px) {
+    height: 44px;
+  }
 }
 
 .topic-entry-name {
+  min-width: 0;
+  overflow: hidden;
   font-family: var(--headerFont);
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
   color: var(--dark);
-  transition: color var(--dur-fast) var(--ease);
-
-  // 토픽 부제(대표 기술) — 이름 아래 한 줄.
-  small {
-    display: block;
-    margin-top: 0.1rem;
-    font-family: var(--bodyFont);
-    font-size: 0.78rem;
-    font-weight: 400;
-    color: var(--gray);
-  }
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 // 리더는 글리프가 아니라 테두리로 그린다 — 텍스트 대비 규칙 밖의 순수 장식.
 .topic-entry-leader {
   flex: 1;
+  align-self: center;
   min-width: 1rem;
   border-bottom: 1px dotted var(--lightgray);
 }
@@ -131,21 +100,16 @@
 .topic-entry-count {
   font-family: var(--codeFont);
   font-size: 12px;
+  line-height: 1.5;
   color: var(--darkgray);
   font-variant-numeric: tabular-nums;
 }
 
-// 이동 단서 — 하위로 들어가는 행의 표준 표지. 비텍스트라 대비 3.0이면 된다.
-.topic-entry-chev {
-  flex: none;
-  width: 14px;
-  height: 14px;
+// 머리 옆 규모(`N notes · N topics`).
+.topic-grid-sub {
+  font-family: var(--bodyFont);
+  font-size: 0.72rem;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--gray);
-  transition: color var(--dur-fast) var(--ease);
-
-  svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
 }

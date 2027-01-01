@@ -1,23 +1,21 @@
 import { QuartzComponent } from '@quartz-community/types';
 
 /**
- * 콜로폰 푸터 — 업스트림 footer(문구 옵션 없음)를 대체한다.
- * - 열(링크 목록 또는 문단) + 하단 한 줄(brand · meta). 이미지 없음
+ * 콜로폰 푸터 — 위 줄: 레이블 이름(도장) + 소셜 링크·RSS, 아래 줄: 저작권 + 제작. 외부 링크만 ↗.
+ * 주의: 404 HTML은 깊이와 무관해 상대 주소가 404로 간다 — 슬러그 `404`면 `/`로 시작하는 주소를 낸다.
  */
-interface FooterColumn {
-    title: string;
-    /** 표시 텍스트 → 링크 */
-    links?: Record<string, string>;
-    /** 링크 대신 문단 */
-    text?: string;
+interface FooterLink {
+    label: string;
+    href: string;
 }
 interface FooterOptions {
-    columns: FooterColumn[];
-    /** 하단 줄 왼쪽 */
-    brand?: string;
-    /** 하단 줄 오른쪽 저작권 */
-    meta?: string;
+    /** 외부 링크(↗) */
+    links: FooterLink[];
+    /** 아래 줄 왼쪽: 저작권 */
+    copyright?: string;
+    /** 아래 줄 오른쪽: 제작 정보 */
+    built?: string;
 }
-declare const _default: (opts?: FooterOptions) => QuartzComponent;
+declare const _default: (opts?: Partial<FooterOptions>) => QuartzComponent;
 
 export { type FooterOptions as F, _default as Footer };

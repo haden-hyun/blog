@@ -1,0 +1,1 @@
+document.addEventListener("nav",()=>{let t=document.querySelector(".skip-link");if(!t)return;let n=r=>{let e=document.getElementById("main")??document.querySelector("#quartz-body > .center");e&&(r.preventDefault(),e.hasAttribute("tabindex")||(e.tabIndex=-1),e.focus())};t.addEventListener("click",n),window.addCleanup(()=>t.removeEventListener("click",n))});

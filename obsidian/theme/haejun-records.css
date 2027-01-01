@@ -46,9 +46,9 @@
 .theme-dark {
   --hr-light: #0e1420;
   --hr-lightgray: #1e2836;
-  --hr-gray: #7f8b9c;
-  --hr-darkgray: #bcc9d9;
-  --hr-dark: #e9eff7;
+  --hr-gray: #968f84;
+  --hr-darkgray: #cdc6b8;
+  --hr-dark: #f2ecdf;
   --hr-secondary: #6fb2e0;
   --hr-tertiary: #9dcdec;
   --hr-highlight: rgba(111, 178, 224, 0.15);
@@ -61,7 +61,7 @@
   --hr-syn-alert: #f08498;
   --hr-syn-name: #dda2c8;
   --hr-syn-lit: #9ecbee;
-  --hr-syn-ink: #e9eff7;
+  --hr-syn-ink: #f2ecdf;
   --hr-code-bg: #141b28;
   --hr-code-chip-bg: #1c2535;
   --hr-code-chip-border: #2a3446;
@@ -93,8 +93,8 @@ body {
   --background-modifier-border: var(--hr-lightgray);
   --text-normal: var(--hr-darkgray);
   --text-muted: var(--hr-gray);
-  --h1-color: var(--hr-dark);
-  --h2-color: var(--hr-secondary);
+  --h1-color: var(--hr-secondary);
+  --h2-color: var(--hr-dark);
   --h3-color: var(--hr-dark);
   --h4-color: var(--hr-dark);
   --h5-color: var(--hr-dark);
@@ -146,14 +146,14 @@ body {
   --h5-font: var(--hr-font-header);
   --h6-font: var(--hr-font-header);
   /* h4~h6 = base.scss `font-weight: revert`(UA bold) */
-  --h1-weight: 800;
+  --h1-weight: 700;
   --h2-weight: 700;
   --h3-weight: 700;
   --h4-weight: 700;
   --h5-weight: 700;
   --h6-weight: 700;
-  /* 자간은 h1만 음수 — 작은 헤딩을 조이면 Hahmlet 한글 자소가 붙는다 */
-  --h1-letter-spacing: -0.02em;
+  /* 자간은 0 — 작은 헤딩을 조이면 Hahmlet 한글 자소가 붙는다(사이트 제목 h1만 음수, 본문엔 없다) */
+  --h1-letter-spacing: 0;
   --h2-letter-spacing: 0;
   --h3-letter-spacing: 0;
   --h4-letter-spacing: 0;
@@ -179,11 +179,12 @@ body {
   --link-weight: 600;
 }
 
-/* 제목 크기 — 사이트 h1 28 / h2 22 / h3 19px. 주의: px라 글꼴 크기 설정과 무관하게 사이트와 같은 절대 크기다 */
+/* 제목 크기 — 원고의 `#`은 빌드 때 한 단 내려오므로(heading-demote) 사이트의 h2 22 / h3 19 / h4 17px에 맞춘다.
+   주의: px라 글꼴 크기 설정과 무관하게 사이트와 같은 절대 크기다 */
 body {
-  --h1-size: 28px;
-  --h2-size: 22px;
-  --h3-size: 19px;
+  --h1-size: 22px;
+  --h2-size: 19px;
+  --h3-size: 17px;
 }
 
 /* 링크 밑줄 — 사이트 article a: 항상 1px 밑줄(offset .22em). hover 2px 전환은 범위 밖.

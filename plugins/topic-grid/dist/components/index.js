@@ -1,39 +1,3 @@
-// ../_shared/path.ts
-function endsWith(s2, suffix) {
-  return s2 === suffix || s2.endsWith("/" + suffix);
-}
-function trimSuffix(s2, suffix) {
-  return endsWith(s2, suffix) ? s2.slice(0, -suffix.length) : s2;
-}
-function stripSlashes(s2, onlyStripPrefix) {
-  if (s2.startsWith("/")) s2 = s2.substring(1);
-  if (!onlyStripPrefix && s2.endsWith("/")) s2 = s2.slice(0, -1);
-  return s2;
-}
-function simplifySlug(fp) {
-  const res = stripSlashes(trimSuffix(fp, "index"), true);
-  return res.length === 0 ? "/" : res;
-}
-function joinSegments(...args) {
-  if (args.length === 0) return "";
-  let joined = args.filter((segment) => segment !== "" && segment !== "/").map((segment) => stripSlashes(segment)).join("/");
-  const first = args[0];
-  const last = args[args.length - 1];
-  if (first?.startsWith("/")) joined = "/" + joined;
-  if (last?.endsWith("/")) joined = joined + "/";
-  return joined;
-}
-function pathToRoot(slug) {
-  const rootPath = slug.split("/").filter((x2) => x2 !== "").slice(0, -1).map(() => "..").join("/");
-  return rootPath.length === 0 ? "." : rootPath;
-}
-function resolveRelative(current, target) {
-  return joinSegments(pathToRoot(current), simplifySlug(target));
-}
-
-// src/components/styles/topicGrid.scss
-var topicGrid_default = ".topic-grid-section {\n  margin: 0;\n  padding: 0 0 80px;\n}\n@media all and (max-width: 800px) {\n  .topic-grid-section {\n    padding-bottom: 48px;\n  }\n}\n\n.topic-grid-label {\n  display: flex;\n  align-items: center;\n  min-height: 37px;\n  margin: 0;\n  padding: 0 0 14px;\n  border: none;\n  border-bottom: 1px solid var(--lightgray);\n  font-family: var(--headerFont);\n  font-size: 1.15rem;\n  font-weight: 700;\n  letter-spacing: 0;\n  color: var(--secondary);\n}\n@media all and (max-width: 800px) {\n  .topic-grid-label {\n    padding-bottom: 10px;\n  }\n}\n\n.topic-index {\n  list-style: none;\n  grid-auto-rows: minmax(72px, auto);\n  gap: 10px;\n  margin: 0;\n  padding: 14px 0 0;\n}\n.topic-index li {\n  display: flex;\n  margin: 0;\n  overflow: hidden;\n  background-color: color-mix(in srgb, var(--lightgray) 18%, var(--light));\n  border: 1px solid var(--lightgray);\n  border-radius: 10px;\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 2px rgba(20, 29, 40, 0.07), 0 8px 18px -10px rgba(20, 29, 40, 0.14);\n}\n:root[saved-theme=dark] .topic-index li {\n  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 8px 18px -10px rgba(0, 0, 0, 0.55);\n}\n@media (hover: hover) {\n  .topic-index li:has(> .topic-entry:hover) {\n    border-color: color-mix(in srgb, var(--secondary) 45%, var(--lightgray));\n  }\n}\n\n.topic-entry {\n  flex: 1;\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 14px 18px;\n  min-height: 72px;\n  box-sizing: border-box;\n  color: inherit;\n  text-decoration: none;\n  transition: background-color var(--dur-fast) var(--ease);\n}\n@media (hover: hover) {\n  .topic-entry:hover {\n    background: rgba(var(--accent-rgb), 0.06);\n  }\n  .topic-entry:hover .topic-entry-name, .topic-entry:hover .topic-entry-chev {\n    color: var(--secondary);\n  }\n}\n.topic-entry:active {\n  background: rgba(var(--accent-rgb), 0.08);\n  transition-duration: 60ms;\n  transition-timing-function: var(--ease-press);\n}\n.topic-entry:focus-visible {\n  outline-offset: -2px;\n}\n\n.topic-entry-name {\n  font-family: var(--headerFont);\n  font-weight: 600;\n  color: var(--dark);\n  transition: color var(--dur-fast) var(--ease);\n}\n.topic-entry-name small {\n  display: block;\n  margin-top: 0.1rem;\n  font-family: var(--bodyFont);\n  font-size: 0.78rem;\n  font-weight: 400;\n  color: var(--gray);\n}\n\n.topic-entry-leader {\n  flex: 1;\n  min-width: 1rem;\n  border-bottom: 1px dotted var(--lightgray);\n}\n\n.topic-entry-count {\n  font-family: var(--codeFont);\n  font-size: 12px;\n  color: var(--darkgray);\n  font-variant-numeric: tabular-nums;\n}\n\n.topic-entry-chev {\n  flex: none;\n  width: 14px;\n  height: 14px;\n  color: var(--gray);\n  transition: color var(--dur-fast) var(--ease);\n}\n.topic-entry-chev svg {\n  display: block;\n  width: 100%;\n  height: 100%;\n}";
-
 // ../_shared/noteMeta.ts
 function toDate(value) {
   if (value instanceof Date) return Number.isNaN(value.getTime()) ? void 0 : value;
@@ -89,6 +53,39 @@ function folderTitle(path, overrides = {}) {
 }
 var byListDateDesc = (a2, b2) => (getListDate(b2)?.getTime() ?? 0) - (getListDate(a2)?.getTime() ?? 0);
 
+// ../_shared/path.ts
+function endsWith(s2, suffix) {
+  return s2 === suffix || s2.endsWith("/" + suffix);
+}
+function trimSuffix(s2, suffix) {
+  return endsWith(s2, suffix) ? s2.slice(0, -suffix.length) : s2;
+}
+function stripSlashes(s2, onlyStripPrefix) {
+  if (s2.startsWith("/")) s2 = s2.substring(1);
+  if (!onlyStripPrefix && s2.endsWith("/")) s2 = s2.slice(0, -1);
+  return s2;
+}
+function simplifySlug(fp) {
+  const res = stripSlashes(trimSuffix(fp, "index"), true);
+  return res.length === 0 ? "/" : res;
+}
+function joinSegments(...args) {
+  if (args.length === 0) return "";
+  let joined = args.filter((segment) => segment !== "" && segment !== "/").map((segment) => stripSlashes(segment)).join("/");
+  const first = args[0];
+  const last = args[args.length - 1];
+  if (first?.startsWith("/")) joined = "/" + joined;
+  if (last?.endsWith("/")) joined = joined + "/";
+  return joined;
+}
+function pathToRoot(slug) {
+  const rootPath = slug.split("/").filter((x2) => x2 !== "").slice(0, -1).map(() => "..").join("/");
+  return rootPath.length === 0 ? "." : rootPath;
+}
+function resolveRelative(current, target) {
+  return joinSegments(pathToRoot(current), simplifySlug(target));
+}
+
 // ../_shared/series.ts
 function seriesOf(file) {
   const raw = file.frontmatter?.series;
@@ -119,6 +116,9 @@ function getSeriesEntries(series, allFiles) {
     (a2, b2) => a2.index - b2.index || a2.title.localeCompare(b2.title, "ko", { numeric: true })
   );
 }
+
+// src/components/styles/topicGrid.scss
+var topicGrid_default = ".topic-grid-section {\n  margin: 0;\n  padding: 0;\n}\n\n.topic-grid-label {\n  display: flex;\n  align-items: baseline;\n  gap: 10px;\n  margin: 0;\n  padding: 0 0 8px;\n  border: none;\n  border-bottom: 1px solid var(--lightgray);\n  font-family: var(--titleFont);\n  font-size: 1.05rem;\n  font-weight: 400;\n  letter-spacing: 0.07em;\n  text-transform: uppercase;\n  color: var(--secondary);\n}\n\n.topic-series-label {\n  margin: 10px 0 0;\n  font-family: var(--titleFont);\n  font-size: 0.8rem;\n  font-weight: 400;\n  line-height: 1.6;\n  letter-spacing: 0.07em;\n  text-transform: uppercase;\n  color: var(--gray);\n}\n\n.topic-index {\n  display: block;\n  list-style: none;\n  margin: 8px 0 0;\n  padding: 0;\n}\n.topic-index li {\n  display: block;\n  margin: 0;\n}\n\n.topic-series {\n  margin-top: 0;\n}\n\n.topic-entry {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  height: 36px;\n  padding: 0;\n  box-sizing: border-box;\n  color: inherit;\n  text-decoration: none;\n}\n@media (hover: hover) {\n  .topic-entry:hover .topic-entry-name {\n    color: var(--secondary);\n    text-decoration: underline;\n    text-decoration-thickness: 1px;\n    text-underline-offset: 3px;\n  }\n}\n.topic-entry:focus-visible {\n  outline-offset: -2px;\n}\n@media all and (max-width: 799px) {\n  .topic-entry {\n    height: 44px;\n  }\n}\n\n.topic-entry-name {\n  min-width: 0;\n  overflow: hidden;\n  font-family: var(--headerFont);\n  font-size: 1rem;\n  font-weight: 700;\n  line-height: 1.5;\n  color: var(--dark);\n  white-space: nowrap;\n  text-overflow: ellipsis;\n}\n\n.topic-entry-leader {\n  flex: 1;\n  align-self: center;\n  min-width: 1rem;\n  border-bottom: 1px dotted var(--lightgray);\n}\n\n.topic-entry-count {\n  font-family: var(--codeFont);\n  font-size: 12px;\n  line-height: 1.5;\n  color: var(--darkgray);\n  font-variant-numeric: tabular-nums;\n}\n\n.topic-grid-sub {\n  font-family: var(--bodyFont);\n  font-size: 0.72rem;\n  letter-spacing: 0;\n  text-transform: none;\n  color: var(--gray);\n}";
 
 // ../_shared/topicIndex.ts
 function folderNameResolver(trie) {
@@ -206,7 +206,9 @@ function u2(e2, t2, n2, o2, i2, u3) {
 
 // src/components/TopicGrid.tsx
 var defaultOptions = {
-  showHeader: true
+  showHeader: true,
+  seriesTitles: {},
+  seriesLimit: 4
 };
 var TopicGrid_default = ((userOpts) => {
   const opts = { ...defaultOptions, ...userOpts };
@@ -217,26 +219,43 @@ var TopicGrid_default = ((userOpts) => {
     displayClass
   }) => {
     if (fileData.slug !== "index") return /* @__PURE__ */ u2(S, {});
-    const topics = buildTopicIndex(
-      allFiles,
-      folderNameResolver(ctx?.trie)
-    );
+    const files = allFiles;
+    const topics = buildTopicIndex(files, folderNameResolver(ctx?.trie));
+    const noteCount = topics.reduce((sum, t2) => sum + t2.count, 0);
+    const listed = files.filter((f3) => isListedNote(f3));
+    const latest = (entries) => Math.max(...entries.map((e2) => getNoteDates(e2.file).created?.getTime() ?? 0));
+    const series = [...new Set(listed.map(seriesOf).filter(Boolean))].map((key) => ({ key, entries: getSeriesEntries(key, listed) })).filter((s2) => s2.entries.length > 0).sort((a2, b2) => latest(b2.entries) - latest(a2.entries)).slice(0, opts.seriesLimit);
     return /* @__PURE__ */ u2(
       "section",
       {
         class: `${displayClass ?? ""} topic-grid-section`,
         "aria-labelledby": opts.showHeader ? "topic-grid-h" : void 0,
         children: [
-          opts.showHeader && /* @__PURE__ */ u2("h2", { id: "topic-grid-h", class: "topic-grid-label", children: "Topics" }),
+          opts.showHeader && /* @__PURE__ */ u2("h2", { id: "topic-grid-h", class: "topic-grid-label", children: [
+            "Index",
+            /* @__PURE__ */ u2("span", { class: "topic-grid-sub", children: [
+              noteCount,
+              " notes \xB7 ",
+              topics.length,
+              " topics"
+            ] })
+          ] }),
           /* @__PURE__ */ u2("ul", { class: "topic-index", children: topics.map((t2) => /* @__PURE__ */ u2("li", { children: /* @__PURE__ */ u2("a", { class: "topic-entry", href: resolveRelative(fileData.slug, t2.key), children: [
-            /* @__PURE__ */ u2("span", { class: "topic-entry-name", children: [
-              t2.label,
-              /* @__PURE__ */ u2("small", { children: t2.folders.map((f3) => f3.title).join(" \xB7 ") })
-            ] }),
+            /* @__PURE__ */ u2("span", { class: "topic-entry-name", children: t2.label }),
             /* @__PURE__ */ u2("span", { class: "topic-entry-leader", "aria-hidden": "true" }),
-            /* @__PURE__ */ u2("span", { class: "topic-entry-count", children: t2.count }),
-            /* @__PURE__ */ u2("span", { class: "topic-entry-chev", "aria-hidden": "true", children: /* @__PURE__ */ u2("svg", { viewBox: "0 0 14 14", fill: "none", stroke: "currentColor", "stroke-width": "1.75", "stroke-linecap": "round", "stroke-linejoin": "round", children: /* @__PURE__ */ u2("path", { d: "M5 2.5 9.5 7 5 11.5" }) }) })
-          ] }) })) })
+            /* @__PURE__ */ u2("span", { class: "topic-entry-count", children: t2.count })
+          ] }) })) }),
+          series.length > 0 && /* @__PURE__ */ u2(S, { children: [
+            /* @__PURE__ */ u2("p", { class: "topic-series-label", children: "Series" }),
+            /* @__PURE__ */ u2("ul", { class: "topic-index topic-series", children: series.map((s2) => /* @__PURE__ */ u2("li", { children: /* @__PURE__ */ u2("a", { class: "topic-entry", href: resolveRelative(fileData.slug, s2.entries[0].file.slug), children: [
+              /* @__PURE__ */ u2("span", { class: "topic-entry-name", children: opts.seriesTitles[s2.key] ?? s2.key }),
+              /* @__PURE__ */ u2("span", { class: "topic-entry-leader", "aria-hidden": "true" }),
+              /* @__PURE__ */ u2("span", { class: "topic-entry-count", children: [
+                s2.entries.length,
+                "\uD3B8"
+              ] })
+            ] }) })) })
+          ] })
         ]
       }
     );

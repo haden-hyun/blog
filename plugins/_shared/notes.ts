@@ -58,10 +58,14 @@ const GROUP_MIN = 3
 export type RecentRow<F> = { kind: "note"; file: F } | { kind: "group"; folder: string; files: F[] }
 
 /** 같은 날짜·같은 폴더(토픽 아래 2단계 이상) 노트가 GROUP_MIN편 이상이면 한 행으로 묶는다. sorted는 정렬된 입력. */
-export function buildRecentRows<F extends SlugFile>(sorted: F[], limit: number): RecentRow<F>[] {
+export function buildRecentRows<F extends SlugFile>(
+  sorted: F[],
+  limit: number,
+  dateOf: (f: F) => Date | undefined = getListDate,
+): RecentRow<F>[] {
   const keyOf = (f: F): string | undefined => {
     const parts = (f.slug ?? "").split("/")
-    const d = getListDate(f)
+    const d = dateOf(f)
     if (parts.length < 3 || !d) return undefined
     return `${formatYmd(d)}|${parts.slice(0, -1).join("/")}`
   }
