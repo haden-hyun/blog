@@ -1,5 +1,5 @@
 import fs from 'fs/promises';
-import path from 'path';
+import path2 from 'path';
 
 // src/emitter.ts
 function joinSegments(...segments) {
@@ -67,7 +67,7 @@ var defaultOptions = {
 };
 var write = async (ctx, slug2, ext, content) => {
   const pathToPage = joinSegments(ctx.argv.output, slug2 + ext);
-  const dir = path.dirname(pathToPage);
+  const dir = path2.dirname(pathToPage);
   await fs.mkdir(dir, { recursive: true });
   await fs.writeFile(pathToPage, content);
   return pathToPage;
@@ -110,10 +110,10 @@ var _fsCaseSensitive;
 async function isFsCaseSensitive(outputDir) {
   if (_fsCaseSensitive !== void 0) return _fsCaseSensitive;
   try {
-    const probeDir = path.join(outputDir, ".quartz-case-probe");
+    const probeDir = path2.join(outputDir, ".quartz-case-probe");
     await fs.mkdir(probeDir, { recursive: true });
-    const probeLower = path.join(probeDir, "a");
-    const probeUpper = path.join(probeDir, "A");
+    const probeLower = path2.join(probeDir, "a");
+    const probeUpper = path2.join(probeDir, "A");
     await fs.writeFile(probeLower, "");
     try {
       await fs.access(probeUpper);
@@ -132,7 +132,7 @@ async function isFsCaseSensitive(outputDir) {
 async function* processAliases(ctx, file, emittedPaths) {
   const ogSlug = simplifySlug(file.data.slug);
   for (const aliasTarget of file.data.aliases ?? []) {
-    const aliasTargetSlug = isRelativeURL(aliasTarget) ? path.normalize(path.join(ogSlug, "..", aliasTarget)) : aliasTarget;
+    const aliasTargetSlug = isRelativeURL(aliasTarget) ? path2.normalize(path2.join(ogSlug, "..", aliasTarget)) : aliasTarget;
     emittedPaths.add(aliasTargetSlug);
     const redirUrl = resolveRelative(aliasTargetSlug, ogSlug);
     yield write(ctx, aliasTargetSlug, ".html", redirectHtml(ogSlug, redirUrl));
@@ -389,8 +389,8 @@ ${notes.join("\n")}
 `;
 }
 async function write2(ctx, name, body) {
-  const out = path.join(ctx.argv.output, name);
-  await fs.mkdir(path.dirname(out), { recursive: true });
+  const out = path2.join(ctx.argv.output, name);
+  await fs.mkdir(path2.dirname(out), { recursive: true });
   await fs.writeFile(out, body);
   return out;
 }
@@ -400,7 +400,7 @@ async function fixSocialUrls(ctx, content) {
     content.map(async ([, file]) => {
       const slug = file.data.slug;
       if (!slug) return;
-      const out = path.join(ctx.argv.output, `${slug}.html`);
+      const out = path2.join(ctx.argv.output, `${slug}.html`);
       const html = await fs.readFile(out, "utf8").catch(() => void 0);
       if (!html) return;
       const url = canonicalUrl(base, slug);
@@ -412,42 +412,61 @@ async function fixSocialUrls(ctx, content) {
     })
   );
 }
-async function cleanRedirect(file, lang) {
+async function cleanRedirect(ctx, file, lang) {
   const html = await fs.readFile(file, "utf8");
   await fs.writeFile(
     file,
     html.replace(/<link rel="canonical"[^>]*>\n/, "").replace('<html lang="en-us">', `<html lang="${lang}">`)
   );
-  return file;
+  const target = html.match(/http-equiv="refresh" content="0; url=([^"]+)"/)?.[1];
+  if (!target) return void 0;
+  const from = "/" + path2.relative(ctx.argv.output, file).split(path2.sep).join("/").replace(/\.html$/, "");
+  return [from, path2.posix.resolve(path2.posix.dirname(from), target)];
+}
+function redirectsFile(pairs) {
+  const lines = /* @__PURE__ */ new Set();
+  for (const [from, to] of pairs) {
+    const dest = encodeURI(to);
+    lines.add(`${from} ${dest} 301`);
+    lines.add(`${encodeURI(from)} ${dest} 301`);
+  }
+  return [...lines].join("\n") + "\n";
 }
 var SeoEmitter = (userOpts) => {
   const opts = resolveOptions(userOpts);
   const aliases = AliasRedirects();
-  const emitSite = async (ctx, content) => {
+  const emitSite = async (ctx, content, redirects) => {
     await fixSocialUrls(ctx, content);
     const base = ctx.cfg.configuration.baseUrl ?? "";
-    const headers = path.join(ctx.argv.output, "_headers");
+    const headers = path2.join(ctx.argv.output, "_headers");
     const existing = await fs.readFile(headers, "utf8").catch(() => "");
     const rules = headersFile(opts);
     return Promise.all([
       write2(ctx, "robots.txt", robotsTxt(base, opts)),
       write2(ctx, "llms.txt", llmsTxt(ctx, content, opts)),
-      write2(ctx, "_headers", existing.includes(rules) ? existing : `${existing}${rules}`)
+      write2(ctx, "_headers", existing.includes(rules) ? existing : `${existing}${rules}`),
+      write2(ctx, "_redirects", redirectsFile(redirects))
     ]);
   };
   return {
     name: "Seo",
     async *emit(ctx, content, resources) {
+      const redirects = [];
       for await (const file of aliases.emit(ctx, content)) {
-        yield await cleanRedirect(file, opts.lang);
+        const pair = await cleanRedirect(ctx, file, opts.lang);
+        if (pair) redirects.push(pair);
+        yield file;
       }
-      yield* await emitSite(ctx, content);
+      yield* await emitSite(ctx, content, redirects);
     },
     async *partialEmit(ctx, content, resources, changeEvents) {
+      const redirects = [];
       for await (const file of aliases.partialEmit(ctx, content, resources, changeEvents)) {
-        yield await cleanRedirect(file, opts.lang);
+        const pair = await cleanRedirect(ctx, file, opts.lang);
+        if (pair) redirects.push(pair);
+        yield file;
       }
-      yield* await emitSite(ctx, content);
+      yield* await emitSite(ctx, content, redirects);
     }
   };
 };

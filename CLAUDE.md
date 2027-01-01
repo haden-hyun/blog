@@ -49,7 +49,7 @@ Obsidian vault(`~/Documents/obsidian/00-Blog/content`)를 가리킨다. 이 저�
   주의: GA 스트림의 "브라우저 기록 이벤트 기반 페이지 변경"을 켜면 SPA 이동이 이중 집계된다. 켜 두지 말 것.
 - 댓글 giscus는 `mapping: pathname`이다(`url`이면 도메인 변경 시 댓글이 끊긴다).
 - 검색엔진 소유 확인: Search Console은 도메인 속성(Cloudflare DNS의 TXT 유지), 네이버는 `goatcounter-tracking`의 `headMeta` 메타 태그다.
-- SEO·AI 정책은 `plugins/seo`: `lang=ko`(UI 문자열·날짜는 `locale: en-US` 그대로)·canonical·og:url·JSON-LD·description·`robots.txt`·`llms.txt`·`_headers`·`/source-policy`. 업스트림 `alias-redirects`는 꺼 두고 seo가 감싸서 낸다.
+- SEO·AI 정책은 `plugins/seo`: `lang=ko`(UI 문자열·날짜는 `locale: en-US` 그대로)·canonical·og:url·JSON-LD·description·`robots.txt`·`llms.txt`·`_headers`·`_redirects`·`/source-policy`. 업스트림 `alias-redirects`는 꺼 두고 seo가 감싸서 낸다 — 별칭은 `_redirects` 서버 301(원문·퍼센트 인코딩 두 줄)이 먼저 받고 HTML 새로고침 페이지는 폴백으로 남는다.
 - AI 정책: 검색·인용·사용자 요청 허용, 학습 불허(Content-Signal `ai-train=no` + 학습 전용 봇 차단). 봇·신호·라이선스는 seo 옵션이고 `/source-policy` 문장이 이를 따른다. 주의: Cloudflare AI Crawl Control이 robots.txt 앞에 지시어를 덧붙일 수 있다.
 - `blog-1wb.pages.dev`는 `_headers`의 `X-Robots-Tag: noindex`로 색인을 막는다.
 - 주의: Pages 배포가 `Failed to publish your Function`으로 실패하면 Cloudflare Workers API 장애일 수 있다(상태 페이지 확인). 이미 끝난 배포는 취소가 안 되고 Retry만 된다.

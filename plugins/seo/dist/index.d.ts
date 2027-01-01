@@ -26,7 +26,7 @@ interface SeoOptions {
 }
 
 /**
- * robots.txt·llms.txt·_headers를 내고 og:url을 바로잡는다.
+ * robots.txt·llms.txt·_headers·_redirects를 내고 og:url을 바로잡는다. 주의: partialEmit(serve)에선 바뀐 별칭만 와서 _redirects가 불완전하다 — 배포본은 전체 build로.
  * 별칭 리다이렉트는 업스트림 생성 로직을 감싼다 — 주의: 그래서 `alias-redirects` 플러그인은 꺼 둬야 한다.
  */
 declare const SeoEmitter: QuartzEmitterPlugin<Partial<SeoOptions>>;

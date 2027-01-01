@@ -103,8 +103,12 @@ async function fixSocialUrls(ctx: BuildCtx, content: ProcessedContent[]): Promis
   )
 }
 
-/** 별칭 페이지는 noindex만 남긴다(canonical과 함께 두면 신호가 섞인다). */
-async function cleanRedirect(file: FilePath, lang: string): Promise<FilePath> {
+/** 별칭 페이지는 noindex만 남긴다(canonical과 함께 두면 신호가 섞인다). 반환: `_redirects` 한 쌍. */
+async function cleanRedirect(
+  ctx: BuildCtx,
+  file: FilePath,
+  lang: string,
+): Promise<[string, string] | undefined> {
   const html = await fs.readFile(file, "utf8")
   await fs.writeFile(
     file,
@@ -112,18 +116,36 @@ async function cleanRedirect(file: FilePath, lang: string): Promise<FilePath> {
       .replace(/<link rel="canonical"[^>]*>\n/, "")
       .replace('<html lang="en-us">', `<html lang="${lang}">`),
   )
-  return file
+  const target = html.match(/http-equiv="refresh" content="0; url=([^"]+)"/)?.[1]
+  if (!target) return undefined
+  const from = "/" + path.relative(ctx.argv.output, file).split(path.sep).join("/").replace(/\.html$/, "")
+  return [from, path.posix.resolve(path.posix.dirname(from), target)]
+}
+
+/** 별칭을 서버 301로 — 주의: Cloudflare 문서가 비ASCII 경로 매칭 규칙을 밝히지 않아 원문·인코딩 두 줄을 낸다. */
+function redirectsFile(pairs: [string, string][]): string {
+  const lines = new Set<string>()
+  for (const [from, to] of pairs) {
+    const dest = encodeURI(to)
+    lines.add(`${from} ${dest} 301`)
+    lines.add(`${encodeURI(from)} ${dest} 301`)
+  }
+  return [...lines].join("\n") + "\n"
 }
 
 /**
- * robots.txt·llms.txt·_headers를 내고 og:url을 바로잡는다.
+ * robots.txt·llms.txt·_headers·_redirects를 내고 og:url을 바로잡는다. 주의: partialEmit(serve)에선 바뀐 별칭만 와서 _redirects가 불완전하다 — 배포본은 전체 build로.
  * 별칭 리다이렉트는 업스트림 생성 로직을 감싼다 — 주의: 그래서 `alias-redirects` 플러그인은 꺼 둬야 한다.
  */
 export const SeoEmitter: QuartzEmitterPlugin<Partial<SeoOptions>> = (userOpts) => {
   const opts = resolveOptions(userOpts)
   const aliases = AliasRedirects() as any
 
-  const emitSite = async (ctx: BuildCtx, content: ProcessedContent[]): Promise<FilePath[]> => {
+  const emitSite = async (
+    ctx: BuildCtx,
+    content: ProcessedContent[],
+    redirects: [string, string][],
+  ): Promise<FilePath[]> => {
     await fixSocialUrls(ctx, content)
     const base = ctx.cfg.configuration.baseUrl ?? ""
     const headers = path.join(ctx.argv.output, "_headers")
@@ -134,22 +156,29 @@ export const SeoEmitter: QuartzEmitterPlugin<Partial<SeoOptions>> = (userOpts) =
       write(ctx, "robots.txt", robotsTxt(base, opts)),
       write(ctx, "llms.txt", llmsTxt(ctx, content, opts)),
       write(ctx, "_headers", existing.includes(rules) ? existing : `${existing}${rules}`),
+      write(ctx, "_redirects", redirectsFile(redirects)),
     ])
   }
 
   return {
     name: "Seo",
     async *emit(ctx, content, resources) {
+      const redirects: [string, string][] = []
       for await (const file of aliases.emit(ctx, content, resources)) {
-        yield await cleanRedirect(file, opts.lang)
+        const pair = await cleanRedirect(ctx, file, opts.lang)
+        if (pair) redirects.push(pair)
+        yield file
       }
-      yield* await emitSite(ctx, content)
+      yield* await emitSite(ctx, content, redirects)
     },
     async *partialEmit(ctx, content, resources, changeEvents) {
+      const redirects: [string, string][] = []
       for await (const file of aliases.partialEmit(ctx, content, resources, changeEvents)) {
-        yield await cleanRedirect(file, opts.lang)
+        const pair = await cleanRedirect(ctx, file, opts.lang)
+        if (pair) redirects.push(pair)
+        yield file
       }
-      yield* await emitSite(ctx, content)
+      yield* await emitSite(ctx, content, redirects)
     },
   }
 }
