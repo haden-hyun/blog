@@ -1,6 +1,10 @@
 // canvas draw 함수에 frame.util로 넘기는 공용 도우미. 블로그 런타임과 Obsidian 미리보기가 같은 파일을 번들한다.
 // 주의: 그리기 파일이 이 값들을 쓰므로 이름·시그니처를 바꾸면 기존 .js가 깨진다 — 추가만 한다.
 
+// orbit의 상하 각도(내려다보는 각도) 범위. 더 낮으면 옆면만, 더 높으면 평면 지도처럼 보인다.
+export const PITCH_MIN = 15
+export const PITCH_MAX = 85
+
 export const clamp01 = (x: number) => Math.max(0, Math.min(1, x))
 
 /** 전체 진행률 p에서 [a, b] 구간의 진행률(0→1). 한 그림 안의 여러 단계를 나눌 때 쓴다. */

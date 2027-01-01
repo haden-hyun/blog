@@ -27,8 +27,9 @@ await esbuild.build({
   logLevel: "info",
 })
 
+// 주의: .bin/sass는 Windows에서 바로 실행되지 않아 node로 sass.js를 부른다.
 // 블로그 위젯 스타일을 컴파일하고 앞에 Quartz→Obsidian 테마 변수 매핑을 붙인다.
-const css = execFileSync(path.join(BLOG, "node_modules/.bin/sass"), ["--no-source-map", path.join(PLUGIN, "src/styles/anim.scss")], {
+const css = execFileSync(process.execPath, [path.join(BLOG, "node_modules/sass/sass.js"), "--no-source-map", path.join(PLUGIN, "src/styles/anim.scss")], {
   encoding: "utf8",
 })
 writeFileSync(`${OUT}/styles.css`, readFileSync("src/theme-map.css", "utf8") + "\n" + css)

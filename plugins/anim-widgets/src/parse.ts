@@ -1,8 +1,9 @@
-// ```anim 펜스 YAML → AnimSpec(steps | canvas | video). 실패는 이유를 담은 { ok: false }로 돌려 빌드를 멈추지 않는다.
+// ```anim 펜스 YAML → AnimSpec(steps | canvas | orbit | video). 실패는 이유를 담은 { ok: false }로 돌려 빌드를 멈추지 않는다.
 // - steps의 scene은 scene.ts 허용 목록 검증을 통과해야 한다
 // - 자산은 폴더 없는 ASCII kebab-case 파일명 + 종류별 확장자만 받는다
 import { load as parseYaml } from "js-yaml"
 import { checkScene } from "./scene"
+import { PITCH_MAX, PITCH_MIN } from "./util"
 
 export interface AnimStep {
   say: string
@@ -31,13 +32,21 @@ export interface CanvasSpec extends Base {
   hold: number
 }
 
+export interface OrbitSpec extends Base {
+  kind: "orbit"
+  src: string
+  height: number
+  yaw: number // 처음 좌우 각도(도)
+  pitch: number // 처음 상하 각도(도, 클수록 위에서 내려다본다)
+}
+
 export interface VideoSpec extends Base {
   kind: "video"
   src: string
   poster?: string
 }
 
-export type AnimSpec = StepsSpec | CanvasSpec | VideoSpec
+export type AnimSpec = StepsSpec | CanvasSpec | OrbitSpec | VideoSpec
 
 export type ParseResult = { ok: true; spec: AnimSpec } | { ok: false; error: string }
 
@@ -122,6 +131,15 @@ export function parseSpec(source: string): ParseResult {
         },
       }
     }
+    case "orbit": {
+      const src = asset(data.src, CANVAS_EXT, "src")
+      if (typeof src !== "string") return src
+      const yaw = Number(data.yaw ?? 45)
+      if (!Number.isFinite(yaw)) return fail(`yaw: 숫자(도)여야 한다 (${String(data.yaw)})`)
+      const pitch = Number(data.pitch ?? 38)
+      if (!(pitch >= PITCH_MIN && pitch <= PITCH_MAX)) return fail(`pitch: ${PITCH_MIN}~${PITCH_MAX}(도)여야 한다 (${String(data.pitch)})`)
+      return { ok: true, spec: { kind: "orbit", ...base, src, height: toPositive(data.height, 320), yaw, pitch } }
+    }
     case "video": {
       const src = asset(data.src, VIDEO_EXT, "src")
       if (typeof src !== "string") return src
@@ -134,6 +152,6 @@ export function parseSpec(source: string): ParseResult {
       return { ok: true, spec: { kind: "video", ...base, src, ...(poster ? { poster } : {}) } }
     }
     default:
-      return fail(`알 수 없는 type: ${String(data.type ?? "없음")} (steps | canvas | video)`)
+      return fail(`알 수 없는 type: ${String(data.type ?? "없음")} (steps | canvas | orbit | video)`)
   }
 }

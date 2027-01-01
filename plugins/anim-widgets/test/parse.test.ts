@@ -97,6 +97,17 @@ describe("parseSpec", () => {
     expect(r.ok && r.spec.kind === "canvas" && r.spec.hold).toBe(0)
   })
 
+  it("orbit을 파싱하고 기본값을 채우며 숫자가 아닌 yaw와 범위 밖 pitch를 거부한다", () => {
+    const r = parseSpec("type: orbit\nalt: a\nsrc: terrain.js")
+    expect(r).toEqual({ ok: true, spec: { kind: "orbit", alt: "a", src: "terrain.js", height: 320, yaw: 45, pitch: 38 } })
+    const zero = parseSpec("type: orbit\nalt: a\nsrc: terrain.js\nyaw: 0")
+    expect(zero.ok && zero.spec.kind === "orbit" && zero.spec.yaw).toBe(0)
+    expect(parseSpec("type: orbit\nalt: a\nsrc: terrain.js\nyaw: 왼쪽").ok).toBe(false)
+    expect(parseSpec("type: orbit\nalt: a\nsrc: terrain.html").ok).toBe(false)
+    for (const p of [15, 85]) expect(parseSpec(`type: orbit\nalt: a\nsrc: terrain.js\npitch: ${p}`).ok).toBe(true)
+    for (const p of [14, 86, "위"]) expect(parseSpec(`type: orbit\nalt: a\nsrc: terrain.js\npitch: ${p}`).ok).toBe(false)
+  })
+
   it("알 수 없는 type과 깨진 YAML을 거부한다", () => {
     expect(parseSpec("type: lottie\nalt: a").ok).toBe(false)
     expect(parseSpec("type: [").ok).toBe(false)
@@ -113,5 +124,13 @@ describe("buildNode", () => {
     expect(node.data.hName).toBe("figure")
     expect(node.data.hProperties.dataSrc).toBe("../attachments/x/queue-demo.js")
     expect(node.data.hProperties.style).toBe("--anim-height:300px")
+  })
+
+  it("orbit은 data-yaw·data-pitch를 심고 재생 길이는 심지 않는다", () => {
+    const r = parseSpec("type: orbit\nalt: 지형\nsrc: terrain.js\nyaw: 0")
+    if (!r.ok) throw new Error(r.error)
+    const { hProperties } = (buildNode(r.spec, (n) => `./x/${n}`) as unknown as { data: { hProperties: Record<string, unknown> } }).data
+    expect(hProperties).toMatchObject({ className: ["anim", "anim-orbit"], dataSrc: "./x/terrain.js", dataYaw: 0, dataPitch: 38 })
+    expect(hProperties).not.toHaveProperty("dataCycle")
   })
 })

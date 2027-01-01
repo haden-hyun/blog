@@ -1,7 +1,7 @@
 // 블로그 anim.inline.ts를 Obsidian용으로 옮긴 런타임. 위젯 동작은 블로그와 같은 코어(src/runtime/core.ts)를 쓴다.
 // 블로그와 다른 점은 Host 하나로 모았다: 정리(window.addCleanup → Component.register), 모듈 로딩(import(url) → Blob import),
 // 테마 신호(themechange → css-change), 색 읽기(documentElement → 위젯 루트 기준). DOM은 여기서 직접 만든다.
-import type { AnimSpec, CanvasSpec, StepsSpec, VideoSpec } from "@blog/parse"
+import type { AnimSpec, CanvasSpec, OrbitSpec, StepsSpec, VideoSpec } from "@blog/parse"
 import { initCanvas, initSteps, initVideo, COLOR_VARS, reducedMotion, type Draw, type Host as CoreHost } from "../../src/runtime/core"
 
 export type { Draw }
@@ -59,14 +59,18 @@ function mountSteps(el: HTMLElement, spec: StepsSpec, host: Host) {
   initSteps(root, scene.querySelector("svg")!, say, spec.steps, spec.interval, spec.autoplay, core(host, root))
 }
 
-function mountCanvas(el: HTMLElement, spec: CanvasSpec, host: Host) {
+function mountCanvas(el: HTMLElement, spec: CanvasSpec | OrbitSpec, host: Host) {
   const { root, caption } = figure(el, spec, {})
   root.style.setProperty("--anim-height", `${spec.height}px`)
   const stage = root.createDiv({ cls: "anim-stage" })
-  const canvas = stage.createEl("canvas", { attr: { role: "img", "aria-label": spec.alt } })
+  // 주의: Obsidian은 aria-label을 말풍선으로 띄운다. orbit은 포인터를 올린 채 다루므로 버튼을 가리지 않게 대체 글로 넣는다.
+  const canvas = stage.createEl("canvas", spec.kind === "orbit" ? { text: spec.alt } : { attr: { role: "img", "aria-label": spec.alt } })
   caption()
   const { src } = spec
-  const c = initCanvas(root, stage, canvas, src, spec.cycle, spec.hold, core(host, root))
+  const c =
+    spec.kind === "orbit"
+      ? initCanvas(root, stage, canvas, src, 1, 0, core(host, root), { yaw: spec.yaw, pitch: spec.pitch })
+      : initCanvas(root, stage, canvas, src, spec.cycle, spec.hold, core(host, root))
   if (!c) return
   const { bar, use } = c
 
@@ -75,7 +79,7 @@ function mountCanvas(el: HTMLElement, spec: CanvasSpec, host: Host) {
       .loadDraw(src)
       .then((fn) => {
         if (!use(fn)) return
-        bar.hidden = reducedMotion()
+        bar.hidden = spec.kind === "canvas" && reducedMotion()
         stage.querySelector(".anim-error")?.remove()
       })
       .catch((e: Error) => {
@@ -104,6 +108,6 @@ function mountVideo(el: HTMLElement, spec: VideoSpec, host: Host) {
 
 export function mount(el: HTMLElement, spec: AnimSpec, host: Host) {
   if (spec.kind === "steps") mountSteps(el, spec, host)
-  else if (spec.kind === "canvas") mountCanvas(el, spec, host)
+  else if (spec.kind === "canvas" || spec.kind === "orbit") mountCanvas(el, spec, host)
   else mountVideo(el, spec, host)
 }

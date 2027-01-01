@@ -5,6 +5,7 @@ import { buildNode } from "../../src/build-nodes"
 import { parseSpec } from "../../src/parse"
 
 export { parseSpec, buildNode }
+export { PITCH_MAX, PITCH_MIN } from "../../src/util"
 export * from "./static"
 
 type HNode = { type: string; tagName?: string; properties?: Record<string, unknown>; children?: HNode[]; value?: string }

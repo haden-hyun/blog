@@ -59,6 +59,10 @@ export function buildNode(spec: AnimSpec, resolve: (name: string) => string): Bl
           ]),
         ],
       )
+    case "orbit":
+      return figure({ dataSrc: resolve(spec.src), dataYaw: spec.yaw, dataPitch: spec.pitch, style: `--anim-height:${spec.height}px` }, [
+        container("div", { className: ["anim-stage"] }, [element("canvas", { role: "img", ariaLabel: spec.alt })]),
+      ])
     case "video":
       return figure({}, [
         element("video", {

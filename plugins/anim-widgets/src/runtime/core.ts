@@ -1,7 +1,7 @@
 // ```anim 위젯 공용 코어. 블로그(anim.inline.ts)·Obsidian 미리보기(obsidian/src/runtime.ts)가 같이 쓴다.
 // 위젯 동작(단계 진행·rAF 루프·cycle/hold·HiDPI·동작 줄이기·화면 밖 정지)은 여기 한 벌만 둔다.
 // 플랫폼 차이(정리 등록·테마 신호·색 읽기)는 Host로 받는다. 표준 DOM만 쓴다.
-import { makeUtil, type Util } from "../util"
+import { makeUtil, PITCH_MAX, PITCH_MIN, type Util } from "../util"
 
 export type Draw = (ctx: CanvasRenderingContext2D, frame: Frame) => void
 export interface Frame {
@@ -11,6 +11,8 @@ export interface Frame {
   height: number
   colors: Record<string, string>
   reduced: boolean
+  yaw?: number // orbit에만 있다(도, 0 이상 360 미만)
+  pitch?: number // orbit에만 있다(도, PITCH_MIN~PITCH_MAX)
   util: Util
 }
 
@@ -135,9 +137,10 @@ export function initSteps(root: HTMLElement, svg: SVGSVGElement, say: HTMLElemen
 
 /**
  * canvas 루프를 붙인다. 그리기 함수는 플랫폼이 불러와 use()로 넘긴다(undefined면 루프를 멈춘다).
+ * orbit을 주면 루프 없이 progress 1로 그리고, 조작할 때만 다시 그린다.
  * use()는 이미 정리된 위젯이면 아무것도 하지 않고 false를 돌려준다. ctx를 못 얻으면 undefined.
  */
-export function initCanvas(root: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement, src: string, cycle: number, hold: number, host: Host) {
+export function initCanvas(root: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement, src: string, cycle: number, hold: number, host: Host, orbit?: Orbit) {
   const ctx = canvas.getContext("2d")
   if (!ctx) return
 
@@ -156,12 +159,12 @@ export function initCanvas(root: HTMLElement, stage: HTMLElement, canvas: HTMLCa
   const paint = () => {
     if (!draw || width === 0) return
     const reduced = reducedMotion()
-    const t = reduced ? cycle : elapsed % (cycle + hold)
+    const t = reduced || orbit ? cycle : elapsed % (cycle + hold)
     const dpr = window.devicePixelRatio || 1
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.clearRect(0, 0, width, height)
     try {
-      draw(ctx, { t, progress: Math.min(1, t / cycle), width, height, colors, reduced, util })
+      draw(ctx, { t, progress: Math.min(1, t / cycle), width, height, colors, reduced, yaw: orbit?.yaw, pitch: orbit?.pitch, util })
     } catch (e) {
       console.error(`[${host.tag}] ${src}`, e)
       stopLoop()
@@ -189,7 +192,7 @@ export function initCanvas(root: HTMLElement, stage: HTMLElement, canvas: HTMLCa
     raf = requestAnimationFrame(tick)
   }
   const startLoop = () => {
-    if (raf || !draw || !visible || paused || reducedMotion()) return
+    if (orbit || raf || !draw || !visible || paused || reducedMotion()) return
     last = performance.now()
     raf = requestAnimationFrame(tick)
   }
@@ -199,16 +202,22 @@ export function initCanvas(root: HTMLElement, stage: HTMLElement, canvas: HTMLCa
   }
 
   const bar = document.createElement("div")
-  bar.className = "anim-controls anim-overlay"
-  const toggle = controlButton(bar, "일시정지", "❚❚", () => {
-    paused = !paused
-    toggle.textContent = paused ? "▶" : "❚❚"
-    toggle.setAttribute("aria-label", paused ? "재생" : "일시정지")
-    if (paused) stopLoop()
-    else startLoop()
-  })
-  if (reducedMotion()) bar.hidden = true
-  stage.appendChild(bar)
+  if (orbit) {
+    bar.className = "anim-controls"
+    attachOrbit(canvas, bar, orbit, paint, host)
+    root.insertBefore(bar, stage.nextSibling)
+  } else {
+    bar.className = "anim-controls anim-overlay"
+    const toggle = controlButton(bar, "일시정지", "❚❚", () => {
+      paused = !paused
+      toggle.textContent = paused ? "▶" : "❚❚"
+      toggle.setAttribute("aria-label", paused ? "재생" : "일시정지")
+      if (paused) stopLoop()
+      else startLoop()
+    })
+    if (reducedMotion()) bar.hidden = true
+    stage.appendChild(bar)
+  }
 
   const ro = new ResizeObserver(resize)
   ro.observe(stage)
@@ -238,6 +247,83 @@ export function initCanvas(root: HTMLElement, stage: HTMLElement, canvas: HTMLCa
     return true
   }
   return { bar, use }
+}
+
+export interface Orbit {
+  yaw: number
+  pitch: number
+}
+
+/** 끌기·버튼·화살표 키로 yaw(좌우)·pitch(상하)를 돌린다. 휠은 좌우만,  그림을 누른 뒤 포인터가 그 위에 있는 동안만 받는다 — 페이지 스크롤을 뺏지 않는다. */
+function attachOrbit(canvas: HTMLCanvasElement, bar: HTMLElement, orbit: Orbit, paint: () => void, host: Host) {
+  const normalize = (yaw: number) => ((yaw % 360) + 360) % 360
+  orbit.yaw = normalize(orbit.yaw)
+  const start = { ...orbit }
+  let raf = 0
+  let last: { x: number; y: number } | undefined
+  let wheelOn = false
+
+  const turnTo = (yaw: number, pitch = orbit.pitch) => {
+    orbit.yaw = normalize(yaw)
+    orbit.pitch = Math.max(PITCH_MIN, Math.min(PITCH_MAX, pitch))
+    raf ||= requestAnimationFrame(() => {
+      raf = 0
+      paint()
+    })
+  }
+  const on = <K extends keyof HTMLElementEventMap>(type: K, fn: (e: HTMLElementEventMap[K]) => void) => {
+    canvas.addEventListener(type, fn, { passive: false })
+    host.register(() => canvas.removeEventListener(type, fn))
+  }
+  const release = () => (last = undefined)
+
+  canvas.tabIndex = 0
+  on("pointerdown", (e) => {
+    if (e.button !== 0 || !e.isPrimary) return
+    wheelOn = true
+    last = { x: e.clientX, y: e.clientY }
+    canvas.setPointerCapture(e.pointerId)
+  })
+  on("pointermove", (e) => {
+    if (e.pointerType === "mouse" && !e.buttons) release() // pointerup을 놓친 경우(macOS Ctrl+클릭 메뉴 등)
+    if (!last || !e.isPrimary) return
+    // 앞면이 손을 따라오는 방향이다. 터치·펜의 세로 움직임은 페이지 스크롤이라 좌우만 받는다.
+    const dy = e.pointerType === "mouse" ? e.clientY - last.y : 0
+    turnTo(orbit.yaw + (e.clientX - last.x) * 0.5, orbit.pitch + dy * 0.5)
+    last = { x: e.clientX, y: e.clientY }
+  })
+  on("pointerup", release)
+  on("pointercancel", release)
+  on("dragstart", (e) => e.preventDefault()) // 글 선택이 캔버스에 걸쳐 있으면 브라우저가 선택 영역 끌기를 시작해 회전이 멈춘다
+  on("pointerleave", () => (wheelOn = false))
+  on("wheel", (e) => {
+    if (e.ctrlKey || !wheelOn) return // Ctrl+휠·트랙패드 확대는 브라우저 몫이다
+    e.preventDefault()
+    // 마우스 휠 한 칸은 6도, 트랙패드의 잘게 나뉜 이벤트는 움직인 만큼만 돈다. deltaMode ≠ 0이면 단위가 줄·쪽이다.
+    const delta = (e.deltaY || e.deltaX) * (e.deltaMode ? 100 : 1)
+    turnTo(orbit.yaw + Math.max(-6, Math.min(6, delta * 0.06)))
+  })
+  on("keydown", (e) => {
+    if (e.key === "Escape") wheelOn = false
+    const step = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, 6], ArrowDown: [0, -6] }[e.key]
+    if (!step || e.ctrlKey || e.metaKey || e.altKey) return // Alt+← 같은 브라우저 단축키는 그대로 둔다
+    e.preventDefault()
+    turnTo(orbit.yaw + step[0]!, orbit.pitch + step[1]!)
+  })
+  host.register(() => cancelAnimationFrame(raf))
+
+  controlButton(bar, "왼쪽으로 돌리기", "‹", () => turnTo(orbit.yaw - 15))
+  controlButton(bar, "더 위에서 보기", "↑", () => turnTo(orbit.yaw, orbit.pitch + 15))
+  controlButton(bar, "처음 방향으로", "↺", () => turnTo(start.yaw, start.pitch))
+  controlButton(bar, "더 낮게 보기", "↓", () => turnTo(orbit.yaw, orbit.pitch - 15))
+  controlButton(bar, "오른쪽으로 돌리기", "›", () => turnTo(orbit.yaw + 15))
+  const hint = document.createElement("span")
+  hint.className = "anim-hint"
+  hint.textContent = "끌어서 돌리기"
+  const wheelHint = document.createElement("span")
+  wheelHint.textContent = " · 누른 뒤엔 휠로도"
+  hint.appendChild(wheelHint)
+  bar.appendChild(hint)
 }
 
 export function initVideo(video: HTMLVideoElement, host: Host) {

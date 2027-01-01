@@ -13,7 +13,7 @@ const run = (note) => {
   return { code: r.status, report: JSON.parse(readFileSync(path.join(out, "report.json"), "utf8")) }
 }
 const failed = (f) => new Set(f.results.filter((r) => r.level === "fail").map((r) => r.id))
-const expectBad = [["AV3", "AV9"], ["AV6", "AV7"], ["AV5", "AV6", "AV7"], ["AV2", "AV5"], ["AV2"]]
+const expectBad = [["AV3", "AV9"], ["AV6", "AV7"], ["AV5", "AV6", "AV7"], ["AV2", "AV5"], ["AV2"], ["AV5", "AV7"], ["AV3", "AV6", "AV9"]]
 
 let ok = true
 const good = run("good.md")
