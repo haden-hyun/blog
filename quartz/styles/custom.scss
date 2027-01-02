@@ -1598,3 +1598,215 @@ figure figcaption {
     animation: none;
   }
 }
+
+// ── 14. 인쇄 ───────────────────────────────────────────────────────────────
+// 화면 전용 요소를 걷고 라이트 색 한 단으로. 사이드바 display:none 금지(§8.5)는 화면 격자 얘기라 여기선 해당 없다.
+@media print {
+  @page {
+    margin: 16mm 14mm;
+  }
+
+  // 색은 page-shell의 beforeprint가 테마를 라이트로 바꿔 맡는다 — 여기에 색 값을 복사하지 말 것.
+  html:root {
+    color-scheme: light;
+    font-size: 14px;
+    background: none;
+  }
+
+  // 주의: exact가 없으면 배경·mask가 빠져 콜아웃 아이콘(색 외 단서)이 사라진다.
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    background: none;
+    overflow: visible;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .topbar,
+  .sidebar,
+  .search,
+  .popover,
+  .page-footer,
+  .breadcrumb-container,
+  .note-specs-readers,
+  .note-contents,
+  .series-box,
+  .sf-links,
+  .clipboard-button,
+  .external-icon,
+  .anim-controls,
+  .anim-hint,
+  .focus-toast,
+  .focus-coach,
+  .focus-rail,
+  #reading-progress-bar,
+  #back-to-top {
+    display: none !important;
+  }
+
+  .page {
+    width: auto;
+  }
+
+  .page > #quartz-body {
+    display: block;
+  }
+
+  .page > #quartz-body > :is(.center, footer) {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+  }
+
+  // 외부 링크만 URL을 덧붙인다(내부 링크는 상대경로라 걸리지 않는다).
+  article a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    color: var(--gray);
+    overflow-wrap: anywhere;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  .callout > .callout-title,
+  [data-rehype-pretty-code-title] {
+    break-after: avoid;
+    break-inside: avoid;
+  }
+
+  p,
+  li {
+    orphans: 3;
+    widows: 3;
+  }
+
+  article img,
+  article video,
+  article svg,
+  figure:not([data-rehype-pretty-code-figure]),
+  tr,
+  .katex-display {
+    break-inside: avoid;
+  }
+
+  // 원고가 px 폭을 박은 캡션 div가 지면을 넘지 않게.
+  article div[style*="width"] {
+    max-width: 100% !important;
+  }
+
+  article img {
+    box-sizing: border-box;
+    max-width: 100%;
+    max-height: 230mm;
+    object-fit: contain;
+  }
+
+  // 가로 스크롤은 종이에 없다 — 줄바꿈하거나 넘침을 풀어 잘림을 막는다.
+  .table-container,
+  .katex-display {
+    overflow: visible;
+  }
+
+  // 수식은 접을 수 없다 — 글자와 안 여백을 줄여 긴 식(최대 실측 822px)을 지면에 넣는다.
+  .katex-display {
+    padding-inline: 0.5rem;
+  }
+  body .katex-display .katex {
+    font-size: 0.9em;
+  }
+
+  th,
+  td {
+    overflow-wrap: anywhere;
+  }
+
+  pre {
+    overflow: visible;
+  }
+
+  pre > code {
+    overflow: visible;
+    grid-template-columns: minmax(0, 1fr);
+
+    // 줄 번호는 매단 들여쓰기 — 접힌 줄이 번호 아래로 들어가지 않는다.
+    > [data-line] {
+      position: relative;
+      padding-left: calc(5ch + 1rem);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+
+      &::before {
+        position: absolute;
+        left: 0;
+        margin: 0;
+        background: none;
+      }
+    }
+  }
+
+  // 접힌 <details>·콜아웃은 종이에서 펼친다.
+  article details::details-content {
+    content-visibility: visible;
+    display: block;
+    height: auto;
+  }
+
+  .callout {
+    overflow: visible;
+
+    .fold-callout-icon {
+      display: none;
+    }
+  }
+
+  .callout.is-collapsed > .callout-content {
+    grid-template-rows: none !important;
+    padding: 8px 16px 12px 14px;
+
+    > * {
+      height: auto !important;
+      margin-top: 0.6rem !important;
+      overflow: visible !important;
+    }
+  }
+
+  // 캐러셀은 가로 스크롤 대신 세로로 쌓는다.
+  // 주의: 플러그인 캐러셀 규칙이 뒤에 실려 `article` 없이는 진다.
+  article .il-carousel {
+    // 컨테이너 배경이 쪽 넘김 빈자리를 칠하지 않게.
+    background: none;
+
+    .il-viewport {
+      display: block;
+      height: auto;
+      overflow: visible;
+    }
+    .il-item {
+      min-width: 0;
+      height: auto;
+      break-inside: avoid;
+    }
+    .il-frame {
+      flex: 0 0 auto;
+    }
+    .il-frame img {
+      height: auto;
+    }
+    .il-nav,
+    .il-thumbs {
+      display: none;
+    }
+  }
+}

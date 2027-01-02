@@ -58,7 +58,7 @@ Obsidian vault(`~/Documents/obsidian/00-Blog/content`)를 가리킨다. 이 저�
 
 ### 로컬 플러그인은 `dist/`가 커밋 대상
 
-`plugins/*` 32종(`_shared` 제외). 각각 독립 npm 패키지다.
+`plugins/*` 33종(`_shared` 제외). 각각 독립 npm 패키지다.
 **소스만 고치면 반영되지 않는다** — 해당 플러그인에서 `npm run build`(tsup) 필요.
 
 `plugins/_shared/`는 플러그인이 아니라 공유 소스다(노트 판별 `isRealNote`·폴더 미러 태그 `isFolderMirrorTag`·토픽 표시명·Recent 묶음·`noteMeta`·
@@ -117,7 +117,7 @@ Obsidian vault(`~/Documents/obsidian/00-Blog/content`)를 가리킨다. 이 저�
 - 목록(Topics·폴더·태그·Archive)은 빈 사이드바를 걷은 한 단 960px, 404는 672px이다(`custom.scss` §10.7). 홈은 8:4 격자 + 괘선 행이고 히어로는 굵은 줄 인쇄 띠다(DESIGN-SYSTEM §4.9).
 - `note-rss`: `content-index`의 RSS(폴더 페이지가 섞임) 대신 실제 노트만 작성일 최신순으로 `index.xml`에 낸다(`limit` 30). `content-index`의 `enableRSS`는 꺼 둔다.
 - 라벨(CATALOG·TOC·GRAPH·섹션 머리)은 Anton 대문자 도장이고 서체 규칙이 `custom.scss`에 있다 — 전역 `h2` 서체 규칙이 플러그인 scss를 이기므로 플러그인 안에 두면 Hahmlet으로 그려진다.
-- 공유 카드(og:image)는 `plugins/og-card`: 업스트림 `og-image`를 감싸 인쇄 띠 카드로 그린다(이름 `CustomOgImages` 그대로 — 코어 Head가 이 이름으로 찾는다). 본문 서체 자리에 Anton을 실어 라벨을 도장으로 쓴다. 주의: 업스트림 `og-image`는 꺼 둘 것. `og-image`·`sharp`는 번들하지 않는다(번들하면 `Dynamic require of "child_process"`로 로드 실패).
+- 공유 카드(og:image)는 `plugins/og-card`: 업스트림 `og-image`를 감싸 인쇄 띠 카드로 그린다(이름 `CustomOgImages` 그대로 — 코어 Head가 이 이름으로 찾는다). 본문 서체 자리에 Anton을 실어 라벨을 도장으로 쓴다. 주의: 업스트림 `og-image`는 꺼 둘 것. `og-image`·`sharp`는 번들하지 않는다(번들하면 `Dynamic require of "child_process"`로 로드 실패). 폴더·태그 가상 페이지는 표시명(태그는 `#태그`)+`N notes` 카드다 — 업스트림 head가 `filePath` 없는 페이지를 기본 이미지로 돌려서 og-card가 `externalResources`를 감싼다.
 - 꺼 둔 플러그인: `canvas-page`·`bases-page`·`excalidraw`·`encrypted-pages`(볼트에 해당 파일 없음 — 생기면 켠다), 업스트림 `page-title`·`reader-mode`.
 
 ### 집중 모드 `plugins/focus-mode`
@@ -250,6 +250,7 @@ python  # WCAG 대비 계산, HTMLParser 태그 균형, YAML 파싱
 - 서체: 로고 Anton / 헤딩 Hahmlet / 본문 Inter(라틴)+Noto Sans KR(한글) / 코드 JetBrains Mono.
   주의: `theme.typography`와 `fonts` 플러그인 옵션 **두 곳을 항상 같게** 유지(후자가 최종 결정).
   예외: 본문 Inter는 `custom.scss`의 `@font-face`로 싣는다(DESIGN-SYSTEM §2.1).
+  Hahmlet과 나머지 Google Fonts 링크는 `plugins/hahmlet-subset`이 낸다(§2). 주의: 새 클론에선 그 폴더에서 `npm install` 필요(`deploy*.sh`는 알아서 한다).
 - **토픽 컬러는 폐지됐다.** 색은 그룹핑엔 강하나 명명엔 약한데 토픽은 명명 문제다.
   식별은 라벨 타이포가 하고, 색은 현재 위치에만 쓴다. 되살리지 말 것.
 - 콜아웃은 색을 쓴다 — 토픽(명명)과 달리 콜아웃은 *가치*라서 색이 맞는 부호다.

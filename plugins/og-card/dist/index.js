@@ -41,6 +41,10 @@ function isRealNote(slug) {
   if (slug === "topics" || slug === "archive" || slug === "source-policy") return false;
   return true;
 }
+function isListedNote(file) {
+  return isRealNote(file.slug) && file.unlisted !== true && file.frontmatter?.unlisted !== true;
+}
+var plural = (n2, word) => `${n2} ${word}${n2 === 1 ? "" : "s"}`;
 
 // ../_shared/series.ts
 function seriesOf(file) {
@@ -86,13 +90,36 @@ function u2(e2, t2, n2, o2, i2, u3) {
 
 // src/index.tsx
 var titleSize = (title) => title.length <= 14 ? 84 : title.length <= 28 ? 70 : 58;
-var card = (opts) => ({ cfg, title: pageTitle, fileData }) => {
+function listingKind(page) {
+  const slug = page.slug ?? "";
+  if (page.filePath !== void 0) return void 0;
+  if (slug.startsWith("tags/")) return "tag";
+  return slug.endsWith("/index") ? "folder" : void 0;
+}
+function listingCounts(pages) {
+  const counts = /* @__PURE__ */ new Map();
+  const add = (key) => counts.set(key, (counts.get(key) ?? 0) + 1);
+  const prefixes = (path) => path.split("/").map((_2, i2, parts) => parts.slice(0, i2 + 1).join("/"));
+  for (const page of pages) {
+    if (!isListedNote(page)) continue;
+    for (const folder of prefixes(page.slug).slice(0, -1)) add(`${folder}/index`);
+    const tags = page.frontmatter?.tags;
+    const own = new Set(Array.isArray(tags) ? tags.map(String).flatMap(prefixes) : []);
+    for (const tag of own) add(`tags/${tag}`);
+    if (own.size > 0) add("tags/index");
+  }
+  return counts;
+}
+var card = (opts, counts) => ({ cfg, title: pageTitle, fileData }) => {
   const c2 = cfg.theme.colors.lightMode;
   const slug = fileData.slug ?? "";
   const home = slug === "index";
-  const title = home && opts.homeTitle ? opts.homeTitle : pageTitle;
-  const subtitle = home ? opts.homeDescription : void 0;
-  const topic = TOPIC_NAMES[slug.split("/")[0] ?? ""];
+  const kind = listingKind(fileData);
+  const tagName = kind === "tag" && slug !== "tags/index" ? `#${slug.slice("tags/".length)}` : void 0;
+  const title = home && opts.homeTitle ? opts.homeTitle : tagName ?? pageTitle;
+  const subtitle = home ? opts.homeDescription : kind ? plural(counts().get(slug) ?? 0, "note") : void 0;
+  const topicName = TOPIC_NAMES[slug.split("/")[0] ?? ""];
+  const topic = topicName === title ? void 0 : topicName;
   const note = isRealNote(slug);
   const created = note ? getNoteDates(fileData).created : void 0;
   const series = seriesOf(fileData);
@@ -185,7 +212,11 @@ var card = (opts) => ({ cfg, title: pageTitle, fileData }) => {
 };
 var OgCard = (userOpts) => {
   const opts = { seriesTitles: {}, ...userOpts };
-  const inner = CustomOgImages({ imageStructure: card(opts) });
+  let counts = /* @__PURE__ */ new Map();
+  const inner = CustomOgImages({ imageStructure: card(opts, () => counts) });
+  const count = (content) => {
+    counts = listingCounts(content.map(([, vfile]) => vfile.data));
+  };
   const withAnton = (ctx) => {
     const theme = ctx.cfg.configuration.theme;
     return {
@@ -208,8 +239,27 @@ var OgCard = (userOpts) => {
   };
   return {
     ...inner,
-    emit: (ctx, content, resources) => inner.emit(withAnton(ctx), content, resources),
-    partialEmit: inner.partialEmit ? (ctx, content, resources, events) => inner.partialEmit(withAnton(ctx), content, resources, events) : void 0
+    emit: (ctx, content, resources) => {
+      count(content);
+      return inner.emit(withAnton(ctx), content, resources);
+    },
+    partialEmit: inner.partialEmit ? (ctx, content, resources, events) => {
+      count(content);
+      return inner.partialEmit(withAnton(ctx), content, resources, events);
+    } : void 0,
+    // 주의: 업스트림 head는 filePath 없는 가상 페이지를 기본 이미지로 돌린다(카드는 이미 생성됨) — 목록 페이지만 채워서 넘긴다.
+    externalResources: (ctx) => {
+      const resources = inner.externalResources?.(ctx);
+      return {
+        ...resources,
+        additionalHead: resources?.additionalHead?.map(
+          (head) => typeof head === "function" ? (page) => {
+            const data = page;
+            return head(listingKind(data) ? { ...data, filePath: data.slug } : page);
+          } : head
+        )
+      };
+    }
   };
 };
 

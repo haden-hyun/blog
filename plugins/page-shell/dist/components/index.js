@@ -2,7 +2,7 @@
 var skipLink_default = ".skip-link {\n  position: absolute;\n  left: 1rem;\n  top: -100px;\n  z-index: 100;\n  padding: 0.5rem 0.75rem;\n  background: var(--light);\n  color: var(--secondary);\n  border: 1px solid var(--secondary);\n  border-radius: 4px;\n  font-family: var(--headerFont);\n  font-size: 0.875rem;\n  font-weight: 700;\n}\n.skip-link:focus {\n  top: 0.5rem;\n}\n\nmain#main:focus {\n  outline: none;\n}";
 
 // src/components/scripts/skipLink.inline.ts
-var skipLink_inline_default = 'document.addEventListener("nav",()=>{let t=document.querySelector(".skip-link");if(!t)return;let n=r=>{let e=document.getElementById("main")??document.querySelector("#quartz-body > .center");e&&(r.preventDefault(),e.hasAttribute("tabindex")||(e.tabIndex=-1),e.focus())};t.addEventListener("click",n),window.addCleanup(()=>t.removeEventListener("click",n))});\n';
+var skipLink_inline_default = 'document.addEventListener("nav",()=>{let e=document.querySelector(".skip-link");if(!e)return;let r=d=>{let t=document.getElementById("main")??document.querySelector("#quartz-body > .center");t&&(d.preventDefault(),t.hasAttribute("tabindex")||(t.tabIndex=-1),t.focus())};e.addEventListener("click",r),window.addCleanup(()=>e.removeEventListener("click",r))});var n=null;function i(e){document.documentElement.setAttribute("saved-theme",e),document.dispatchEvent(new CustomEvent("themechange",{detail:{theme:e}}))}window.addEventListener("beforeprint",()=>{document.documentElement.getAttribute("saved-theme")==="dark"&&(n="dark",i("light"))});window.addEventListener("afterprint",()=>{n&&i(n),n=null});\n';
 var l;
 function S(n2) {
   return n2.children;

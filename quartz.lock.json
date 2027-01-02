@@ -199,6 +199,12 @@
       "commit": "dad0a4c0abdc8b3c2786277a2cbd67dc039c754c",
       "installedAt": "2026-07-18T13:09:12.795Z"
     },
+    "hahmlet-subset": {
+      "source": "./plugins/hahmlet-subset",
+      "resolved": "/Users/haejun/blog/plugins/hahmlet-subset",
+      "commit": "local",
+      "installedAt": "2027-01-02T12:00:00.000Z"
+    },
     "og-card": {
       "source": "./plugins/og-card",
       "resolved": "/Users/haejun/blog/plugins/og-card",

@@ -16,6 +16,8 @@
   --syn-ink: #26221c; // 기본값 · 식별자
 }
 
+// 주의: screen 안이라 인쇄엔 라이트 토큰이 남는다. 안쪽은 들여쓰지 말 것 — check.mjs가 0열 블록만 읽는다.
+@media screen {
 :root[saved-theme="dark"] {
   // 어두운 배경에선 채도를 낮춘다(라이트 평균 78% → 48%).
   --syn-muted: #7e8794;
@@ -26,6 +28,7 @@
   --syn-value: #6fc4aa;
   --syn-lit: #9ecbee;
   --syn-ink: #f2ecdf;
+}
 }
 
 // 기본색 = ink(테마별로 재정의되는 --syn-ink 하나로 라이트·다크를 덮는다).

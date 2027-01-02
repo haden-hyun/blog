@@ -27,9 +27,13 @@ run() {
 
   echo "플러그인 설치..."
   npx quartz plugin install || return 5
+  [ -d plugins/hahmlet-subset/node_modules/subset-font ] || npm install --ignore-scripts --prefix plugins/hahmlet-subset || return 5
 
   echo "클린 빌드..."
   npx quartz build || return 10
+
+  # 플러그인 로드 실패는 빌드가 성공으로 끝나므로 산출물을 직접 확인한다.
+  { [ -s public/static/fonts/hahmlet.woff2 ] && grep -q hahmlet.woff2 public/index.html; } || { echo "Hahmlet 서브셋 누락"; return 10; }
 
   echo "public 스테이징..."
   git add public

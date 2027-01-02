@@ -31,6 +31,9 @@
 - 본문 17px, 문단·본문 목록 `li` 행간 1.8(같은 값). 노트 제목 34px/900, 절 h2 22(블루 + 괘선) / h3 19 / h4 17px. 본문에 `#`(h1)이 있는 노트는 빌드 때 헤딩 태그를 한 단 내려(`plugins/heading-demote`, TOC 생성 전) 절이 h2부터 시작한다 — 원고는 그대로. 콜아웃 본문은 1rem(행간은 콜아웃 1.75).
 - 주의: `theme.typography`와 `fonts` 플러그인 옵션 **두 곳을 항상 같게** (후자가 최종 결정).
   예외는 body의 Inter 하나 — Google 슬롯이 하나뿐이라 `custom.scss`의 `@font-face`(jsDelivr 고정 버전)로 싣는다.
+- Hahmlet은 `plugins/hahmlet-subset`이 빌드 결과(HTML·JS·CSS)에 나온 글자만 잘라 `/static/fonts/hahmlet.woff2` 하나(가변 400–900, 1,042자 · 185KB)로 자체 호스팅한다. 원본 TTF(OFL)는 플러그인 `font/`에 둔다. 면은 400·700·900 셋이라 굵기 매칭은 Google Fonts 때와 같다.
+  Noto Sans KR·JetBrains Mono·Anton의 Google Fonts 링크도 이 플러그인이 `theme.typography`에서 만든다. 주의: `theme.fontOrigin: local`을 되돌리면 전체 Hahmlet이 다시 실린다.
+  서브셋에 없는 글자(빌드 뒤에 생긴 글자)는 시스템 serif(macOS AppleMyungjo)로 그려진다.
 
 ### 2.1 본문 라틴 — Inter
 
@@ -482,6 +485,39 @@ width: min(100% - var(--page-gutter) * 2, $pageMaxWidth); // 거터 2rem(모바�
 - 제외: 헤딩 옆 `#` 앵커(터치에서 투명·`aria-hidden`), 본문 건너뛰기 링크(키보드 포커스 때만 보임), 본문 문장 속 링크(WCAG 2.5.8 인라인 예외).
 - 검증: 노트 99편을 390px 터치 에뮬레이션으로 훑어 44px 미만 0 · 누름 영역 겹침 0.
 
+### 4.21 콜아웃의 색 외 단서
+
+**역할**: 색각이상·흑백에서도 콜아웃 종류가 읽혀야 한다. 단서는 **타입별 아이콘 + 항상 있는 제목**이고 형태는 §4.1 그대로다(추가 장식 없음).
+
+- 실측: 렌더된 13타입(note · abstract · todo · info · tip · success · question · warning · failure · danger · bug · quote · reference)의 아이콘 mask가 전부 다르고 16px로 그려진다. `example`은 원고 사용이 없어 재지 못했다(전용 아이콘은 있다). 콜아웃 338개 중 아이콘·제목 누락 0.
+- 원고 사용: abstract 101 · reference 78 · note 68 · warning 56 · tip 20 · success/question/quote 3 · failure 2 · todo/info/danger/bug 1.
+- 색만으로는 뭉친다(Machado 2009 severity 1.0, Lab ΔE, 제2색각 / 제1색각). 아이콘이 갈라 주므로 색은 바꾸지 않는다.
+
+| 쌍 | 라이트 | 다크 |
+| --- | --- | --- |
+| info–reference | 7.1 / 16.8 | **0.6** / 8.5 |
+| good–quote | **4.7** / 13.1 | 12.4 / 23.7 |
+| bad–quote | 20.4 / 7.9 | 31.5 / 19.0 |
+| good–bad | 15.9 / 15.0 | 21.3 / 19.3 |
+
+- 주의: 새 타입을 더하면 아이콘도 함께 줄 것 — 안 주면 note 연필로 폴백해 단서가 사라진다.
+
+### 4.22 인쇄
+
+**역할**: 노트를 종이·PDF로 낼 때 글만 남긴다(`custom.scss` §14).
+
+- 걷는 것: 상단 바 · 좌우 패널 · 빵부스러기 · Contents · 시리즈 상자 · 글 끝 블록 전부(페이저 · More in · Backlinks · 댓글) · 푸터 링크 · 조회수 · 복사 버튼 · anim 조작부 · 집중 모드·진행바 UI. 푸터 이름·저작권·라이선스는 남긴다.
+- 한 단 전폭, 여백 16mm·14mm, 루트 14px, 흰 바탕. 다크에서 인쇄해도 라이트 색이다.
+  - `plugins/page-shell`의 스크립트가 `beforeprint`에서 `saved-theme`를 light로 바꾸고 `afterprint`에서 되돌린다(`localStorage`는 그대로). `themechange`도 보내 anim 캔버스를 다시 그린다. §14에 색 값을 복사하지 않는다.
+  - `syntax.scss`의 다크 토큰은 `@media screen` 안이다.
+  - 전환 중간색은 §14의 `transition: none`이 막는다.
+- `print-color-adjust: exact` — 빼면 배경과 mask가 빠져 콜아웃 아이콘(§4.21)·코드 창이 사라진다.
+- 접힌 콜아웃·`<details>`는 펼치고 캐러셀은 세로로 쌓는다.
+- 외부 링크 뒤에만 URL을 붙인다(내부 링크는 상대경로라 제외).
+- 잘림 방지: 코드는 줄바꿈 + 줄 번호 매단 들여쓰기, 수식은 0.9em, 원고가 px 폭을 박은 캡션 div는 100% 상한. 헤딩·콜아웃 제목 뒤에서 쪽을 나누지 않고, 이미지·표 행·수식은 쪼개지 않는다. 코드블록은 쪼갠다(통째로 넘기면 반 쪽이 빈다).
+- 검증: 노트 101쪽을 688px 인쇄 미디어로 훑어 넘침·잘림 0.
+- 한계: headless Chrome `printToPDF`로만 확인했다(실제 인쇄 창·Safari·Firefox 미확인).
+
 ---
 
 ## 5. 고칠 때 규칙
@@ -501,7 +537,8 @@ width: min(100% - var(--page-gutter) * 2, $pageMaxWidth); // 거터 2rem(모바�
 - [ ] TOC sticky · Explorer sticky
 - [x] 헤딩 스케일 재조정 (h1 28 / h2 22 / h3 19px — 2026-10-30 반영)
 - [x] 본문 16 → 17px
-- [ ] **Hahmlet 한글 서브셋** — 사이트에서 쓰는 글자(852자)만 빌드 때 잘라 자체 호스팅. 첫 방문 635~937KB 중 Hahmlet 한글 조각이 437~611KB(54~84%)다. 완료되면 전/후 전송량을 여기에 적는다.
+- [x] **Hahmlet 한글 서브셋**(§2, 2027-01-02). 첫 방문 폰트 전송량(파일 + CSS, CDP 실측) — 홈 957KB → 585KB(Hahmlet 524KB·12개 → 190KB·1개), 노트(`airflow-postgres-연동`) 745KB → 547KB(349KB·8개 → 190KB·1개). Google Fonts CSS는 110KB → 71KB.
+- contentIndex.json 축소는 하지 않는다 — 라이브 brotli 156KB(원본 513KB)이고 전송량의 96%가 검색 본문 `content`다. 본문을 건드리지 않고 뺄 수 있는 것(`filePath` 0.7KB, 비노트 항목 2.3KB)은 이득이 2% 미만이고 후자는 검색 결과가 바뀐다.
 - [ ] `seriesIntros`(`folder-listing` 앵커) 시리즈 소개 문구 4개 — 값이 없으면 `/topics` 소개 칸을 그리지 않는다.
 - [ ] About 페이지 — 원고가 생기면 노트(`unlisted: true` 또는 가상 페이지)를 만들고 `aboutReady: true`(`global-nav`·`home-hero`)로 탭·링크를 연다.
 - [ ] frontmatter `description` 보강 (요약 미보유 6건)

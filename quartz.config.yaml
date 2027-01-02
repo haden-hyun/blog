@@ -20,7 +20,8 @@ configuration:
     - attachments/archive/**
     - test.md
   theme:
-    fontOrigin: googleFonts
+    # 주의: "local"은 코어의 Google Fonts 링크를 끄는 값 — 링크는 hahmlet-subset 플러그인이 낸다.
+    fontOrigin: local
     cdnCaching: true
     # 폰트 로딩(Google Fonts URL) + og-image 렌더용.
     # 실제 표시 폰트는 아래 `fonts` 플러그인이 결정한다 — 두 곳을 같이 고칠 것.
@@ -195,6 +196,9 @@ plugins:
       # code 스택의 "Noto Sans KR" = 코드블럭 한글 폴백(JetBrains Mono엔 한글 글리프가 없다).
       # 한계: 모노스페이스가 아니라 한글 섞인 줄의 세로 정렬이 어긋날 수 있다.
       code: '"JetBrains Mono", "Noto Sans KR", ui-monospace, SFMono-Regular, Menlo, monospace'
+  # Hahmlet을 사이트에서 쓰는 글자만 잘라 자체 호스팅 + 나머지 Google Fonts 링크.
+  - source: ./plugins/hahmlet-subset
+    enabled: true
   - source: github:quartz-community/remove-draft
     enabled: true
   - source: github:quartz-community/explicit-publish
@@ -689,6 +693,7 @@ plugins:
         - meta-externalagent
         - Bytespider
         - Amazonbot
+        - GrokBot
       noindexHosts:
         - blog-1wb.pages.dev
       license: "별도 표시가 없는 글과 그림은 CC BY-NC 4.0(출처 표시·비영리)으로 이용할 수 있고, 상업적 이용은 사전 허락이 필요합니다. 글 속 코드 조각은 MIT 라이선스입니다."

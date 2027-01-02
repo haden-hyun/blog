@@ -20,6 +20,7 @@ echo "[START] 개발 서버 준비 중... 준비되면 브라우저가 자동으
 
 echo "플러그인 설치..." | tee "$LOG"
 npx quartz plugin install >> "$LOG" 2>&1 || exit 5
+[ -d plugins/hahmlet-subset/node_modules/subset-font ] || npm install --ignore-scripts --prefix plugins/hahmlet-subset >> "$LOG" 2>&1 || exit 5
 
 # 이전 preview 서버가 안 죽고 8080을 물고 있으면 새 서버가 못 뜨므로 먼저 정리한다.
 lsof -ti tcp:8080 | xargs kill 2>/dev/null
