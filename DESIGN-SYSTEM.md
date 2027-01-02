@@ -504,9 +504,10 @@ width: min(100% - var(--page-gutter) * 2, $pageMaxWidth); // 거터 2rem(모바�
 
 ### 4.22 인쇄
 
-**역할**: 노트를 종이·PDF로 낼 때 글만 남긴다(`custom.scss` §14).
+**역할**: 노트를 종이·PDF로 낼 때 글과 출처 표시만 남긴다(`custom.scss` §14).
 
-- 걷는 것: 상단 바 · 좌우 패널 · 빵부스러기 · Contents · 시리즈 상자 · 글 끝 블록 전부(페이저 · More in · Backlinks · 댓글) · 푸터 링크 · 조회수 · 복사 버튼 · anim 조작부 · 집중 모드·진행바 UI. 푸터 이름·저작권·라이선스는 남긴다.
+- 남기는 것: 로고 한 줄(`HAEJUN RECORDS`, 화면 모바일 크기) → 빵부스러기 → 제목. 빵부스러기 마지막 칸은 h1과 중복이라 숨긴다.
+- 걷는 것(누를 수만 있는 것): 검색 · 테마·집중 모드 토글 · Home/Topics/Archive 탭 · 소셜 아이콘 · 스킵 링크 · 좌우 패널 · Contents와 그래프 칩 · 시리즈 상자 · 글 끝 블록 전부(페이저 · More in · Backlinks · 댓글) · 푸터 링크 · 조회수 · 복사 버튼 · anim 조작부 · 집중 모드·진행바 UI. 푸터 이름·저작권·라이선스는 남긴다.
 - 한 단 전폭, 여백 16mm·14mm, 루트 14px, 흰 바탕. 다크에서 인쇄해도 라이트 색이다.
   - `plugins/page-shell`의 스크립트가 `beforeprint`에서 `saved-theme`를 light로 바꾸고 `afterprint`에서 되돌린다(`localStorage`는 그대로). `themechange`도 보내 anim 캔버스를 다시 그린다. §14에 색 값을 복사하지 않는다.
   - `syntax.scss`의 다크 토큰은 `@media screen` 안이다.

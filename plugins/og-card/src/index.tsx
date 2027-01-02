@@ -55,17 +55,14 @@ const card =
     const slug = fileData.slug ?? ""
     const home = slug === "index"
     const kind = listingKind(fileData as PageData)
-    // tags/index는 태그가 아니라 색인이라 `#`을 붙이지 않는다.
-    const tagName = kind === "tag" && slug !== "tags/index" ? `#${slug.slice("tags/".length)}` : undefined
-    const title = home && opts.homeTitle ? opts.homeTitle : (tagName ?? pageTitle)
+    const title = home && opts.homeTitle ? opts.homeTitle : pageTitle
     const subtitle = home
       ? opts.homeDescription
       : kind
         ? plural(counts().get(slug) ?? 0, "note")
         : undefined
-    const topicName = TOPIC_NAMES[slug.split("/")[0] ?? ""]
-    // 최상위 폴더는 제목과 토픽이 같아 띠에서 뺀다.
-    const topic = topicName === title ? undefined : topicName
+    // 목록 카드는 띠 오른쪽에 주제 대신 종류 도장을 단다.
+    const topic = kind ? (kind === "tag" ? "TAG" : "TOPIC") : TOPIC_NAMES[slug.split("/")[0] ?? ""]
     const note = isRealNote(slug)
     const created = note ? getNoteDates(fileData as never).created : undefined
     const series = seriesOf(fileData as SeriesFile)

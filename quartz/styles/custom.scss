@@ -1600,7 +1600,7 @@ figure figcaption {
 }
 
 // ── 14. 인쇄 ───────────────────────────────────────────────────────────────
-// 화면 전용 요소를 걷고 라이트 색 한 단으로. 사이드바 display:none 금지(§8.5)는 화면 격자 얘기라 여기선 해당 없다.
+// 누를 수 있는 화면 전용 요소를 걷고 라이트 색 한 단으로. 로고와 빵부스러기는 남긴다. 사이드바 display:none 금지(§8.5)는 화면 격자 얘기라 여기선 해당 없다.
 @media print {
   @page {
     margin: 16mm 14mm;
@@ -1629,12 +1629,33 @@ figure figcaption {
     transition: none !important;
   }
 
-  .topbar,
+  // 상단 바는 로고 한 줄만 — 탭·검색·토글·소셜·스킵 링크는 걷는다.
+  .topbar {
+    display: block;
+    position: static;
+    margin-bottom: 0.75rem;
+    padding: 0;
+    background: none;
+
+    &::before {
+      display: none;
+    }
+
+    > :not(.page-title) {
+      display: none !important;
+    }
+  }
+
+  // 마지막 크럼은 h1과 같은 글이다 — 앞 크럼의 구분자도 함께 걷는다.
+  .breadcrumb-element:last-child,
+  .breadcrumb-element:nth-last-child(2) p {
+    display: none;
+  }
+
   .sidebar,
   .search,
   .popover,
   .page-footer,
-  .breadcrumb-container,
   .note-specs-readers,
   .note-contents,
   .series-box,

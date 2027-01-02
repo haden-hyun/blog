@@ -115,11 +115,9 @@ var card = (opts, counts) => ({ cfg, title: pageTitle, fileData }) => {
   const slug = fileData.slug ?? "";
   const home = slug === "index";
   const kind = listingKind(fileData);
-  const tagName = kind === "tag" && slug !== "tags/index" ? `#${slug.slice("tags/".length)}` : void 0;
-  const title = home && opts.homeTitle ? opts.homeTitle : tagName ?? pageTitle;
+  const title = home && opts.homeTitle ? opts.homeTitle : pageTitle;
   const subtitle = home ? opts.homeDescription : kind ? plural(counts().get(slug) ?? 0, "note") : void 0;
-  const topicName = TOPIC_NAMES[slug.split("/")[0] ?? ""];
-  const topic = topicName === title ? void 0 : topicName;
+  const topic = kind ? kind === "tag" ? "TAG" : "TOPIC" : TOPIC_NAMES[slug.split("/")[0] ?? ""];
   const note = isRealNote(slug);
   const created = note ? getNoteDates(fileData).created : void 0;
   const series = seriesOf(fileData);
