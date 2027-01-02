@@ -1510,6 +1510,67 @@ figure figcaption {
   }
 }
 
+// ── 12.6 터치 누름 영역 44px — 손가락 기기만 ───────────────────────────────
+// 홀로 선 링크는 음수 마진(줄 높이 유지), 세로로 붙은 목록은 행 높이를 실제로 44로 — 음수 마진이면 이웃 행과 누름 영역이 겹친다.
+@media (pointer: coarse) {
+  // 줄바꿈된 크럼끼리 누름 영역이 겹치지 않게 줄 간격도 44로.
+  .breadcrumb-container {
+    row-gap: 24px;
+  }
+
+  .breadcrumb-element:not(:last-child) a {
+    padding: 15px 6px;
+    margin: -15px -6px;
+  }
+
+  // 마지막 크럼은 바로 아래 h1과 같은 글이고 누를 수 없다 — 폰에선 걷어 한 줄로.
+  @media (max-width: 800px) {
+    .breadcrumb-element:last-child {
+      display: none;
+    }
+  }
+
+  .series-box-details > summary {
+    padding-block: 13.5px;
+    margin-block: -13.5px;
+  }
+
+  .more-in-all,
+  .rm-ep-title a {
+    display: inline-block;
+    padding-block: 13.5px;
+    margin-block: -13.5px;
+  }
+
+  .sf-license {
+    display: inline-block;
+    padding-block: 14.5px;
+    margin-block: -14.5px;
+  }
+
+  .sf-links a {
+    padding-inline: 10px;
+    margin-inline: -10px;
+  }
+
+  .series-box-list {
+    gap: 0;
+    padding-top: 7px;
+  }
+
+  // 주의: flex로 바꾸면 번호 span과 제목 사이 공백이 사라진다 — block 그대로 align-content로 가운데.
+  .series-box-link,
+  .series-box-entry,
+  .note-contents li > a {
+    min-height: 44px;
+    align-content: center;
+  }
+
+  .more-in li > a {
+    min-height: 44px;
+  }
+}
+
 // ── 13. 감속 모션 ──────────────────────────────────────────────────────────
 // CSS 전환·애니메이션·부드러운 스크롤을 즉시 끝낸다. 스크립트 모션(색소폰 자동 회전,
 // 맨 위로 스크롤)은 각 스크립트가 같은 미디어 쿼리를 읽어 끈다.
