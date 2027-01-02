@@ -38,6 +38,7 @@ run() {
     return 20            # 변경 없음
   fi
 
+  PREV="$(git rev-parse HEAD)"   # IndexNow 비교 기준 = 직전 배포
   echo "커밋..."
   git commit -m "Clean: $(date +%Y-%m-%d_%H:%M)" || return 30
 
@@ -60,4 +61,10 @@ case "$status" in
   40) echo "[ERROR] push 실패(인증 등). 로그 마지막:"; tail -n 15 "$LOG" ;;
   *)  echo "[ERROR] 재배포 실패 (exit $status). 로그 마지막:"; tail -n 15 "$LOG" ;;
 esac
+
+# push된 배포만 바뀐 글을 IndexNow에 알린다 — Cloudflare 반영을 기다려 백그라운드로, 실패해도 배포엔 영향 없다.
+if [ "$status" -eq 0 ]; then
+  nohup /bin/bash -c "sleep 120; node '$REPO/scripts/indexnow.mjs' '$PREV'" > /tmp/indexnow.log 2>&1 &
+  echo "IndexNow: 2분 뒤 바뀐 글 알림 (로그 /tmp/indexnow.log)"
+fi
 exit "$status"

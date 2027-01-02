@@ -52,7 +52,7 @@ Obsidian vault(`~/Documents/obsidian/00-Blog/content`)를 가리킨다. 이 저�
 - SEO·AI 정책은 `plugins/seo`: `lang=ko`(UI 문자열·날짜는 `locale: en-US` 그대로)·canonical·og:url·JSON-LD·description·`robots.txt`·`llms.txt`·`_headers`·`_redirects`·`/source-policy`. 업스트림 `alias-redirects`는 꺼 두고 seo가 감싸서 낸다 — 별칭은 `_redirects` 서버 301(원문·퍼센트 인코딩 두 줄)이 먼저 받고 HTML 새로고침 페이지는 폴백으로 남는다.
 - AI 정책: 검색·인용·사용자 요청 허용, 학습 불허(Content-Signal `ai-train=no` + 학습 전용 봇 차단). 봇·신호·라이선스는 seo 옵션이고 `/source-policy` 문장이 이를 따른다. 주의: Cloudflare AI Crawl Control이 robots.txt 앞에 지시어를 덧붙일 수 있다.
 - `blog-1wb.pages.dev`는 `_headers`의 `X-Robots-Tag: noindex`로 색인을 막는다.
-- IndexNow: seo `indexNowKey`가 `/<키>.txt`를 낸다. 배포가 끝난 뒤 `node scripts/indexnow.mjs <이전-배포-커밋>`(`--dry-run`으로 먼저 확인, 처음 한 번은 `--all`)으로 바뀐 sitemap URL을 알린다.
+- IndexNow: seo `indexNowKey`가 `/<키>.txt`를 낸다. `deploy.sh`·`deploy-clean.sh`가 push 성공 2분 뒤 직전 배포 대비 바뀐 sitemap URL을 백그라운드로 알린다(로그 `/tmp/indexnow.log`). 손으로는 `node scripts/indexnow.mjs <이전-배포-커밋> [--dry-run]`·`--all`. 주의: CSS가 바뀐 배포는 모든 HTML이 바뀌어 전체가 나간다.
 - 수식 없는 노트는 seo가 KaTeX CSS를 `media="print"` 비차단으로 바꾼다. 주의: 빼면 안 된다 — `data-persist`라 SPA 이동·미리보기에서 다시 실리지 않아 수식이 깨진다.
 - 주의: Pages 배포가 `Failed to publish your Function`으로 실패하면 Cloudflare Workers API 장애일 수 있다(상태 페이지 확인). 이미 끝난 배포는 취소가 안 되고 Retry만 된다.
 
