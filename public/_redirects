@@ -441,8 +441,6 @@
 /%EB%82%B4%EB%B6%80-%EB%A7%81%ED%81%AC /tools/obsidian/file-linking 301
 /tools/obsidian/내부-링크 /tools/obsidian/file-linking 301
 /tools/obsidian/%EB%82%B4%EB%B6%80-%EB%A7%81%ED%81%AC /tools/obsidian/file-linking 301
-/picgo /tools/obsidian/image-upload 301
-/image-auto-uploader /tools/obsidian/image-upload 301
 /cloudflare-pages /tools/obsidian/quartz/build/cloudflare-pages-deployment 301
 /redirect-rule /tools/obsidian/quartz/build/cloudflare-pages-deployment 301
 /도메인-통합 /tools/obsidian/quartz/build/cloudflare-pages-deployment 301
