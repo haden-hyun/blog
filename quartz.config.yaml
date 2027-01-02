@@ -108,7 +108,7 @@ plugins:
     options:
       # 원고에 description·요약 콜아웃이 없을 때만 쓰인다. 홈 meta/og description.
       fallbackDescriptions:
-        index: &homeDescription "여러 가지 데이터를 다루다 궁금해진 것들을 적어 둡니다."
+        index: &homeDescription "데이터를 중심으로, 일과 생활에서 궁금했던 것을 찾아 적어 둡니다."
     # `[!summary]` 콜아웃 본문 → frontmatter.description.
     # order 35 = ofm(30) 이후, description(70) 이전이어야 한다.
     order: 35
@@ -262,7 +262,11 @@ plugins:
         statistics-basics: "통계학 기초"
         docker-basics: "Airflow를 위한 Docker 기초"
       # 시리즈 소개 한 줄(/topics 시리즈 행 `.tp-desc`). 키는 seriesTitles와 같다. 값이 없으면 소개 칸을 그리지 않는다.
-      seriesIntros: &seriesIntros {}
+      seriesIntros: &seriesIntros
+        deep-learning-basics: "퍼셉트론부터 신경망 학습 원리까지"
+        obsidian-quartz-blog: "볼트 연결부터 원클릭 배포까지"
+        statistics-basics: "통계 기본 개념부터 공분산·우도까지"
+        docker-basics: "컨테이너 개념부터 Airflow 구성까지"
   # ./plugins/tag-listing으로 대체됨. 주의: folder-page와 같은 이유로 둘을 함께 켜지 말 것.
   - source: github:quartz-community/tag-page
     enabled: false

@@ -540,7 +540,7 @@ width: min(100% - var(--page-gutter) * 2, $pageMaxWidth); // 거터 2rem(모바�
 - [x] 본문 16 → 17px
 - [x] **Hahmlet 한글 서브셋**(§2, 2027-01-02). 첫 방문 폰트 전송량(파일 + CSS, CDP 실측) — 홈 957KB → 585KB(Hahmlet 524KB·12개 → 190KB·1개), 노트(`airflow-postgres-연동`) 745KB → 547KB(349KB·8개 → 190KB·1개). Google Fonts CSS는 110KB → 71KB.
 - contentIndex.json 축소는 하지 않는다 — 라이브 brotli 156KB(원본 513KB)이고 전송량의 96%가 검색 본문 `content`다. 본문을 건드리지 않고 뺄 수 있는 것(`filePath` 0.7KB, 비노트 항목 2.3KB)은 이득이 2% 미만이고 후자는 검색 결과가 바뀐다.
-- [ ] `seriesIntros`(`folder-listing` 앵커) 시리즈 소개 문구 4개 — 값이 없으면 `/topics` 소개 칸을 그리지 않는다.
+- [x] `seriesIntros` 시리즈 소개 문구 4개(2027-01-03, "A부터 B까지" 개조식)
 - [ ] About 페이지 — 원고가 생기면 노트(`unlisted: true` 또는 가상 페이지)를 만들고 `aboutReady: true`(`global-nav`·`home-hero`)로 탭·링크를 연다.
 - [ ] frontmatter `description` 보강 (요약 미보유 6건)
 - [ ] 모바일 실기기 검증
