@@ -17,9 +17,7 @@
 <h2 id="overlay">overlay<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#overlay" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h2>
 <p><strong><code>gpd.overlay(A, B, how=옵션)</code>은 두 공간자료의 겹침 여부를 고려해 새로운 도형을 만드는 함수다.</strong> A의 geometry가 기준이 되며, 두 도형의 속성이 모두 유지된다. 즉 A 안에 B가 담기므로, 집계함수를 쓰면 A 공간 단위로 집계할 수 있다.</p>
 <p>아래 예시는 각각 속성 1·2를 담은 두 GeoDataFrame(<code>gdf1</code>, <code>gdf2</code>)을 기준으로 한다.</p>
-<div align="center">
-  <img src="https://raw.githubusercontent.com/haden-hyun/obsidian-image/main/images/gpd_%EB%8D%B0%EC%9D%B4%ED%84%B0%EC%83%98%ED%94%8C.png" width="500" height="500"/>
-</div>
+<p><img src="../../attachments/gis/python-gis/geopandas-overlay/gpd-data-sample.png" alt width="500" height="auto"/></p>
 <p><em>겹치는 두 공간자료 gdf1, gdf2</em></p>
 <h3 id="union">union<a role="anchor" aria-hidden="true" tabindex="-1" data-no-popover="true" href="#union" class="internal internal-link"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></a></h3>
 <p><code>union</code>은 합집합으로, 가능한 모든 조합(겹침·비겹침)을 반환한다. 공집합은 제외한다.</p>
